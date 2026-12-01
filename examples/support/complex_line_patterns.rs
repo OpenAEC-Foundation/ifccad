@@ -57,20 +57,22 @@ fn palette<M: Clone>(
 pub fn ifccad(mut d: IfccadDocument) -> Result<IfccadDocument> {
     let style = d.id_counters.allocate_text_style_id()?;
     d.text_styles.push(IfccadTextStyle {
-            annotation: Default::default(),
+        annotation: Default::default(),
         id: style,
         name: "Pattern text".into(),
         properties: properties(),
     });
     let mut sources = Vec::new();
     for file_name in ["ltypeshp.shx", "custom-missing.shx", "custom-missing.shx"] {
-        let id = d.id_counters.allocate_symbol_source_id()?;
-        d.symbol_sources.push(IfccadSymbolSource {
+        let id = d.id_counters.allocate_external_source_id()?;
+        d.external_sources.push(IfccadExternalSource {
             id,
-            source: SymbolSource::Shx {
-                cad_file_name: None,
-            file_name: file_name.into(),
+            name: file_name.into(),
+            location: IfccadExternalSourceLocation::SearchFileName {
+                file_name: file_name.into(),
             },
+            cad_path_spelling: None,
+            source: IfccadExternalSourceContent::Shx {},
         });
         sources.push(id);
     }
@@ -126,7 +128,10 @@ pub fn ifccad(mut d: IfccadDocument) -> Result<IfccadDocument> {
                 line_pattern_scale: 1.,
                 kind: IfccadEntityKind::LineSegment {
                     start: [10., 70. + i as f64 * 10., 0.],
-                    end: [70., 70. + i as f64 * 10., 0.], thickness: 0., extrusion_direction: [0.,0.,1.],},
+                    end: [70., 70. + i as f64 * 10., 0.],
+                    thickness: 0.,
+                    extrusion_direction: [0., 0., 1.],
+                },
             }));
     }
     if let Some(paper) = d.paper_layouts.first_mut() {
@@ -141,7 +146,10 @@ pub fn ifccad(mut d: IfccadDocument) -> Result<IfccadDocument> {
                 line_pattern_scale: 1.,
                 kind: IfccadEntityKind::LineSegment {
                     start: [20., 20., 0.],
-                    end: [80., 20., 0.], thickness: 0., extrusion_direction: [0.,0.,1.],},
+                    end: [80., 20., 0.],
+                    thickness: 0.,
+                    extrusion_direction: [0., 0., 1.],
+                },
             }));
     }
     if let Some(block) = d.blocks.first_mut() {

@@ -15,7 +15,7 @@ fn registry_pins_root_document_and_current_families() {
     let types = r["types"].as_object().unwrap();
     assert_eq!(
         types["IfccadDocument"]["fields"].as_array().unwrap().len(),
-        30
+        29
     );
     for (name, code) in [
         ("annotation_scales", 20),
@@ -35,7 +35,7 @@ fn registry_pins_root_document_and_current_families() {
             .as_array()
             .unwrap()
             .len(),
-        18
+        17
     );
     let kinds = types["IfccadEntityKind"]["variants"].as_array().unwrap();
     assert_eq!(kinds.len(), 23);

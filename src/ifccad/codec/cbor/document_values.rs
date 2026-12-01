@@ -12,7 +12,6 @@ record!(IfccadDocument;
 8 => paper_layouts: Vec<IfccadPaperLayout> = Some(Vec::new()),
 9 => line_patterns: Vec<IfccadLinePattern> = None,
 10 => line_pattern_scale: f64 = Some(1.0),
-11 => symbol_sources: Vec<IfccadSymbolSource> = Some(Vec::new()),
 12 => text_styles: Vec<IfccadTextStyle> = Some(Vec::new()),
 13 => dimension_styles: Vec<IfccadDimensionStyle> = Some(Vec::new()),
 14 => ucs_definitions: Vec<IfccadUcsDefinition> = Some(Vec::new()),
@@ -33,20 +32,9 @@ record!(IfccadDocument;
 29 => external_sources: Vec<IfccadExternalSource> = Some(Vec::new()),
 );
 record!(IfccadPlotStyles;
-0 => next_source_id: u64 = Some(1_u64),
-1 => sources: std::collections::BTreeMap<u64, IfccadPlotStyleSource> = Some(Default::default()),
-2 => layout_sources: std::collections::BTreeMap<u64, u64> = Some(Default::default()),
+2 => layout_sources: std::collections::BTreeMap<u64, IfccadExternalSourceId> = Some(Default::default()),
 3 => layer_assignments: std::collections::BTreeMap<u64, IfccadPlotStyle> = Some(Default::default()),
 4 => entity_assignments: std::collections::BTreeMap<u64, IfccadPlotStyle> = Some(Default::default()),
-);
-record!(IfccadPlotStyleSource;
-0 => kind: IfccadPlotStyleTableKind = None,
-1 => file_name: String = None,
-2 => sha256: Option<String> = Some(None),
-);
-unit_enum!(IfccadPlotStyleTableKind;
-0 => Ctb,
-1 => Stb,
 );
 impl CborValue for IfccadPlotStyle {
     #[cfg(test)]

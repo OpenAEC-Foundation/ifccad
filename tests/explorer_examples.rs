@@ -765,7 +765,30 @@ fn curated_overviews_include_complex_patterns_without_expanding_the_chooser() {
         Default::default(),
     )
     .unwrap();
-    assert_eq!(ifccad.document().symbol_sources.len(), 3);
+    let symbols: std::collections::BTreeSet<_> = ifccad
+        .document()
+        .line_patterns
+        .iter()
+        .flat_map(|pattern| &pattern.pattern)
+        .filter_map(|element| match &element.marker {
+            Some(ifccad::IfccadLinePatternMarker::Symbol {
+                symbol_source_id, ..
+            }) => Some(*symbol_source_id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(symbols.len(), 2);
+    let sources: Vec<_> = ifccad
+        .document()
+        .external_sources
+        .iter()
+        .filter(|s| matches!(s.source, ifccad::IfccadExternalSourceContent::Shx {}))
+        .collect();
+    assert_eq!(sources.len(), 3);
+    assert_eq!(
+        sources.iter().filter(|s| !symbols.contains(&s.id)).count(),
+        1
+    );
     assert!(ifccad
         .document()
         .line_patterns

@@ -112,6 +112,7 @@ pub(super) fn validate_value(
             }
         }
         TextValue::MText(t) => {
+            validate_format_sources(document, &t.character_format, &t.content, path)?;
             if let Some(a) = &t.annotation {
                 a.validate_memberships(&document.annotation_scales, false)?;
                 for c in &a.contexts {
@@ -163,6 +164,47 @@ pub struct IfccadTextStyle {
     pub properties: TextStyleProperties,
 }
 
+pub(super) fn validate_format_sources(
+    document: &super::IfccadDocument,
+    character: &CharacterFormat<IfccadColor>,
+    content: &[MTextParagraph<IfccadColor>],
+    path: &str,
+) -> Result<(), super::IfccadReport> {
+    let validate_font = |font: &FontRequest, path: &str| {
+        super::external_sources::validate_font_sources(
+            document,
+            font.primary_source,
+            font.big_font_source,
+            path,
+        )
+    };
+    if let Some(font) = &character.font {
+        validate_font(font, &format!("{path}/characterFormat/font"))?;
+    }
+    for (p, paragraph) in content.iter().enumerate() {
+        let paragraph_path = format!("{path}/content/{p}");
+        if let Some(font) = &paragraph.character_format.font {
+            validate_font(font, &format!("{paragraph_path}/characterFormat/font"))?;
+        }
+        for (i, inline) in paragraph.inlines.iter().enumerate() {
+            let format = match inline {
+                MTextInline::Run {
+                    character_format, ..
+                } => character_format,
+                MTextInline::Stack(stack) => &stack.character_format,
+                _ => continue,
+            };
+            if let Some(font) = &format.font {
+                validate_font(
+                    font,
+                    &format!("{paragraph_path}/inlines/{i}/characterFormat/font"),
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn validate_styles(document: &super::IfccadDocument) -> Result<(), super::IfccadReport> {
     let mut ids = std::collections::BTreeSet::new();
     let mut names = std::collections::BTreeSet::new();
@@ -194,6 +236,12 @@ pub(super) fn validate_styles(document: &super::IfccadDocument) -> Result<(), su
                 e.to_string(),
             )
         })?;
+        super::external_sources::validate_font_sources(
+            document,
+            style.properties.font.primary_source,
+            style.properties.font.big_font_source,
+            &format!("{path}/font"),
+        )?;
     }
     Ok(())
 }

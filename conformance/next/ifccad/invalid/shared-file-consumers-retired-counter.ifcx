@@ -1,0 +1,583 @@
+{
+  "header": {
+    "id": "ifccad-experimental-hello",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "0.1.0",
+    "author": "OpenAEC",
+    "timestamp": "2026-09-29T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:example:ifccad:0.13.0"
+    }
+  ],
+  "schemas": {},
+  "data": [
+    {
+      "path": "/cad/d1",
+      "children": {
+        "block1": "/cad/d1/block/1",
+        "layer0": "/cad/d1/layer/0",
+        "layer1": "/cad/d1/layer/1",
+        "layer2": "/cad/d1/layer/2",
+        "linePattern0": "/cad/d1/linePattern/0",
+        "model": "/cad/d1/layout/1",
+        "externalSource1": "/cad/d1/externalSource/1",
+        "externalSource2": "/cad/d1/externalSource/2",
+        "externalSource3": "/cad/d1/externalSource/3",
+        "externalSource4": "/cad/d1/externalSource/4",
+        "externalSource5": "/cad/d1/externalSource/5",
+        "textStyle1": "/cad/d1/textStyle/1",
+        "tableDataLink1": "/cad/d1/tableDataLink/1",
+        "tableDataLink2": "/cad/d1/tableDataLink/2",
+        "tableDataLink3": "/cad/d1/tableDataLink/3"
+      },
+      "attributes": {
+        "ifccad::drawing": {
+          "lengthUnit": "cm",
+          "nextBlockId": 2,
+          "nextEntityId": 7,
+          "nextLayerId": 3,
+          "nextLayoutId": 2,
+          "nextLinePatternId": 1,
+          "profileVersion": "0.13.0",
+          "nextUcsId": 1,
+          "nextModelWindowId": 1,
+          "nextAnnotationScaleId": 1,
+          "nextTextStyleId": 2,
+          "nextTableDataLinkId": 4,
+          "nextExternalSourceId": 6,
+          "nextSymbolSourceId": 1
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/linePattern/0",
+      "attributes": {
+        "ifccad::linePattern": {
+          "name": "Continuous",
+          "pattern": []
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layout/1",
+      "children": {
+        "0": "/cad/d1/e1",
+        "1": "/cad/d1/e2",
+        "2": "/cad/d1/e3",
+        "3": "/cad/d1/e4",
+        "4": "/cad/d1/e5"
+      },
+      "attributes": {
+        "ifccad::layout": {
+          "kind": "Model",
+          "tabIndex": 0
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layer/0",
+      "attributes": {
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "kind": "Foreground"
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.1,
+            "opacity": 1.0
+          },
+          "name": "0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layer/1",
+      "attributes": {
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "rgb": [
+                0,
+                255,
+                0
+              ]
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.25,
+            "opacity": 0.8
+          },
+          "name": "Construction"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layer/2",
+      "attributes": {
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "rgb": [
+                255,
+                0,
+                0
+              ]
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.35,
+            "opacity": 1.0
+          },
+          "name": "Symbols"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/block/1",
+      "children": {
+        "0": "/cad/d1/e6"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "insertionUnit": "cm",
+          "name": "Marker"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e1",
+      "attributes": {
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "ByLayer"
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/1"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            50.0,
+            0.0,
+            0.0
+          ],
+          "start": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e2",
+      "attributes": {
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "ByLayer"
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/1"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            10.0,
+            2.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::geom::planarPolyline": {
+          "closed": false,
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              3.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e3",
+      "attributes": {
+        "ifccad::blockInstance": {
+          "definition": "/cad/d1/block/1",
+          "transform": {
+            "placement": {
+              "origin": [
+                20.0,
+                0.0,
+                0.0
+              ],
+              "xAxis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "yAxis": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "rotation": 0.25,
+            "scale": [
+              2.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "Explicit",
+              "value": {
+                "rgb": [
+                  0,
+                  0,
+                  255
+                ]
+              }
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/2"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e4",
+      "attributes": {
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "ByLayer"
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/2"
+        },
+        "ifccad::geom::circle": {
+          "radius": 3.0
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            10.0,
+            2.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e5",
+      "attributes": {
+        "ifccad::blockInstance": {
+          "definition": "/cad/d1/block/1",
+          "transform": {
+            "placement": {
+              "origin": [
+                40.0,
+                0.0,
+                0.0
+              ],
+              "xAxis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "yAxis": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "rotation": 0.25,
+            "scale": [
+              2.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "Explicit",
+              "value": {
+                "rgb": [
+                  255,
+                  255,
+                  0
+                ]
+              }
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/2"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e6",
+      "attributes": {
+        "ifccad::entity": {
+          "appearance": {
+            "color": {
+              "mode": "ByBlock"
+            },
+            "linePattern": {
+              "mode": "ByLayer"
+            },
+            "lineWeight": {
+              "mode": "ByLayer"
+            },
+            "opacity": {
+              "mode": "ByLayer"
+            }
+          },
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            4.0,
+            0.0,
+            0.0
+          ],
+          "start": [
+            2.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/1",
+      "attributes": {
+        "ifccad::externalSource": {
+          "name": "Shapes",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "shared.shx"
+          },
+          "source": {
+            "format": "shx"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/2",
+      "attributes": {
+        "ifccad::externalSource": {
+          "name": "Font",
+          "location": {
+            "kind": "uriReference",
+            "uri": "../Fonts/face.ttf"
+          },
+          "source": {
+            "format": "font"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/3",
+      "attributes": {
+        "ifccad::externalSource": {
+          "name": "Colour table",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "proof.ctb"
+          },
+          "source": {
+            "format": "ctb",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/4",
+      "attributes": {
+        "ifccad::externalSource": {
+          "name": "Named table",
+          "location": {
+            "kind": "uriReference",
+            "uri": "Plot/named.stb"
+          },
+          "source": {
+            "format": "stb"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/5",
+      "attributes": {
+        "ifccad::externalSource": {
+          "name": "Workbook",
+          "location": {
+            "kind": "uriReference",
+            "uri": "../Data/book.xlsx"
+          },
+          "source": {
+            "format": "dataFile"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/textStyle/1",
+      "attributes": {
+        "ifccad::textStyle": {
+          "name": "File font",
+          "font": {
+            "primarySource": "/cad/d1/externalSource/2",
+            "bigFontSource": "/cad/d1/externalSource/1"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/tableDataLink/1",
+      "attributes": {
+        "ifccad::tableDataLink": {
+          "name": "Link 1",
+          "adapter": "AcExcel",
+          "source": {
+            "kind": "file",
+            "source": "/cad/d1/externalSource/5",
+            "selection": "Sheet!A1:B2"
+          },
+          "options": 0,
+          "updateOptions": 0,
+          "pathOption": 2,
+          "statusFlags": 0,
+          "flags": 0,
+          "customData": [],
+          "customTargets": []
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/tableDataLink/2",
+      "attributes": {
+        "ifccad::tableDataLink": {
+          "name": "Link 2",
+          "adapter": "AcExcel",
+          "source": {
+            "kind": "file",
+            "source": "/cad/d1/externalSource/5",
+            "selection": ""
+          },
+          "options": 0,
+          "updateOptions": 0,
+          "pathOption": 2,
+          "statusFlags": 0,
+          "flags": 0,
+          "customData": [],
+          "customTargets": []
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/tableDataLink/3",
+      "attributes": {
+        "ifccad::tableDataLink": {
+          "name": "Link 3",
+          "adapter": "Vendor.Adapter",
+          "source": {
+            "kind": "adapterConnection",
+            "connection": "vendor://opaque?q=one!two; option='unchanged'"
+          },
+          "options": 0,
+          "updateOptions": 0,
+          "pathOption": 2,
+          "statusFlags": 0,
+          "flags": 0,
+          "customData": [],
+          "customTargets": []
+        }
+      }
+    }
+  ]
+}

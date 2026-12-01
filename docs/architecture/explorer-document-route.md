@@ -2,11 +2,12 @@
 
 ## Unpublished XREF placement candidate (profile 0.13.0 / CBOR 13)
 
-Slice A uses native base `413c29e6`, Document base `b5925f27` and Studio
-`5eb21f03`, with explicit local native/Document patches in the descriptor.
-Canonical codec is `e65e7d8b`. These are development bases, not claims of
-unmodified upstream support. Qualification is recorded separately; public
-Explorer and the released2026.48.0 contract remain12.
+Slice A stages native contract `207a5ad6` on main. Its official downstream
+merges are Document #33 (`e944adc8`) and Studio #3774 (`9274eedf`), using
+canonical codec `f1f7a8b4`. Slice B develops on those exact bases with explicit
+local native/Document patches. These local changes are not official pins or a
+published combined contract. Public Explorer and the released 2026.48.0 contract
+remain profile 0.12.0 / CBOR 12.
 
 The new native transform reuses BlockInstance semantics, with signed finite
 nonzero XYZ scale, owner frame and rotation in radians. It maps to CAD INSERT
@@ -24,8 +25,23 @@ OLE envelope corners and Civil extensions. INSERT's model is unchanged; physical
 XREF tests target the selected codec. This contribution does not qualify those
 unrelated new model families or silently extend their conversion coverage.
 
-Slice B (shared SHX/CTB/STB sources) is separate work in the same unpublished
-contract. No standalone slice-A release or public Explorer deployment is planned.
+Slice B brings SHX/font files, CTB/STB and table files into the shared source
+registry, while keeping consumer identities and raw unknown adapter connections
+separate. It is work in the same unpublished contract. Focused native JSON/CBOR
+and optional transport, Document file-consumer and physical CAD regressions,
+and viewer resource-inspection checks are recorded locally. The explicit local
+pair passed the native workspace gate, Document's six native/two WASM
+configurations, the app/worker WASM type check and GUI source-edit/grip/history/
+fresh-process readback. The Studio workspace retains the three historical
+PDF/OLE failures; its result is not described as fully green. Public Explorer,
+official B pins and final combined release qualification remain pending. No
+standalone slice-A release or public Explorer deployment is planned.
+
+Native source retention is qualified through GUI open/save with an
+`IfccadSession`. The legacy headless `open` in the selected Studio base uses a
+stateless drawing read and does not install that context. Its graphic/editing
+results do not prove native registry/identity retention. This existing host
+boundary is recorded separately from the shared file-source mapping.
 
 
 ## XREF development pair (profile 0.12.0 / CBOR 12)

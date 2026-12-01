@@ -1,6 +1,6 @@
 # Candidate IFCCAD CBOR conformance
 
-This candidate exercises standalone IFCCAD CBOR mapping revision 5.
+This candidate exercises standalone IFCCAD CBOR mapping revision 13.
 `cases.json` lists valid and invalid binary files, expected error classes and
 readable diagnostic sidecars. The test uses the production byte reader and
 strict encoder readback. These fixtures were authored independently of the

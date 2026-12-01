@@ -4,7 +4,7 @@ use crate::ifccad::{
     IfccadEntityKind, IfccadMText, IfccadPlacement, IfccadText, IfccadTextStyleId,
 };
 use crate::ifccad::{IfccadReport, IfccadTextStyle};
-use crate::text::{FontRequest, TextStyleProperties};
+use crate::text::TextStyleProperties;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -15,6 +15,7 @@ pub(super) fn decode_entity(
     key: &str,
     path: &str,
     styles: &BTreeMap<String, IfccadTextStyleId>,
+    prefix: &str,
 ) -> Result<IfccadEntityKind, IfccadReport> {
     let kind = if key == "ifccad::text" {
         "text"
@@ -98,13 +99,15 @@ pub(super) fn decode_entity(
                 .ok_or_else(failure)?,
             background: values::optional(v.get("background"), values::read_background)
                 .ok_or_else(failure)?,
-            character_format: values::optional(v.get("characterFormat"), values::read_character)
-                .ok_or_else(failure)?
-                .unwrap_or_default(),
+            character_format: values::optional(v.get("characterFormat"), |v| {
+                values::read_character(v, prefix)
+            })
+            .ok_or_else(failure)?
+            .unwrap_or_default(),
             paragraph_format: values::optional(v.get("paragraphFormat"), values::read_paragraph)
                 .ok_or_else(failure)?
                 .unwrap_or_default(),
-            content: values::read_content(&v["content"]).ok_or_else(failure)?,
+            content: values::read_content(&v["content"], prefix).ok_or_else(failure)?,
         })))
     }
 }
@@ -125,7 +128,7 @@ pub(super) fn encode_entity(
             t.upside_down,
         ),
         IfccadEntityKind::MText(t) => {
-            let mut v = json!({"height":t.height,"attachment":values::attachment(t.attachment),"flow":values::flow(t.flow),"content":values::content(&t.content),"characterFormat":values::character(&t.character_format),"paragraphFormat":values::paragraph(&t.paragraph_format)});
+            let mut v = json!({"height":t.height,"attachment":values::attachment(t.attachment),"flow":values::flow(t.flow),"content":values::content(&t.content, prefix),"characterFormat":values::character(&t.character_format, prefix),"paragraphFormat":values::paragraph(&t.paragraph_format)});
             if let Some(width) = t.wrap_width {
                 v["wrapWidth"] = json!(width);
             }
@@ -164,22 +167,11 @@ pub(super) fn encode_entity(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct FontValue {
-    family: Option<String>,
-    cad_font_name: Option<String>,
-    big_font_name: Option<String>,
-    bold: Option<bool>,
-    italic: Option<bool>,
-    charset: Option<u16>,
-    pitch: Option<u8>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct StyleValue {
     #[serde(default)]
     annotation: crate::IfccadAnnotationDefinition,
     name: String,
-    font: FontValue,
+    font: Value,
     #[serde(default = "crate::ifccad::logical::patterns::one")]
     width_factor: f64,
     #[serde(default)]
@@ -206,6 +198,7 @@ fn reject_nulls(v: &Value) -> bool {
 pub(super) fn decode_style(
     value: &Value,
     path: &str,
+    prefix: &str,
 ) -> Result<
     (
         String,
@@ -232,15 +225,8 @@ pub(super) fn decode_style(
     Ok((
         s.name,
         TextStyleProperties {
-            font: FontRequest {
-                family: s.font.family,
-                cad_font_name: s.font.cad_font_name,
-                big_font_name: s.font.big_font_name,
-                bold: s.font.bold,
-                italic: s.font.italic,
-                charset: s.font.charset,
-                pitch: s.font.pitch,
-            },
+            font: values::read_font(&s.font, prefix)
+                .ok_or_else(|| super::validate::problem(format!("{path}: invalid font binding")))?,
             width_factor: s.width_factor,
             oblique_angle: s.oblique_angle,
             vertical: s.vertical,
@@ -253,11 +239,9 @@ pub(super) fn decode_style(
     ))
 }
 
-pub(super) fn encode_style(style: &IfccadTextStyle) -> Value {
+pub(super) fn encode_style(style: &IfccadTextStyle, prefix: &str) -> Value {
     let p = &style.properties;
-    let mut font = json!({});
-    macro_rules! fields { ($($field:ident=>$key:literal),*) => { $(if let Some(v)=&p.font.$field { font[$key]=json!(v); })* }; }
-    fields!(family=>"family",cad_font_name=>"cadFontName",big_font_name=>"bigFontName",bold=>"bold",italic=>"italic",charset=>"charset",pitch=>"pitch");
+    let font = values::font(&p.font, prefix);
     let mut value = json!({"name": style.name, "font":font, "widthFactor":p.width_factor, "obliqueAngle":p.oblique_angle, "vertical":p.vertical, "creationBackward":p.creation_backward, "creationUpsideDown":p.creation_upside_down});
     if let Some(v) = p.creation_height {
         value["creationHeight"] = json!(v);

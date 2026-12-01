@@ -33,10 +33,9 @@ mod tests {
         check::<IfccadXrefReferenceType>(&r, "IfccadXrefReferenceType");
         check::<IfccadExternalSourceLocation>(&r, "IfccadExternalSourceLocation");
         check::<IfccadExternalSourceContent>(&r, "IfccadExternalSourceContent");
+        check::<IfccadTableDataLinkSource>(&r, "IfccadTableDataLinkSource");
         check::<IfccadDocument>(&r, "IfccadDocument");
         check::<IfccadPlotStyles>(&r, "IfccadPlotStyles");
-        check::<IfccadPlotStyleSource>(&r, "IfccadPlotStyleSource");
-        check::<IfccadPlotStyleTableKind>(&r, "IfccadPlotStyleTableKind");
         check::<IfccadPlotStyle>(&r, "IfccadPlotStyle");
         check::<IfccadLeaderGraphics>(&r, "IfccadLeaderGraphics");
         check::<IfccadLeaderGraphicFont>(&r, "IfccadLeaderGraphicFont");
@@ -112,7 +111,6 @@ mod tests {
         check::<IfccadBlockDefinition>(&r, "IfccadBlockDefinition");
         check::<IfccadPaperLayout>(&r, "IfccadPaperLayout");
         check::<IfccadLinePattern>(&r, "IfccadLinePattern");
-        check::<IfccadSymbolSource>(&r, "IfccadSymbolSource");
         check::<IfccadTextStyle>(&r, "IfccadTextStyle");
         check::<IfccadDimensionStyle>(&r, "IfccadDimensionStyle");
         check::<DimensionPresentationScale>(&r, "DimensionPresentationScale");
@@ -196,7 +194,6 @@ mod tests {
         check::<IfccadBounds3d>(&r, "IfccadBounds3d");
         check::<IfccadEntity>(&r, "IfccadEntity");
         check::<IfccadLayerAppearance>(&r, "IfccadLayerAppearance");
-        check::<SymbolSource>(&r, "SymbolSource");
         check::<TextStyleProperties>(&r, "TextStyleProperties");
         check::<DimensionStyleSettings<IfccadTextStyleId, u64, IfccadColor, IfccadLinePatternId>>(
             &r,

@@ -93,6 +93,8 @@ fn graphic_text_keeps_empty_font_requests_and_literal_processing() {
         underline: false,
         overline: false,
         font: Some(IfccadLeaderGraphicFont {
+            primary_source: None,
+            big_font_source: None,
             family: String::new(),
             font_file: String::new(),
             big_font_file: String::new(),

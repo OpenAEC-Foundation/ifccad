@@ -17,6 +17,7 @@ fn xref_document() -> IfccadDocument {
         location: IfccadExternalSourceLocation::UriReference {
             uri: "../Referenties/grondplan.dwg".into(),
         },
+        cad_path_spelling: None,
         source: IfccadExternalSourceContent::Dwg {
             base_point: [10., 20., 0.],
             insertion_unit: Some("m".into()),

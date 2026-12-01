@@ -3,8 +3,7 @@ use super::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct IfccadExternalSourceId(pub u64);
+pub use crate::resource_reference::ExternalSourceId as IfccadExternalSourceId;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
@@ -51,6 +50,8 @@ pub struct IfccadExternalSource {
     pub id: IfccadExternalSourceId,
     pub name: String,
     pub location: IfccadExternalSourceLocation,
+    /// Original CAD spelling; only `location` identifies the requested file.
+    pub cad_path_spelling: Option<String>,
     pub source: IfccadExternalSourceContent,
 }
 
@@ -101,6 +102,25 @@ pub enum IfccadExternalSourceContent {
         )]
         insertion_unit: Option<String>,
     },
+    Shx {},
+    Font {},
+    Ctb {
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "crate::dimension::present_option"
+        )]
+        sha256: Option<String>,
+    },
+    Stb {
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "crate::dimension::present_option"
+        )]
+        sha256: Option<String>,
+    },
+    DataFile {},
 }
 
 /// Declared source format, independent of the locator's filename extension.
@@ -109,6 +129,11 @@ pub enum IfccadExternalSourceFormat {
     Dwg,
     Dxf,
     Ifccad,
+    Shx,
+    Font,
+    Ctb,
+    Stb,
+    DataFile,
 }
 
 impl IfccadExternalSourceContent {
@@ -117,14 +142,25 @@ impl IfccadExternalSourceContent {
             Self::Dwg { .. } => IfccadExternalSourceFormat::Dwg,
             Self::Dxf { .. } => IfccadExternalSourceFormat::Dxf,
             Self::Ifccad { .. } => IfccadExternalSourceFormat::Ifccad,
+            Self::Shx {} => IfccadExternalSourceFormat::Shx,
+            Self::Font {} => IfccadExternalSourceFormat::Font,
+            Self::Ctb { .. } => IfccadExternalSourceFormat::Ctb,
+            Self::Stb { .. } => IfccadExternalSourceFormat::Stb,
+            Self::DataFile {} => IfccadExternalSourceFormat::DataFile,
         }
     }
 
-    pub fn base_point(&self) -> [f64; 3] {
+    /// Drawing anchor; non-geometric resources have no base point.
+    pub fn base_point(&self) -> Option<[f64; 3]> {
         match self {
             Self::Dwg { base_point, .. }
             | Self::Dxf { base_point, .. }
-            | Self::Ifccad { base_point, .. } => *base_point,
+            | Self::Ifccad { base_point, .. } => Some(*base_point),
+            Self::Shx {}
+            | Self::Font {}
+            | Self::Ctb { .. }
+            | Self::Stb { .. }
+            | Self::DataFile {} => None,
         }
     }
 
@@ -133,6 +169,11 @@ impl IfccadExternalSourceContent {
             Self::Dwg { insertion_unit, .. }
             | Self::Dxf { insertion_unit, .. }
             | Self::Ifccad { insertion_unit, .. } => insertion_unit.as_deref(),
+            Self::Shx {}
+            | Self::Font {}
+            | Self::Ctb { .. }
+            | Self::Stb { .. }
+            | Self::DataFile {} => None,
         }
     }
 
@@ -144,7 +185,19 @@ impl IfccadExternalSourceContent {
             | Self::Dxf {
                 fingerprint_guid, ..
             } => fingerprint_guid.as_deref(),
-            Self::Ifccad { .. } => None,
+            Self::Ifccad { .. }
+            | Self::Shx {}
+            | Self::Font {}
+            | Self::Ctb { .. }
+            | Self::Stb { .. }
+            | Self::DataFile {} => None,
+        }
+    }
+
+    pub fn sha256(&self) -> Option<&str> {
+        match self {
+            Self::Ctb { sha256 } | Self::Stb { sha256 } => sha256.as_deref(),
+            _ => None,
         }
     }
 }
@@ -177,7 +230,20 @@ impl IfccadExternalSource {
         self.location.validate()?;
         if self.name.is_empty()
             || self.name.contains('\0')
-            || !self.source.base_point().iter().all(|v| v.is_finite())
+            || self
+                .cad_path_spelling
+                .as_ref()
+                .is_some_and(|v| v.is_empty() || v.contains('\0'))
+            || self
+                .source
+                .base_point()
+                .is_some_and(|p| !p.iter().all(|v| v.is_finite()))
+            || self.source.sha256().is_some_and(|s| {
+                s.len() != 64
+                    || !s
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
             || self
                 .source
                 .insertion_unit()
@@ -212,6 +278,38 @@ pub(super) fn validate(document: &IfccadDocument) -> Result<(), IfccadReport> {
                 "IFCCAD-EXTERNAL-001",
                 &path,
                 "duplicate external source identity",
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn validate_font_sources(
+    document: &IfccadDocument,
+    primary: Option<IfccadExternalSourceId>,
+    big: Option<IfccadExternalSourceId>,
+    path: &str,
+) -> Result<(), IfccadReport> {
+    for (field, id, primary_role) in [
+        ("primarySource", primary, true),
+        ("bigFontSource", big, false),
+    ] {
+        let Some(id) = id else {
+            continue;
+        };
+        let valid = document
+            .external_sources
+            .iter()
+            .find(|s| s.id == id)
+            .is_some_and(|s| {
+                matches!(s.source, IfccadExternalSourceContent::Shx {})
+                    || primary_role && matches!(s.source, IfccadExternalSourceContent::Font {})
+            });
+        if !valid {
+            return Err(crate::ifccad::diagnostics::failure(
+                "IFCCAD-EXTERNAL-001",
+                &format!("{path}/{field}"),
+                "missing or incompatible drawing-local font source",
             ));
         }
     }

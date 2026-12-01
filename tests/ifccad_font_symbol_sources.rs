@@ -5,8 +5,8 @@ use ifccad::*;
 fn shx_wire_closure_and_internal_refs_remain_strict() {
     let wire = include_str!("../conformance/next/ifccad/valid/font-symbol-source-requests.ifcx");
     let duplicate = wire.replacen(
-        "\"cadFileName\":",
-        "\"cadFileName\": \"ignored.shx\", \"cadFileName\":",
+        "\"cadPathSpelling\":",
+        "\"cadPathSpelling\": \"ignored.shx\", \"cadPathSpelling\":",
         1,
     );
     assert!(load_ifccad_bytes(duplicate.as_bytes(), Default::default()).is_err());
@@ -21,7 +21,7 @@ fn shx_wire_closure_and_internal_refs_remain_strict() {
         pattern: vec![LinePatternElement {
             length: 10.,
             marker: Some(IfccadLinePatternMarker::Symbol {
-                symbol_source_id: IfccadSymbolSourceId(0),
+                symbol_source_id: IfccadExternalSourceId(0),
                 shape_number: 42,
                 transform: Default::default(),
             }),
@@ -29,8 +29,8 @@ fn shx_wire_closure_and_internal_refs_remain_strict() {
     });
     assert!(validate_ifccad_document(&document).is_ok());
     document
-        .symbol_sources
-        .retain(|s| s.id != IfccadSymbolSourceId(0));
+        .external_sources
+        .retain(|s| s.id != IfccadExternalSourceId(0));
     assert!(validate_ifccad_document(&document).is_err());
 }
 
@@ -41,22 +41,24 @@ fn composition_replaces_whole_source_without_rebasing() {
     ))
     .unwrap();
     graph["data"].as_array_mut().unwrap().push(serde_json::json!({
-        "path":"/cad/d1/symbolSource/0", "attributes": {
-            "ifccad::symbolSource":{"kind":"shx","fileName":"missing.shx","cadFileName":"../other/missing.shx"}
+        "path":"/cad/d1/externalSource/0", "attributes": {
+            "ifccad::externalSource":{"name":"Shapes","location":{"kind":"uriReference","uri":"../other/missing.shx"},"source":{"format":"shx"},"cadPathSpelling":"../other/missing.shx"}
         }
     }));
     let bytes = serde_json::to_vec(&graph).unwrap();
     let loaded = load_ifccad_bytes(&bytes, Default::default()).unwrap();
     assert_eq!(
-        loaded.document().symbol_sources[0]
-            .source
-            .effective_cad_file_name(),
+        loaded.document().external_sources[0]
+            .cad_path_spelling
+            .as_deref()
+            .unwrap(),
         "../other/missing.shx"
     );
     assert_eq!(
-        loaded.document().symbol_sources[1]
-            .source
-            .effective_cad_file_name(),
+        loaded.document().external_sources[1]
+            .cad_path_spelling
+            .as_deref()
+            .unwrap(),
         "missing.shx"
     );
 }
@@ -70,8 +72,8 @@ fn native_requests_roundtrip_with_two_annotation_scales() {
     .unwrap()
     .into_document();
     assert!(original.annotation_scales.len() >= 2);
-    assert_eq!(original.symbol_sources.len(), 2);
-    assert_eq!(original.symbol_sources[1].id.0, 9007199254740993);
+    assert_eq!(original.external_sources.len(), 2);
+    assert_eq!(original.external_sources[1].id.0, 9007199254740993);
     let json = encode_ifccad_document(&original).unwrap();
     assert_eq!(
         load_ifccad_bytes(json.bytes(), Default::default())
@@ -106,19 +108,27 @@ fn native_requests_roundtrip_without_loading_external_files() {
     )
     .unwrap()
     .into_document();
-    document.symbol_sources.push(IfccadSymbolSource {
-        id: IfccadSymbolSourceId(0),
-        source: SymbolSource::Shx {
-            file_name: "missing.shx".into(),
-            cad_file_name: Some(r"..\project\missing.shx".into()),
+    document.external_sources.push(IfccadExternalSource {
+        id: IfccadExternalSourceId(0),
+        name: "Shapes".into(),
+        location: IfccadExternalSourceLocation::UriReference {
+            uri: "../project/missing.shx".into(),
         },
+        cad_path_spelling: Some(r"..\project\missing.shx".into()),
+        source: IfccadExternalSourceContent::Shx {},
     });
     let json = encode_ifccad_document(&document).unwrap();
     let reopened = load_ifccad_bytes(json.bytes(), Default::default()).unwrap();
-    assert_eq!(reopened.document().symbol_sources, document.symbol_sources);
+    assert_eq!(
+        reopened.document().external_sources,
+        document.external_sources
+    );
     let cbor = encode_ifccad_cbor_document(&document).unwrap();
     let reopened = load_ifccad_cbor_bytes(cbor.bytes(), Default::default()).unwrap();
-    assert_eq!(reopened.document().symbol_sources, document.symbol_sources);
+    assert_eq!(
+        reopened.document().external_sources,
+        document.external_sources
+    );
 }
 
 #[test]

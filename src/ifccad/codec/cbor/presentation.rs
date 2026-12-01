@@ -1,80 +1,5 @@
 use super::*;
-use crate::line_pattern::{
-    LinePatternElement, LinePatternRotation, LinePatternTransform, SymbolSource,
-};
-record!(IfccadSymbolSource;
-0 => id: IfccadSymbolSourceId = None,
-1 => source: SymbolSource = None,
-);
-impl CborValue for IfccadSymbolSourceId {
-    fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
-        self.0.encode(w)
-    }
-    fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
-        Ok(Self(CborValue::decode(r)?))
-    }
-    fn exact(&self, o: &Self) -> bool {
-        self.0.exact(&o.0)
-    }
-}
-impl CborValue for SymbolSource {
-    #[cfg(test)]
-    fn registered_codes() -> &'static [(u64, &'static str)] {
-        &[(0, "Shx")]
-    }
-    fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
-        let Self::Shx {
-            file_name,
-            cad_file_name,
-        } = self;
-        w.map(2)?;
-        w.u64(0)?;
-        w.u64(0)?;
-        w.u64(1)?;
-        w.map(1 + u64::from(cad_file_name.is_some()))?;
-        w.u64(0)?;
-        file_name.encode(w)?;
-        if let Some(request) = cad_file_name {
-            w.u64(1)?;
-            request.encode(w)?;
-        }
-        Ok(())
-    }
-    fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
-        let mut f = RecordFields::new(r, &[(0, "kind"), (1, "body")])?;
-        let code: u64 = f.take(0, None)?;
-        let value = match code {
-            0 => {
-                let body = f.span(1)?;
-                let mut b = RecordFields::new(&body, &[(0, "file_name"), (1, "cad_file_name")])?;
-                let file_name: String = b.take(0, None)?;
-                let cad_file_name: Option<String> = b.take(1, Some(None))?;
-                b.finish()?;
-                Self::Shx {
-                    file_name,
-                    cad_file_name,
-                }
-            }
-            _ => return Err(r.error("unknown variant code")),
-        };
-        f.finish()?;
-        Ok(value)
-    }
-    fn exact(&self, o: &Self) -> bool {
-        match (self, o) {
-            (
-                Self::Shx {
-                    file_name,
-                    cad_file_name,
-                },
-                Self::Shx {
-                    file_name: other_name,
-                    cad_file_name: other_request,
-                },
-            ) => file_name.exact(other_name) && cad_file_name.exact(other_request),
-        }
-    }
-}
+use crate::line_pattern::{LinePatternElement, LinePatternRotation, LinePatternTransform};
 record!(LinePatternElement<IfccadLinePatternMarker>;
 0 => length: f64 = None,
 1 => marker: Option<IfccadLinePatternMarker> = Some(None),
@@ -155,7 +80,7 @@ impl CborValue for IfccadLinePatternMarker {
                 w.u64(1)?;
                 let mut __cbor_fields = 0_u64;
                 if symbol_source_id.present()
-                    && (None as Option<IfccadSymbolSourceId>)
+                    && (None as Option<IfccadExternalSourceId>)
                         .as_ref()
                         .is_none_or(|d| !symbol_source_id.exact(d))
                 {
@@ -177,7 +102,7 @@ impl CborValue for IfccadLinePatternMarker {
                 }
                 w.map(__cbor_fields)?;
                 if symbol_source_id.present()
-                    && (None as Option<IfccadSymbolSourceId>)
+                    && (None as Option<IfccadExternalSourceId>)
                         .as_ref()
                         .is_none_or(|d| !symbol_source_id.exact(d))
                 {
@@ -234,7 +159,7 @@ impl CborValue for IfccadLinePatternMarker {
                         (2, "transform"),
                     ],
                 )?;
-                let symbol_source_id: IfccadSymbolSourceId = b.take(0, None)?;
+                let symbol_source_id: IfccadExternalSourceId = b.take(0, None)?;
                 let shape_number: u32 = b.take(1, None)?;
                 let transform: LinePatternTransform = b.take(2, None)?;
                 b.finish()?;

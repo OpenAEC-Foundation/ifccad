@@ -34,10 +34,10 @@ fn ifccad_high_source_paths_remain_exact_in_inspection() {
     let nodes = result["presentation"]["graph"]["data"].as_array().unwrap();
     assert!(nodes
         .iter()
-        .any(|n| n["path"] == "/cad/d1/symbolSource/9007199254740993"));
+        .any(|n| n["path"] == "/cad/d1/externalSource/9007199254740993"));
     assert!(nodes
         .iter()
         .filter_map(|n| n["attributes"]["ifccad::linePattern"]["pattern"].as_array())
         .flatten()
-        .any(|e| e["marker"]["symbolSource"] == "/cad/d1/symbolSource/9007199254740993"));
+        .any(|e| e["marker"]["symbolSource"] == "/cad/d1/externalSource/9007199254740993"));
 }

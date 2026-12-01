@@ -13,6 +13,7 @@ pub use ifccad::*;
 pub mod line_pattern;
 
 pub mod plot_kernel;
+pub mod resource_reference;
 pub mod text;
 
 pub mod workspace_kernel;

@@ -340,6 +340,12 @@ impl IfccadMultiLeaderStyle {
         let valid_color = |value: &IfccadColor| value.is_valid();
         let error =
             |value: TextValueError| fail("/multiLeaderStyle/defaultMText", &value.to_string());
+        super::text::validate_format_sources(
+            drawing,
+            &self.default_m_text.character_format,
+            &self.default_m_text.content,
+            &format!("/multiLeaderStyle/{}/defaultMText", self.id.0),
+        )?;
         validate_character_format(&self.default_m_text.character_format, valid_color)
             .map_err(error)?;
         validate_paragraph_format(&self.default_m_text.paragraph_format).map_err(error)?;

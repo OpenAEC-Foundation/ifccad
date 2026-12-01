@@ -139,18 +139,6 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             json!(format!("{prefix}/dimensionStyle/{}", style.id.0)),
         );
     }
-    for source in &document.symbol_sources {
-        drawing_children.insert(
-            format!("symbolSource{}", source.id.0),
-            json!(format!("{prefix}/symbolSource/{}", source.id.0)),
-        );
-    }
-    for id in document.plot_styles.sources.keys() {
-        drawing_children.insert(
-            format!("plotStyleSource{id}"),
-            json!(format!("{prefix}/plotStyleSource/{id}")),
-        );
-    }
     for block in &document.blocks {
         drawing_children.insert(
             format!("block{}", block.id),
@@ -218,7 +206,6 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             "nextBlockId":document.id_counters.next_block_id,
             "nextLinePatternId":document.id_counters.next_line_pattern_id,
             "nextExternalSourceId":document.id_counters.next_external_source_id,
-            "nextSymbolSourceId":document.id_counters.next_symbol_source_id,
             "nextUcsId":document.id_counters.next_ucs_id,
             "nextModelWindowId":document.id_counters.next_model_window_id,
             "nextAnnotationScaleId":document.id_counters.next_annotation_scale_id,
@@ -233,10 +220,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         data[0].attributes["ifccad::drawing"]["nextAnnotationViewId"] =
             json!(document.id_counters.next_annotation_view_id);
     }
-    if document.plot_styles.next_source_id != 1 {
-        data[0].attributes["ifccad::drawing"]["nextPlotStyleSourceId"] =
-            json!(document.plot_styles.next_source_id);
-    }
+
     for view in &document.annotation_views {
         data.push(NodeOut {
             path: format!("{prefix}/annotationView/{}", view.id.0),
@@ -269,7 +253,9 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         data.push(NodeOut {
             path: format!("{prefix}/textStyle/{}", style.id.0),
             children: None,
-            attributes: attrs(json!({"ifccad::textStyle": super::text::encode_style(style)})),
+            attributes: attrs(
+                json!({"ifccad::textStyle": super::text::encode_style(style, &prefix)}),
+            ),
         });
     }
     if !document.dimension_styles.is_empty() || document.id_counters.next_dimension_style_id != 1 {
@@ -307,7 +293,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         data.push(NodeOut {
             path: format!("{prefix}/tableDataLink/{}", resource.id.0),
             children: None,
-            attributes: attrs(json!({"ifccad::tableDataLink": resource.settings})),
+            attributes: attrs(json!({"ifccad::tableDataLink": super::table_sources::encode_settings(&resource.settings, &prefix)})),
         });
     }
     if document.id_counters.next_data_table_id != 1 {
@@ -389,7 +375,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
     });
     if let Some(source) = document.plot_styles.layout_sources.get(&document.model.id) {
         data.last_mut().unwrap().attributes["ifccad::layout"]["plotStyleSource"] =
-            json!(format!("{prefix}/plotStyleSource/{source}"));
+            json!(format!("{prefix}/externalSource/{}", source.0));
     }
     for layout in &paper_layouts {
         let mut value = super::layout::with_output(
@@ -397,7 +383,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             &layout.settings,
         );
         if let Some(source) = document.plot_styles.layout_sources.get(&layout.id) {
-            value["plotStyleSource"] = json!(format!("{prefix}/plotStyleSource/{source}"));
+            value["plotStyleSource"] = json!(format!("{prefix}/externalSource/{}", source.0));
         }
         data.push(NodeOut {
             path: format!("{prefix}/layout/{}", layout.id),
@@ -433,16 +419,6 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             attributes: attrs(
                 json!({"ifccad::externalSource":super::external_sources::encode_source(source)}),
             ),
-        });
-    }
-    for source in &document.symbol_sources {
-        data.push(NodeOut {path:format!("{prefix}/symbolSource/{}",source.id.0),children:None,attributes:attrs(json!({"ifccad::symbolSource":super::line_pattern_values::encode_source(&source.source)}))});
-    }
-    for (id, source) in &document.plot_styles.sources {
-        data.push(NodeOut {
-            path: format!("{prefix}/plotStyleSource/{id}"),
-            children: None,
-            attributes: attrs(json!({"ifccad::plotStyleSource":source})),
         });
     }
     for layer in &document.layers {

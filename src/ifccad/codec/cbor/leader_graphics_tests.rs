@@ -30,6 +30,8 @@ fn command_and_primitive_codecs_keep_order_binary64_and_absence() {
         underline: false,
         overline: true,
         font: Some(IfccadLeaderGraphicFont {
+            primary_source: None,
+            big_font_source: None,
             family: String::new(),
             font_file: "simplex.shx".into(),
             big_font_file: String::new(),

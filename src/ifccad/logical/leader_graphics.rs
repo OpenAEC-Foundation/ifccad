@@ -106,6 +106,8 @@ pub struct IfccadLeaderGraphicFont {
     pub family: String,
     pub font_file: String,
     pub big_font_file: String,
+    pub primary_source: Option<IfccadExternalSourceId>,
+    pub big_font_source: Option<IfccadExternalSourceId>,
     pub bold: Option<bool>,
     pub italic: Option<bool>,
     pub charset: Option<u32>,
@@ -289,7 +291,19 @@ impl IfccadLeaderGraphics {
         for (index, command) in self.commands.iter().enumerate() {
             let path = format!("/leaderGraphics/commands/{index}");
             match command {
-                C::Draw(value) => value.validate(&path)?,
+                C::Draw(value) => {
+                    value.validate(&path)?;
+                    if let IfccadLeaderGraphicPrimitive::Text(text) = value {
+                        if let Some(font) = &text.font {
+                            super::external_sources::validate_font_sources(
+                                document,
+                                font.primary_source,
+                                font.big_font_source,
+                                &format!("{path}/font"),
+                            )?;
+                        }
+                    }
+                }
                 C::StoredExtents { min, max } => {
                     point(*min, &path)?;
                     point(*max, &path)?;

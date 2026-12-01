@@ -1,4 +1,4 @@
-# External drawing sources
+# External sources
 
 Profile 0.12.0 introduced drawing-local external sources and Model XREF
 attachments. The unpublished 0.13.0 draft extends placement and ownership as
@@ -10,7 +10,8 @@ or GUIDs do not merge identities.
 
 Each `/cad/dN/externalSource/I` node is a drawing child with one
 `ifccad::externalSource` attribute. Its closed value contains `name`,
-`location` and typed `source` content. `source.format` is `dwg`, `dxf` or `ifccad`. `basePoint` is required and
+`location`, typed `source` content and optional `cadPathSpelling`. Drawing content
+uses format `dwg`, `dxf` or `ifccad`; its `basePoint` is required and
 `insertionUnit` is optional. DWG and DXF may carry `fingerprintGuid`; the
 IFCCAD variant has no fingerprint field.
 A supplied unit uses the existing coordinate-unit tokens. A supplied GUID is
@@ -65,10 +66,47 @@ does not traverse external files. OCS supplies finite host-owned loading and
 session-only cycle interruption; no cycle cut is stored in the drawing.
 
 Bind for the native workflow, complete project archives and remote downloads
-remain outside this qualified slice. SHX and CTB/STB retain their existing
-records. Their migration to the shared locator/source model is a separate execution
-slice, planned for the same unpublished 0.13.0 / CBOR 13 draft and future release.
-Placement alone does not authorize publication of that joint release.
+remain outside this qualified slice. The shared file-source extension below is
+a separate implementation slice in the same unpublished 0.13.0 / CBOR 13 draft.
+Placement qualification does not qualify or publish the combined release.
+
+## Shared file-source extension in draft 0.13.0
+
+File content formats are `shx`, `font`, `ctb`, `stb` and `dataFile`. They have
+no drawing base point, insertion unit or fingerprint. CTB/STB may retain a
+supplied SHA-256; IO never generates one. Ordinary font family names remain
+selectors, separate from explicit file dependencies.
+
+Symbol markers reference SHX records through their existing `symbolSource`
+field. `FontRequest` and saved leader-picture fonts may bind `primarySource`
+(SHX or font) and `bigFontSource` (SHX only). Paths are complete drawing-local
+external-source paths. A primary binding can itself select a font without a
+family or duplicate CAD filename. Text styles, paragraph/run/stack overrides,
+owned text and saved graphical text use the same role checks. A layout's
+`plotStyleSource` references CTB/STB in the same registry. Old symbol/plot source
+roles, counters and CBOR codes remain retired rather than reused.
+
+A table data-link resource has its own link identity. Its source is either
+`{kind:"file",source:"/cad/dN/externalSource/I",selection?:"..."}` with
+`dataFile` content, or `{kind:"adapterConnection",connection:"..."}`.
+The optional selection belongs to the link, so two links can share a file and
+select different sheets or ranges. Unknown adapter strings remain opaque and
+are never recursively interpreted as native paths.
+
+`cadPathSpelling` is optional nonempty NUL-free metadata. CAD delivery first
+qualifies the authoritative location; an original literal spelling is reused
+only when it maps to that same location. Stale spelling remains storable but
+cannot redirect loading or qualify an unsupported URI. Native editing retains
+unused descriptors and sharing. Physical CAD has no common native source-ID
+registry, so CAD readback cannot promise original source identities or hashes.
+The host's existing font, plot-style and table resolvers remain responsible
+for finding files; this model adds no download, font or spreadsheet engine.
+
+The Document editing context retains these file-source IDs. This does not extend
+the existing CAD route's identity retention to every consumer resource: text-style
+and table data-link IDs may be reallocated while their references are remapped. Separate
+links, their settings/selections and their shared file-source binding remain
+retained. Native model IO itself does not reallocate these IDs.
 
 ## Host and CAD exchange
 

@@ -31,14 +31,29 @@ fn scalar_char(v: &Value) -> Option<char> {
     chars.next().is_none().then_some(first)
 }
 
-pub(super) fn font(v: &FontRequest) -> Value {
+pub(super) fn font(v: &FontRequest, prefix: &str) -> Value {
     let mut row = json!({});
     macro_rules! fields { ($($field:ident=>$key:literal),*) => { $(if let Some(v)=&v.$field { row[$key]=json!(v); })* }; }
     fields!(family=>"family",cad_font_name=>"cadFontName",big_font_name=>"bigFontName",bold=>"bold",italic=>"italic",charset=>"charset",pitch=>"pitch");
+    for (key, id) in [
+        ("primarySource", v.primary_source),
+        ("bigFontSource", v.big_font_source),
+    ] {
+        if let Some(id) = id {
+            row[key] = json!(format!("{prefix}/externalSource/{}", id.0));
+        }
+    }
     row
 }
-pub(super) fn read_font(v: &Value) -> Option<FontRequest> {
+pub(super) fn read_font(v: &Value, prefix: &str) -> Option<FontRequest> {
+    let source = |v: &Value| {
+        super::validate::numbered(v.as_str()?, &format!("{prefix}/externalSource/"))
+            .ok()
+            .map(crate::IfccadExternalSourceId)
+    };
     Some(FontRequest {
+        primary_source: optional(v.get("primarySource"), source)?,
+        big_font_source: optional(v.get("bigFontSource"), source)?,
         family: optional(v.get("family"), |v| v.as_str().map(str::to_owned))?,
         cad_font_name: optional(v.get("cadFontName"), |v| v.as_str().map(str::to_owned))?,
         big_font_name: optional(v.get("bigFontName"), |v| v.as_str().map(str::to_owned))?,
@@ -83,12 +98,12 @@ fn read_text_color(v: &Value) -> Option<TextColor<IfccadColor>> {
     })
 }
 
-pub(super) fn character(v: &CharacterFormat<IfccadColor>) -> Value {
+pub(super) fn character(v: &CharacterFormat<IfccadColor>, prefix: &str) -> Value {
     let mut row = json!({});
     macro_rules! fields { ($($field:ident=>$key:literal),*) => { $(if let Some(v)=&v.$field { row[$key]=json!(v); })* }; }
     fields!(width_factor=>"widthFactor",tracking=>"tracking",oblique_angle=>"obliqueAngle",underline=>"underline",overline=>"overline",strike_through=>"strikeThrough");
     if let Some(v) = &v.font {
-        row["font"] = font(v);
+        row["font"] = font(v, prefix);
     }
     if let Some(v) = &v.color {
         row["color"] = text_color(v);
@@ -101,9 +116,9 @@ pub(super) fn character(v: &CharacterFormat<IfccadColor>) -> Value {
     }
     row
 }
-pub(super) fn read_character(v: &Value) -> Option<CharacterFormat<IfccadColor>> {
+pub(super) fn read_character(v: &Value, prefix: &str) -> Option<CharacterFormat<IfccadColor>> {
     Some(CharacterFormat {
-        font: optional(v.get("font"), read_font)?,
+        font: optional(v.get("font"), |v| read_font(v, prefix))?,
         color: optional(v.get("color"), read_text_color)?,
         height: optional(v.get("height"), read_height)?,
         position: optional(v.get("position"), read_position)?,
@@ -192,17 +207,19 @@ pub(super) fn read_paragraph(v: &Value) -> Option<ParagraphFormat> {
         space_after: optional(v.get("spaceAfter"), Value::as_f64)?,
     })
 }
-fn inline(v: &MTextInline<IfccadColor>) -> Value {
+fn inline(v: &MTextInline<IfccadColor>, prefix: &str) -> Value {
     match v {
         MTextInline::Run {
             text,
             character_format,
-        } => json!({"kind":"run","text":text,"characterFormat":character(character_format)}),
+        } => {
+            json!({"kind":"run","text":text,"characterFormat":character(character_format, prefix)})
+        }
         MTextInline::Tab => json!({"kind":"tab"}),
         MTextInline::LineBreak => json!({"kind":"lineBreak"}),
         MTextInline::ColumnBreak => json!({"kind":"columnBreak"}),
         MTextInline::Stack(v) => {
-            let mut row = json!({"kind":"stack","stackKind":stack_kind(v.stack_kind),"upper":v.upper,"lower":v.lower,"alignment":stack_alignment(v.alignment),"textScale":v.text_scale,"characterFormat":character(&v.character_format)});
+            let mut row = json!({"kind":"stack","stackKind":stack_kind(v.stack_kind),"upper":v.upper,"lower":v.lower,"alignment":stack_alignment(v.alignment),"textScale":v.text_scale,"characterFormat":character(&v.character_format, prefix)});
             if let Some(v) = v.separator {
                 row["separator"] = json!(v);
             }
@@ -210,11 +227,11 @@ fn inline(v: &MTextInline<IfccadColor>) -> Value {
         }
     }
 }
-fn read_inline(v: &Value) -> Option<MTextInline<IfccadColor>> {
+fn read_inline(v: &Value, prefix: &str) -> Option<MTextInline<IfccadColor>> {
     Some(match v.get("kind")?.as_str()? {
         "run" => MTextInline::Run {
             text: v.get("text")?.as_str()?.into(),
-            character_format: optional(v.get("characterFormat"), read_character)?
+            character_format: optional(v.get("characterFormat"), |v| read_character(v, prefix))?
                 .unwrap_or_default(),
         },
         "tab" => MTextInline::Tab,
@@ -227,29 +244,31 @@ fn read_inline(v: &Value) -> Option<MTextInline<IfccadColor>> {
             alignment: optional(v.get("alignment"), read_stack_alignment)?.unwrap_or_default(),
             text_scale: optional(v.get("textScale"), Value::as_f64)?.unwrap_or(0.7),
             separator: optional(v.get("separator"), scalar_char)?,
-            character_format: optional(v.get("characterFormat"), read_character)?
+            character_format: optional(v.get("characterFormat"), |v| read_character(v, prefix))?
                 .unwrap_or_default(),
         }),
         _ => return None,
     })
 }
-pub(super) fn content(v: &[MTextParagraph<IfccadColor>]) -> Value {
-    Value::Array(v.iter().map(|p| json!({"paragraphFormat":paragraph(&p.paragraph_format),"characterFormat":character(&p.character_format),"inlines":p.inlines.iter().map(inline).collect::<Vec<_>>()})).collect())
+pub(super) fn content(v: &[MTextParagraph<IfccadColor>], prefix: &str) -> Value {
+    Value::Array(v.iter().map(|p| json!({"paragraphFormat":paragraph(&p.paragraph_format),"characterFormat":character(&p.character_format, prefix),"inlines":p.inlines.iter().map(|v| inline(v, prefix)).collect::<Vec<_>>()})).collect())
 }
-pub(super) fn read_content(v: &Value) -> Option<Vec<MTextParagraph<IfccadColor>>> {
+pub(super) fn read_content(v: &Value, prefix: &str) -> Option<Vec<MTextParagraph<IfccadColor>>> {
     v.as_array()?
         .iter()
         .map(|p| {
             Some(MTextParagraph {
                 paragraph_format: optional(p.get("paragraphFormat"), read_paragraph)?
                     .unwrap_or_default(),
-                character_format: optional(p.get("characterFormat"), read_character)?
-                    .unwrap_or_default(),
+                character_format: optional(p.get("characterFormat"), |v| {
+                    read_character(v, prefix)
+                })?
+                .unwrap_or_default(),
                 inlines: p
                     .get("inlines")?
                     .as_array()?
                     .iter()
-                    .map(read_inline)
+                    .map(|v| read_inline(v, prefix))
                     .collect::<Option<Vec<_>>>()?,
             })
         })

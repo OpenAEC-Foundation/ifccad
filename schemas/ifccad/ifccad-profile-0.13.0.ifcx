@@ -128,9 +128,6 @@
                 }
               }
             },
-            "nextSymbolSourceId": {
-              "dataType": "Integer"
-            },
             "nextDimensionStyleId": {
               "dataType": "Integer",
               "optional": true
@@ -180,10 +177,6 @@
               "minimum": 1
             },
             "nextMultiLeaderStyleId": {
-              "dataType": "Integer",
-              "optional": true
-            },
-            "nextPlotStyleSourceId": {
               "dataType": "Integer",
               "optional": true
             },
@@ -2093,6 +2086,14 @@
                   "pitch": {
                     "dataType": "Integer",
                     "optional": true
+                  },
+                  "primarySource": {
+                    "dataType": "String",
+                    "optional": true
+                  },
+                  "bigFontSource": {
+                    "dataType": "String",
+                    "optional": true
                   }
                 }
               }
@@ -2285,6 +2286,14 @@
                                   },
                                   "pitch": {
                                     "dataType": "Integer",
+                                    "optional": true
+                                  },
+                                  "primarySource": {
+                                    "dataType": "String",
+                                    "optional": true
+                                  },
+                                  "bigFontSource": {
+                                    "dataType": "String",
                                     "optional": true
                                   }
                                 }
@@ -2491,6 +2500,14 @@
                         },
                         "pitch": {
                           "dataType": "Integer",
+                          "optional": true
+                        },
+                        "primarySource": {
+                          "dataType": "String",
+                          "optional": true
+                        },
+                        "bigFontSource": {
+                          "dataType": "String",
                           "optional": true
                         }
                       }
@@ -4122,29 +4139,6 @@
                 }
               },
               "optional": true
-            }
-          }
-        }
-      }
-    },
-    "ifccad::symbolSource": {
-      "value": {
-        "dataType": "Object",
-        "objectRestrictions": {
-          "values": {
-            "kind": {
-              "dataType": "Enum",
-              "enumRestrictions": {
-                "options": [
-                  "shx"
-                ]
-              }
-            },
-            "fileName": {
-              "dataType": "String"
-            },
-            "cadFileName": {
-              "dataType": "String"
             }
           }
         }
@@ -19464,31 +19458,6 @@
         "dataType": "Object"
       }
     },
-    "ifccad::plotStyleSource": {
-      "value": {
-        "dataType": "Object",
-        "objectRestrictions": {
-          "values": {
-            "kind": {
-              "dataType": "Enum",
-              "enumRestrictions": {
-                "options": [
-                  "ctb",
-                  "stb"
-                ]
-              }
-            },
-            "fileName": {
-              "dataType": "String"
-            },
-            "sha256": {
-              "dataType": "String",
-              "optional": true
-            }
-          }
-        }
-      }
-    },
     "ifccad::externalSource": {
       "value": {
         "dataType": "Object",
@@ -19531,7 +19500,12 @@
                       "options": [
                         "dwg",
                         "dxf",
-                        "ifccad"
+                        "ifccad",
+                        "shx",
+                        "font",
+                        "ctb",
+                        "stb",
+                        "dataFile"
                       ]
                     }
                   },
@@ -19543,7 +19517,8 @@
                       "value": {
                         "dataType": "Real"
                       }
-                    }
+                    },
+                    "optional": true
                   },
                   "insertionUnit": {
                     "dataType": "String",
@@ -19552,9 +19527,17 @@
                   "fingerprintGuid": {
                     "dataType": "String",
                     "optional": true
+                  },
+                  "sha256": {
+                    "dataType": "String",
+                    "optional": true
                   }
                 }
               }
+            },
+            "cadPathSpelling": {
+              "dataType": "String",
+              "optional": true
             }
           }
         }

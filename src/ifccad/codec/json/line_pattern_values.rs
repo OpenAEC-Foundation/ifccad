@@ -10,7 +10,7 @@ pub(crate) fn encode_pattern_elements(
         let Some(marker)=&e.marker else {return json!(e.length);};
         let (mut v,t)=match marker {
             IfccadLinePatternMarker::Text {text,text_style_id,transform}=>(json!({"kind":"text","text":text,"textStyle":format!("{prefix}/textStyle/{}",text_style_id.0)}),transform),
-            IfccadLinePatternMarker::Symbol {symbol_source_id,shape_number,transform}=>(json!({"kind":"symbol","symbolSource":format!("{prefix}/symbolSource/{}",symbol_source_id.0),"shapeNumber":shape_number}),transform),
+            IfccadLinePatternMarker::Symbol {symbol_source_id,shape_number,transform}=>(json!({"kind":"symbol","symbolSource":format!("{prefix}/externalSource/{}",symbol_source_id.0),"shapeNumber":shape_number}),transform),
         };
         if !super::defaults::is_one(t.scale) { v["scale"]=json!(t.scale); }
         if !t.offset.iter().all(|value| super::defaults::is_positive_zero(*value)) { v["offset"]=json!(t.offset); }
@@ -83,10 +83,10 @@ fn decode_element(value: &Value, prefix: &str) -> Option<IfccadLinePatternElemen
             transform,
         },
         "symbol" => IfccadLinePatternMarker::Symbol {
-            symbol_source_id: IfccadSymbolSourceId(local_id(
+            symbol_source_id: IfccadExternalSourceId(local_id(
                 m.get("symbolSource")?,
                 prefix,
-                "symbolSource",
+                "externalSource",
             )?),
             shape_number: u32::try_from(m.get("shapeNumber")?.as_u64()?).ok()?,
             transform,
@@ -96,36 +96,5 @@ fn decode_element(value: &Value, prefix: &str) -> Option<IfccadLinePatternElemen
     Some(LinePatternElement {
         length: value.get("length")?.as_f64()?,
         marker: Some(marker),
-    })
-}
-pub(crate) fn encode_source(value: &SymbolSource) -> Value {
-    match value {
-        SymbolSource::Shx {
-            file_name,
-            cad_file_name,
-        } => {
-            let mut value = json!({"kind":"shx","fileName":file_name});
-            if let Some(request) = cad_file_name {
-                value["cadFileName"] = json!(request);
-            }
-            value
-        }
-    }
-}
-pub(crate) fn decode_source(value: &Value, location: &str) -> Result<SymbolSource, IfccadReport> {
-    super::supplemental::validate_value("ifccad::symbolSource", value, location)?;
-    let Some(file_name) = value.get("fileName").and_then(Value::as_str) else {
-        return Err(crate::ifccad::diagnostics::failure(
-            "IFCCAD-SYMBOL-001",
-            location,
-            "source filename required",
-        ));
-    };
-    Ok(SymbolSource::Shx {
-        file_name: file_name.into(),
-        cad_file_name: value
-            .get("cadFileName")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
     })
 }

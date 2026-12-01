@@ -17,6 +17,17 @@ fn font(rows: &mut Vec<Value>, value: &Value, path: &str) {
             request(rows, format!("{path}/{field}"), role, name);
         }
     }
+    for (field, role) in [
+        ("primarySource", "primaryFile"),
+        ("bigFontSource", "bigFontFile"),
+    ] {
+        if let Some(source) = value[field].as_str() {
+            rows.push(
+                json!({"requestPath":format!("{path}/{field}"),"fontRole":role,
+                "requestedName":source,"sourcePath":source,"status":"notChecked"}),
+            );
+        }
+    }
 }
 
 fn mtext(rows: &mut Vec<Value>, text: &Value, base: &str) {
@@ -61,17 +72,20 @@ pub(crate) fn authored(graph: &Value) -> Vec<Value> {
                 &format!("{path}#/attributes/ifccad::textStyle/font"),
             );
         }
-        if let Some(source) = attrs.get("ifccad::symbolSource") {
-            let field = if source.get("cadFileName").is_some() {
-                "cadFileName"
+        if let Some(source) = attrs
+            .get("ifccad::externalSource")
+            .filter(|s| matches!(s["source"]["format"].as_str(), Some("shx" | "font")))
+        {
+            let field = if source["location"]["kind"] == "uriReference" {
+                "uri"
             } else {
                 "fileName"
             };
-            if let Some(name) = source[field].as_str() {
+            if let Some(name) = source["location"][field].as_str() {
                 request(
                     &mut rows,
-                    format!("{path}#/attributes/ifccad::symbolSource/{field}"),
-                    "shx",
+                    format!("{path}#/attributes/ifccad::externalSource/location/{field}"),
+                    source["source"]["format"].as_str().unwrap(),
                     name,
                 );
             }

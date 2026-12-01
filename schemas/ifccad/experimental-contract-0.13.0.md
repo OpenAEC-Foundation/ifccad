@@ -671,13 +671,16 @@ arc glyph. Angle formats do not apply the distance factor. Definitions, optional
 relations, text/style intent and optional stored graphics remain independent.
 ### Complex line pattern migration
 
-The active provisional profile adds drawing-owned SHX symbol sources and typed
-text/symbol markers. All current drawing payloads now require
-`nextSymbolSourceId`, even without sources. Plain numeric elements keep their
-wire spelling; the Rust pattern vector now contains typed elements. Use
-`LinePatternElement::simple(length)` for plain entries. URI/digest/embedding remain deferred. Upright rotation is now a native exclusive
-mode with the same finite-angle validation as relative/absolute rotation. See profile-rules-0.13.0.md for the closed
-physical alternatives and drawing-local reference contract.
+The active provisional profile uses shared drawing-owned external sources
+for SHX symbol markers, font files, plot tables and table files as well as XREF
+sources. Markers retain typed text/symbol semantics and complete drawing-local
+references; file identity belongs to `nextExternalSourceId`. The former symbol
+and plot-source registries and counters are retired. Plain numeric pattern
+elements keep their wire spelling; use `LinePatternElement::simple(length)`
+for plain Rust entries. Upright remains an exclusive finite-angle rotation mode.
+See profile-rules-0.13.0.md and ../../docs/external-sources.md for source roles,
+locators and consumer-specific bindings. External resolution and embedding are
+not core IO responsibilities.
 
 ## Hatch gradient settings
 

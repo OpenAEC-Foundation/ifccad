@@ -21,6 +21,7 @@ mod line_pattern_values;
 mod presentation;
 mod spline;
 mod supplemental;
+mod table_sources;
 mod text;
 mod text_layout;
 mod text_values;

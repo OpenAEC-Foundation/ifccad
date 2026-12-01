@@ -13,6 +13,8 @@ record!(IfccadLeaderGraphicFont;
 4 => italic: Option<bool> = Some(None),
 5 => charset: Option<u32> = Some(None),
 6 => pitch_family: Option<u32> = Some(None),
+7 => primary_source: Option<IfccadExternalSourceId> = Some(None),
+8 => big_font_source: Option<IfccadExternalSourceId> = Some(None),
 );
 record!(IfccadLeaderGraphicText;
 0 => position: [f64;3] = None,

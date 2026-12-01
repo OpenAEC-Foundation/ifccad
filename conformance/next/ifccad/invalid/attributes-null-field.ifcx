@@ -37,7 +37,6 @@
           "nextTextStyleId": 2,
           "nextUcsId": 1,
           "profileVersion": "0.13.0",
-          "nextSymbolSourceId": 1,
           "nextAnnotationScaleId": 1
         }
       }
@@ -176,7 +175,7 @@
               {
                 "overline": false,
                 "strikeThrough": false,
-                "text": "Hello IFCCAD \u4e16\u754c",
+                "text": "Hello IFCCAD 世界",
                 "underline": false
               }
             ],
@@ -387,7 +386,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Hello IFCCAD \u4e16\u754c",
+              "text": "Hello IFCCAD 世界",
               "underline": false
             }
           ],
@@ -542,7 +541,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Hello IFCCAD \u4e16\u754c",
+              "text": "Hello IFCCAD 世界",
               "underline": false
             }
           ],
@@ -770,7 +769,7 @@
               {
                 "overline": false,
                 "strikeThrough": false,
-                "text": "Hello IFCCAD \u4e16\u754c",
+                "text": "Hello IFCCAD 世界",
                 "underline": false
               }
             ],

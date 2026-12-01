@@ -45,7 +45,7 @@ impl IfccadXref {
         if !document
             .external_sources
             .iter()
-            .any(|s| s.id == self.source_id)
+            .any(|s| s.id == self.source_id && s.source.base_point().is_some())
         {
             return Err(crate::ifccad::diagnostics::failure(
                 "IFCCAD-XREF-001",

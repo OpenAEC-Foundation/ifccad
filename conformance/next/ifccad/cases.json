@@ -624,34 +624,6 @@
     "valid": true
   },
   {
-    "file": "valid/font-symbol-source-requests.ifcx",
-    "valid": true
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-null.ifcx",
-    "valid": false
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-wrong-type.ifcx",
-    "valid": false
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-mismatch.ifcx",
-    "valid": false
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-empty.ifcx",
-    "valid": false
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-trailing.ifcx",
-    "valid": false
-  },
-  {
-    "file": "invalid/font-symbol-source-requests-unknown.ifcx",
-    "valid": false
-  },
-  {
     "file": "valid/attributes-ownership-and-strong-link.ifcx",
     "valid": true
   },
@@ -798,5 +770,61 @@
   {
     "file": "valid-xref-paper-owner.ifcx",
     "valid": true
+  },
+  {
+    "file": "valid/font-symbol-source-requests.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/font-symbol-source-requests-null.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/font-symbol-source-requests-wrong-type.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/font-symbol-source-requests-empty.ifcx",
+    "valid": false
+  },
+  {
+    "file": "valid/font-symbol-source-requests-stale-spelling.ifcx",
+    "valid": true
+  },
+  {
+    "file": "valid/font-symbol-source-requests-stale-directory-spelling.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/font-symbol-source-requests-unknown.ifcx",
+    "valid": false
+  },
+  {
+    "file": "valid/shared-file-consumers.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/shared-file-consumers-font-role.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/shared-file-consumers-font-missing.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/shared-file-consumers-table-role.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/shared-file-consumers-retired-counter.ifcx",
+    "valid": false
+  },
+  {
+    "file": "valid/shared-file-consumers-saved-font.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/shared-file-consumers-saved-font-role.ifcx",
+    "valid": false
   }
 ]

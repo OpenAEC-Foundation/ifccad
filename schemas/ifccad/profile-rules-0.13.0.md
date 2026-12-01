@@ -3,7 +3,7 @@
 ## External drawing sources and XREF
 
 `IFCCAD-EXTERNAL-001` requires a unique drawing-local external source ID,
-nonempty name, closed location variant and typed DWG, DXF or IFCCAD content. Every source
+nonempty name, closed location variant and typed drawing or file content. Every source
 node is a drawing child at `/cad/dN/externalSource/I`. Its ID is less than
 `nextExternalSourceId` (default 1), checked as exact uint64 under `IFCCAD-ID-002`.
 There is no identity deduplication by location, name or GUID.
@@ -24,7 +24,32 @@ independent of the location's filename extension. These descriptors do not by
 themselves qualify resolution, recursive references or CAD export.
 Unknown fields and present nulls are invalid in every record/variant.
 
-`IFCCAD-XREF-001` requires a same-drawing `source` reference and a
+File content uses `format: "shx"`, `"font"`, `"ctb"`, `"stb"` or `"dataFile"`.
+These variants have no base point, insertion unit or fingerprint. CTB/STB may
+retain their existing optional lowercase, 64-hex-digit `sha256`; the other file
+variants have no content fields beyond format. No digest is generated or required.
+The optional source-record `cadPathSpelling` is nonempty and contains no NUL.
+It records original CAD path text, not another locator: `location` remains
+authoritative. A CAD mapper may reuse that spelling only when its path parser
+maps it to the same declared location; relocation must not revive an old path.
+
+Font requests and saved leader fonts may reference `primarySource` and
+`bigFontSource`. Primary sources must have SHX or font-file content; Big Font
+sources must have SHX content. A primary file binding is itself a font selector,
+so it does not require a duplicate family or CAD filename. Existing family/face
+fields remain authored selectors; a Big Font role requires a primary CAD font
+name or file binding. Validate all authored overrides and stored pictures,
+including dormant overrides, against the same drawing-local registry.
+
+A table datalink retains its independent identity, adapter and settings. Its
+`source` is a closed choice: `kind: "file"` with a same-drawing `source` path
+to dataFile content and optional unchanged `selection`, or
+`kind: "adapterConnection"` with the original `connection` string. Multiple
+links and ranges may intentionally reference one file. Unknown/non-file adapter
+connections remain opaque, including an empty connection. The old standalone
+`sourceSelection` field is rejected; file selection belongs to the file variant.
+
+`IFCCAD-XREF-001` requires a same-drawing drawing-content `source` reference and a
 `transform` using the ordinary BlockInstance transform contract: orthonormal
 O/X/Y placement in owner coordinates, finite rotation in radians and three
 finite nonzero signed effective scale factors. The transform is applied to
@@ -46,14 +71,13 @@ definitions do not contaminate unrelated Model bounds.
 
 ## External plot styles
 
-`IFCCAD-PLOT-STYLE-001` applies to plot-style sources, layout references
-and assignments. Each source is a child of its drawing and has a canonical
-`/cad/dN/plotStyleSource/I` path. Its numeric ID precedes the drawing's
-`nextPlotStyleSourceId` (default 1). The source stores a basename with the
-`.ctb` or `.stb` extension matching its kind, plus an optional SHA-256 over the
-external bytes as 64 lowercase hex digits. A layout's `plotStyleSource` must
-resolve in that drawing and match its color-dependent or named plot mode.
-This reference is independent of the layout's `applyPlotStyles` flag.
+`IFCCAD-PLOT-STYLE-001` applies to layout bindings and assignments.
+A layout's `plotStyleSource` is a complete drawing-local
+`/cad/dN/externalSource/I` path. Its content must be `ctb` or `stb`, matching
+the drawing's color-dependent or named plot mode. Optional SHA-256 is 64
+lowercase hexadecimal digits. The common location supplies the requested file;
+there is no separate plot-source registry or counter. The binding is independent
+of the layout's `applyPlotStyles` flag.
 
 In named mode layer assignments allow `Normal` and `Named`. Object assignments
 also allow `ByLayer` and `ByBlock`. A `Named` assignment has a nonempty name
@@ -147,7 +171,7 @@ not suffix-only references. Foreign namespaces remain outside this catalog.
 | `ifccad::layer` | drawing definition; OWN, APPEARANCE | `layerExtras` |
 | `ifccad::entity` | native ordered drawable; OWN, APPEARANCE | `entityExtras` |
 | `ifccad::linePattern` | drawing definition; ID, PATTERN | `patternExtras` |
-| `ifccad::symbolSource` | independent drawing definition; ID, SYMBOL | `symbolSource` |
+| `ifccad::externalSource` | shared drawing-local external resource; ID, EXTERNAL | `externalSource` |
 | `ifccad::blockDefinition` | drawing definition; OWN, GEOMETRY, BOUNDS | `blockDefinitionExtras` |
 | `ifccad::blockInstance` | ordered drawable; OWN, GEOMETRY | `blockInstanceExtras` |
 | `ifccad::geom::solid`, `ifccad::geom::trace` | placed ordered filled descriptors; FILLED | `geometryFilledExtras` |
@@ -380,14 +404,14 @@ canonical complete paths within the same drawing and must resolve to their
 respective roles after composition. Later fragments replace whole attribute
 values, including the array; RejectConflicts rejects conflicting fragments.
 
-`ifccad::symbolSource` is a closed `{kind:shx,fileName,cadFileName?}` payload on
-`/cad/dN/symbolSource/N`, referenced by its drawing children. Source IDs are
-independent exact uint64 values, including zero. Duplicate filenames retain
-separate identity. The required `nextSymbolSourceId` is positive, greater than
-all existing source IDs, and is never lowered by deletion. Allocation overflow
-is atomic. Filenames are nonempty basenames except . and .., without slash,
-backslash or NUL. Internal reference errors are fatal; external asset absence
-is nonfatal and the core performs no asset lookup.
+Symbol markers reference a shared `ifccad::externalSource` whose content
+format is `shx`. The complete path is `/cad/dN/externalSource/I`. Source IDs
+are independent exact uint64 values, including zero; duplicate locations keep
+separate identity. `nextExternalSourceId` is positive and exceeds all source
+IDs. Internal reference errors are fatal; absent external files remain valid.
+The common `uriReference` or `searchFileName` location is authoritative.
+Optional `cadPathSpelling` is stored metadata and never a second locator.
+The retired symbol-source role, path and counter are rejected.
 
 The IFCX declaration supplies the Array wrapper. The profile-owned supplemental
 schema supplies its closed number/marked-element alternatives, and semantic

@@ -148,7 +148,7 @@ pub(super) fn decode_value(
         ));
     }
     let IfccadEntityKind::Text(text) =
-        super::text::decode_entity(&w.text, placement, "ifccad::text", path, styles)?
+        super::text::decode_entity(&w.text, placement, "ifccad::text", path, styles, prefix)?
     else {
         unreachable!()
     };
@@ -183,8 +183,14 @@ pub(super) fn decode_value(
             if layer_id.to_string() != layer {
                 return Err(fail(path, "noncanonical embedded layer"));
             }
-            let IfccadEntityKind::MText(t) =
-                super::text::decode_entity(&m.text, &m.placement, "ifccad::mText", path, styles)?
+            let IfccadEntityKind::MText(t) = super::text::decode_entity(
+                &m.text,
+                &m.placement,
+                "ifccad::mText",
+                path,
+                styles,
+                prefix,
+            )?
             else {
                 unreachable!()
             };

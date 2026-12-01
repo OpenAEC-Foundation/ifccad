@@ -20,6 +20,7 @@
         "annotationScale2": "/cad/d1/annotationScale/2",
         "block1": "/cad/d1/block/1",
         "dimensionStyle0": "/cad/d1/dimensionStyle/0",
+        "externalSource1": "/cad/d1/externalSource/1",
         "layer0": "/cad/d1/layer/0",
         "layer1": "/cad/d1/layer/1",
         "layer2": "/cad/d1/layer/2",
@@ -33,7 +34,6 @@
         "modelWindow1": "/cad/d1/modelWindow/1",
         "multiLeaderStyle1": "/cad/d1/multiLeaderStyle/1",
         "paper2": "/cad/d1/layout/2",
-        "symbolSource1": "/cad/d1/symbolSource/1",
         "textStyle0": "/cad/d1/textStyle/0"
       },
       "attributes": {
@@ -47,13 +47,12 @@
           "nextBlockId": 2,
           "nextDimensionStyleId": 1,
           "nextEntityId": 161,
-          "nextExternalSourceId": 1,
+          "nextExternalSourceId": 2,
           "nextLayerId": 5,
           "nextLayoutId": 3,
           "nextLinePatternId": 4,
           "nextModelWindowId": 2,
           "nextMultiLeaderStyleId": 2,
-          "nextSymbolSourceId": 2,
           "nextTextStyleId": 1,
           "nextUcsId": 1,
           "profileVersion": "0.13.0"
@@ -761,7 +760,7 @@
                 "kind": "symbol",
                 "scale": 2.0,
                 "shapeNumber": 132,
-                "symbolSource": "/cad/d1/symbolSource/1"
+                "symbolSource": "/cad/d1/externalSource/1"
               }
             },
             -5.0
@@ -770,11 +769,17 @@
       }
     },
     {
-      "path": "/cad/d1/symbolSource/1",
+      "path": "/cad/d1/externalSource/1",
       "attributes": {
-        "ifccad::symbolSource": {
-          "fileName": "ltypeshp.shx",
-          "kind": "shx"
+        "ifccad::externalSource": {
+          "location": {
+            "fileName": "ltypeshp.shx",
+            "kind": "searchFileName"
+          },
+          "name": "ltypeshp.shx",
+          "source": {
+            "format": "shx"
+          }
         }
       }
     },

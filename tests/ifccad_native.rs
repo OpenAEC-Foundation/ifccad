@@ -33,7 +33,7 @@ fn base() -> Value {
         ("nextLayoutId", 2),
         ("nextBlockId", 1),
         ("nextLinePatternId", 1),
-        ("nextSymbolSourceId", 1),
+        ("nextExternalSourceId", 1),
         ("nextAnnotationScaleId", 1),
     ] {
         value["data"][0]["attributes"]["ifccad::drawing"][field] = json!(count);
@@ -237,7 +237,6 @@ fn fixture_document() -> IfccadDocument {
         annotation_settings: None,
         dimension_styles: Vec::new(),
         external_sources: vec![],
-        symbol_sources: vec![],
         plot_styles: Default::default(),
         point_display: None,
         text_styles: Vec::new(),
@@ -258,7 +257,6 @@ fn fixture_document() -> IfccadDocument {
             next_annotation_scale_id: 1,
             next_dimension_style_id: 1,
             next_external_source_id: 1,
-            next_symbol_source_id: 1,
             next_text_style_id: 1,
             next_preservation_record_id: 1,
 

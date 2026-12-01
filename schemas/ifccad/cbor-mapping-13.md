@@ -322,3 +322,18 @@ and the watermarks for typed preservation dependencies.
 XREF record key 3 stores reference type: integer 0 Attach, 1 Overlay.
 Omitted means Attach; the canonical writer omits that default. Unknown codes
 and null reject. Relationship type is independent of source descriptor identity.
+
+The unreleased shared-file-source extension retains drawing content codes
+0 DWG, 1 DXF and 2 IFCCAD, and adds 3 SHX, 4 font file, 5 CTB, 6 STB and
+7 data file. The new content bodies are empty maps except CTB/STB, whose
+optional SHA256 occupies body key0. They contain no geometric metadata.
+External-source record key4 optionally retains original CAD path spelling;
+the location at key2 remains authoritative. Missing means no retained spelling,
+and present null is invalid. The machine registry lists these fields and defaults.
+
+FontRequest and saved LeaderGraphicFont keys7/8 are optional primary/Big Font
+source IDs in the same external-source domain. TableDataLinkSettings key2 is
+a tagged source choice: code0 File has required body key0 source ID and optional
+key1 selection; code1 AdapterConnection has required body key0 connection text.
+The former settings key3 (source_selection) is reserved and rejected. An absent
+file selection differs from a present empty string; present null is invalid.

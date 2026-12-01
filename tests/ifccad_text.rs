@@ -78,7 +78,6 @@ fn text_style_exhaustion_is_atomic_and_native_lookup_does_not_trim() {
     let mut ids = IfccadIdCounters {
         next_dimension_style_id: 1,
         next_external_source_id: 1,
-        next_symbol_source_id: 1,
         next_text_style_id: u64::MAX,
         ..Default::default()
     };

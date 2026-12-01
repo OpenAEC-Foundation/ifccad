@@ -38,6 +38,8 @@ record!(FontRequest;
 4 => italic: Option<bool> = Some(None),
 5 => charset: Option<u16> = Some(None),
 6 => pitch: Option<u8> = Some(None),
+7 => primary_source: Option<IfccadExternalSourceId> = Some(None),
+8 => big_font_source: Option<IfccadExternalSourceId> = Some(None),
 );
 record!(IfccadText;
 0 => style_id: IfccadTextStyleId = None,

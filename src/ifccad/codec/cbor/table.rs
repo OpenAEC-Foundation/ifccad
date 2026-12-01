@@ -77,8 +77,7 @@ record!(IfccadDataTable;
 record!(IfccadTableDataLinkSettings;
     0 => name: String = None,
     1 => adapter: String = None,
-    2 => source: String = None,
-    3 => source_selection: Option<String> = Some(None),
+    2 => source: IfccadTableDataLinkSource = None,
     4 => description: Option<String> = Some(None),
     5 => tooltip: Option<String> = Some(None),
     6 => options: i32 = None,
@@ -91,6 +90,71 @@ record!(IfccadTableDataLinkSettings;
     13 => custom_data: Vec<IfccadTableCustomValue> = None,
     14 => custom_targets: Vec<IfccadTableDataLinkTarget> = None,
 );
+impl CborValue for IfccadTableDataLinkSource {
+    #[cfg(test)]
+    fn registered_codes() -> &'static [(u64, &'static str)] {
+        &[(0, "File"), (1, "AdapterConnection")]
+    }
+    fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
+        w.map(2)?;
+        w.u64(0)?;
+        w.u64(match self {
+            Self::File { .. } => 0,
+            Self::AdapterConnection { .. } => 1,
+        })?;
+        w.u64(1)?;
+        match self {
+            Self::File {
+                source_id,
+                selection,
+            } => {
+                w.map(1 + u64::from(selection.is_some()))?;
+                w.u64(0)?;
+                source_id.encode(w)?;
+                if let Some(selection) = selection {
+                    w.u64(1)?;
+                    selection.encode(w)?;
+                }
+            }
+            Self::AdapterConnection { connection } => {
+                w.map(1)?;
+                w.u64(0)?;
+                connection.encode(w)?;
+            }
+        }
+        Ok(())
+    }
+    fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
+        let mut record = RecordFields::new(r, &[(0, "kind"), (1, "body")])?;
+        let code: u64 = record.take(0, None)?;
+        let body = record.span(1)?;
+        record.finish()?;
+        let value = match code {
+            0 => {
+                let mut fields = RecordFields::new(&body, &[(0, "source_id"), (1, "selection")])?;
+                let value = Self::File {
+                    source_id: fields.take(0, None)?,
+                    selection: fields.take(1, Some(None))?,
+                };
+                fields.finish()?;
+                value
+            }
+            1 => {
+                let mut fields = RecordFields::new(&body, &[(0, "connection")])?;
+                let value = Self::AdapterConnection {
+                    connection: fields.take(0, None)?,
+                };
+                fields.finish()?;
+                value
+            }
+            _ => return Err(r.error("unknown table data link source kind")),
+        };
+        Ok(value)
+    }
+    fn exact(&self, other: &Self) -> bool {
+        self == other
+    }
+}
 record!(IfccadTableDataLinkTarget;
     0 => object_id: u64 = None,
     1 => value: String = None,

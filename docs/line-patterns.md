@@ -49,43 +49,22 @@ The stored mode is supported; evaluated glyph rendering remains unassessed.
 
 ## Symbol sources and identities
 
-The first source kind is SHX:
+An IFCCAD symbol marker's `symbolSource` field references a shared
+`ifccad::externalSource` node, for example `/cad/d1/externalSource/2`, with
+content `{"format":"shx"}`. It shares the external-source identity domain
+with fonts, plot tables, table files and drawing references. A source can serve
+more than one consumer, while equal filenames do not merge distinct sources.
+Text markers continue to reference an independent text-style resource.
 
-```json
-{"id":2,"kind":"shx","fileName":"custom.shx"}
-```
+The authoritative locator is `uriReference` or `searchFileName`, as described
+in [external sources](external-sources.md). `cadPathSpelling` can retain the
+original CAD request; it does not override the locator. Missing files are valid,
+while missing, foreign or wrong-kind native references fail validation. The core
+does not resolve or load SHX outlines. Embedding remains outside this contract.
 
-The mandatory filename is a nonempty basename, preserving case. It cannot be
-`.` or `..`, contain a slash, backslash or NUL, or be replaced by a URI.
-Availability is unknown until an editor resolves it. A missing external file
-does not invalidate the drawing; a missing local source or text-style reference
-does. An editor that attempts resolution can report a missing asset.
-
-The unpublished profile 0.5 / CBOR5 resource candidate additionally permits
-`cadFileName`, retaining the exact CAD request, for example
-`{"kind":"shx","fileName":"custom.shx","cadFileName":"../symbols/custom.shx"}`.
-The lexical final component must equal `fileName`, with case preserved. Both
-slash conventions and a leading drive prefix are recognized without filesystem
-access. Empty/NUL requests, trailing separators, `.` and `..` final components
-are invalid. Explicit optional presence survives native IO, including when the
-two names are equal. Composition replaces the entire source attribute; it does
-not rebase requests. Separate same-named source records remain independent.
-URI/hash locators, portable origins, embedding and resolution remain deferred.
-
-OCDraw stores `symbolSources` alongside the other local tables and requires
-`header.nextSymbolSourceId`, including when the table is absent or empty.
-Its source IDs use the existing `u32` table identity convention. IFCCAD stores
-independent `ifccad::symbolSource` roles below
-`/cad/d<drawing>/symbolSource/<id>` and requires the drawing's own
-`nextSymbolSourceId` watermark. IFCCAD markers use complete `symbolSource` and
-`textStyle` paths, rather than OCDraw's numeric reference fields. Zero and
-full-width `u64` identities remain exact; foreign or noncanonical paths fail.
-
-The source is a closed tagged value, leaving room for a future approved source
-kind. Optional URI/hash locators, embedding and non-SHX sources are deferred to
-[issue 15](https://github.com/OpenAEC-Foundation/ifccad/issues/15).
-Unknown core fields are rejected today; no speculative extension payload is added.
-The Explorer offers source inspection and links, with no SHX upload input.
+The standalone generic `line_pattern::SymbolSource` helper still describes a CAD
+request by basename and optional spelling. It is independent of the native
+IFCCAD graph. Historical OCDraw tables are archived and are not an active model.
 
 ## Bounds and appearance
 

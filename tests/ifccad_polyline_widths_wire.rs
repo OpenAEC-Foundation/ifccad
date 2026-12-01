@@ -234,10 +234,10 @@ fn width_default_expansion_preserves_hatch_editing_and_upright() {
     d.model.bounds = None;
     d.model.bounds_quality = None;
     d.line_patterns = u.line_patterns;
-    d.symbol_sources = u.symbol_sources;
+    d.external_sources = u.external_sources;
     d.text_styles = u.text_styles;
     d.id_counters.next_line_pattern_id = u.id_counters.next_line_pattern_id;
-    d.id_counters.next_symbol_source_id = u.id_counters.next_symbol_source_id;
+    d.id_counters.next_external_source_id = u.id_counters.next_external_source_id;
     d.id_counters.next_text_style_id = u.id_counters.next_text_style_id;
     let mut entity = document()
         .model

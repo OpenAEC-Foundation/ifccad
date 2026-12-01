@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 pub(crate) fn sources(d: &IfccadDocument) -> Value {
     json!(d.external_sources.iter().map(|s|json!({
         "id":s.id.0.to_string(),"sourcePath":format!("/cad/d{}/externalSource/{}",d.drawing_id,s.id.0),
-        "name":s.name,"location":s.location,"source":s.source,"status":"notChecked"
+        "name":s.name,"location":s.location,"source":s.source,"cadPathSpelling":s.cad_path_spelling,"status":"notChecked"
     })).collect::<Vec<_>>())
 }
 

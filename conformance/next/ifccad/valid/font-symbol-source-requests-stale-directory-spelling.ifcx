@@ -24,8 +24,8 @@
         "textStyle1": "/cad/d1/textStyle/1",
         "annotationScale1": "/cad/d1/annotationScale/1",
         "annotationScale2": "/cad/d1/annotationScale/2",
-        "source0": "/cad/d1/symbolSource/0",
-        "source9007199254740993": "/cad/d1/symbolSource/9007199254740993"
+        "source0": "/cad/d1/externalSource/0",
+        "source9007199254740993": "/cad/d1/externalSource/9007199254740993"
       },
       "attributes": {
         "ifccad::drawing": {
@@ -36,12 +36,12 @@
           "nextLayerId": 1,
           "nextLayoutId": 3,
           "nextLinePatternId": 1,
-          "nextSymbolSourceId": 9007199254740994,
           "nextModelWindowId": 1,
           "nextTextStyleId": 2,
           "nextUcsId": 1,
           "profileVersion": "0.13.0",
-          "nextAnnotationScaleId": 3
+          "nextAnnotationScaleId": 3,
+          "nextExternalSourceId": 9007199254740994
         }
       }
     },
@@ -188,7 +188,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Hello IFCCAD \u00e4\u00b8\u2013\u00e7\u2022\u0152",
+              "text": "Hello IFCCAD \u4e16\u754c",
               "underline": false
             }
           ],
@@ -523,7 +523,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Hello IFCCAD \u00e4\u00b8\u2013\u00e7\u2022\u0152",
+              "text": "Hello IFCCAD \u4e16\u754c",
               "underline": false
             }
           ],
@@ -746,7 +746,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Hello IFCCAD \u00e4\u00b8\u2013\u00e7\u2022\u0152",
+              "text": "Hello IFCCAD \u4e16\u754c",
               "underline": false
             }
           ],
@@ -946,22 +946,34 @@
       }
     },
     {
-      "path": "/cad/d1/symbolSource/0",
+      "path": "/cad/d1/externalSource/0",
       "attributes": {
-        "ifccad::symbolSource": {
-          "kind": "shx",
-          "fileName": "missing.shx",
-          "cadFileName": "project/"
+        "ifccad::externalSource": {
+          "name": "missing.shx",
+          "location": {
+            "kind": "uriReference",
+            "uri": "../project/missing.shx"
+          },
+          "source": {
+            "format": "shx"
+          },
+          "cadPathSpelling": "project/"
         }
       }
     },
     {
-      "path": "/cad/d1/symbolSource/9007199254740993",
+      "path": "/cad/d1/externalSource/9007199254740993",
       "attributes": {
-        "ifccad::symbolSource": {
-          "kind": "shx",
-          "fileName": "missing.shx",
-          "cadFileName": "missing.shx"
+        "ifccad::externalSource": {
+          "name": "missing.shx",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "missing.shx"
+          },
+          "source": {
+            "format": "shx"
+          },
+          "cadPathSpelling": "missing.shx"
         }
       }
     }

@@ -5,6 +5,7 @@ record!(IfccadExternalSource;
 1 => name: String = None,
 2 => location: IfccadExternalSourceLocation = None,
 3 => source: IfccadExternalSourceContent = None,
+4 => cad_path_spelling: Option<String> = Some(None),
 );
 record!(IfccadXref;
 0 => source_id: IfccadExternalSourceId = None,
@@ -63,9 +64,38 @@ impl CborValue for IfccadExternalSourceLocation {
 impl CborValue for IfccadExternalSourceContent {
     #[cfg(test)]
     fn registered_codes() -> &'static [(u64, &'static str)] {
-        &[(0, "Dwg"), (1, "Dxf"), (2, "Ifccad")]
+        &[
+            (0, "Dwg"),
+            (1, "Dxf"),
+            (2, "Ifccad"),
+            (3, "Shx"),
+            (4, "Font"),
+            (5, "Ctb"),
+            (6, "Stb"),
+            (7, "DataFile"),
+        ]
     }
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
+        let file_code = match self {
+            Self::Shx {} => Some(3),
+            Self::Font {} => Some(4),
+            Self::Ctb { .. } => Some(5),
+            Self::Stb { .. } => Some(6),
+            Self::DataFile {} => Some(7),
+            _ => None,
+        };
+        if let Some(code) = file_code {
+            w.map(2)?;
+            w.u64(0)?;
+            w.u64(code)?;
+            w.u64(1)?;
+            w.map(u64::from(self.sha256().is_some()))?;
+            if let Some(sha) = self.sha256() {
+                w.u64(0)?;
+                sha.to_owned().encode(w)?;
+            }
+            return Ok(());
+        }
         let (code, base_point, insertion_unit, fingerprint_guid) = match self {
             Self::Dwg {
                 base_point,
@@ -81,6 +111,11 @@ impl CborValue for IfccadExternalSourceContent {
                 base_point,
                 insertion_unit,
             } => (2, base_point, insertion_unit, None),
+            Self::Shx {}
+            | Self::Font {}
+            | Self::Ctb { .. }
+            | Self::Stb { .. }
+            | Self::DataFile {} => unreachable!("file resources encoded above"),
         };
         w.map(2)?;
         w.u64(0)?;
@@ -102,11 +137,35 @@ impl CborValue for IfccadExternalSourceContent {
     fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
         let mut f = RecordFields::new(r, &[(0, "kind"), (1, "body")])?;
         let code: u64 = f.take(0, None)?;
-        if code > 2 {
+        if code > 7 {
             return Err(r.error("unknown external source format"));
         }
         let body = f.span(1)?;
         f.finish()?;
+        if code >= 3 {
+            let mut fields = RecordFields::new(
+                &body,
+                if matches!(code, 5 | 6) {
+                    &[(0, "sha256")]
+                } else {
+                    &[]
+                },
+            )?;
+            let sha256 = if matches!(code, 5 | 6) {
+                fields.take(0, Some(None))?
+            } else {
+                None
+            };
+            fields.finish()?;
+            return Ok(match code {
+                3 => Self::Shx {},
+                4 => Self::Font {},
+                5 => Self::Ctb { sha256 },
+                6 => Self::Stb { sha256 },
+                7 => Self::DataFile {},
+                _ => unreachable!(),
+            });
+        }
         let dwg_fields = &[
             (0, "base_point"),
             (1, "insertion_unit"),
@@ -145,6 +204,7 @@ impl CborValue for IfccadExternalSourceContent {
             && self.base_point().exact(&o.base_point())
             && self.insertion_unit() == o.insertion_unit()
             && self.fingerprint_guid() == o.fingerprint_guid()
+            && self.sha256() == o.sha256()
     }
 }
 

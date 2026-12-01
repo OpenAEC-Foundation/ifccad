@@ -1059,6 +1059,9 @@ Object.assign(copy,{
  'fontSymbol.role.family':['Font family','Fontfamilie'],
  'fontSymbol.role.primary':['CAD font','CAD-font'],
  'fontSymbol.role.bigFont':['Big Font','Big Font'],
- 'fontSymbol.role.shx':['SHX symbol source','SHX-symboolbron'],
+'fontSymbol.role.font':['Font file','Fontbestand'],
+ 'fontSymbol.role.primaryFile':['Primary font file','Primair fontbestand'],
+ 'fontSymbol.role.bigFontFile':['Big Font file','Big Font-bestand'],
+  'fontSymbol.role.shx':['SHX symbol source','SHX-symboolbron'],
  'fontSymbol.help':['Availability is separate from the stored request and does not verify glyph rendering.','Beschikbaarheid staat los van de opgeslagen aanvraag en bewijst geen juiste weergave van letters of symbolen.']
 });

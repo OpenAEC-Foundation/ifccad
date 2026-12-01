@@ -3,7 +3,7 @@ use ifccad::{
 };
 use serde_json::{json, Value};
 
-const SOURCE: &str = "/cad/d1/plotStyleSource/1";
+const SOURCE: &str = "/cad/d1/externalSource/1";
 
 fn node<'a>(file: &'a mut Value, path: &str) -> &'a mut Value {
     file["data"]
@@ -19,13 +19,13 @@ fn named_drawing() -> Value {
         serde_json::from_str(include_str!("../conformance/next/ifccad/valid-circle.ifcx")).unwrap();
     let root = node(&mut file, "/cad/d1");
     root["attributes"]["ifccad::drawing"]["plotStyleMode"] = json!("named");
-    root["attributes"]["ifccad::drawing"]["nextPlotStyleSourceId"] = json!(2);
-    root["children"]["plotStyleSource1"] = json!(SOURCE);
+    root["attributes"]["ifccad::drawing"]["nextExternalSourceId"] = json!(2);
+    root["children"]["externalSource1"] = json!(SOURCE);
     file["data"].as_array_mut().unwrap().push(json!({
         "path":SOURCE,
-        "attributes":{"ifccad::plotStyleSource":{
-            "kind":"stb","fileName":"review.stb",
-            "sha256":"00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+        "attributes":{"ifccad::externalSource":{
+            "name":"Review","location":{"kind":"searchFileName","fileName":"review.stb"},
+            "source":{"format":"stb","sha256":"00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"}
         }}
     }));
     node(&mut file, "/cad/d1/layout/42")["attributes"]["ifccad::layout"]["plotStyleSource"] =
@@ -84,24 +84,34 @@ fn named_plot_intent_survives_native_json_and_cbor_without_the_external_file() {
 
 #[test]
 fn rejects_invalid_plot_sources_and_assignments() {
+    load_ifccad_bytes(
+        &serde_json::to_vec(&named_drawing()).unwrap(),
+        Default::default(),
+    )
+    .unwrap();
     for (path, attribute, field, value) in [
         (
             SOURCE,
-            "ifccad::plotStyleSource",
-            "fileName",
-            json!("../review.stb"),
+            "ifccad::externalSource",
+            "location",
+            json!({"kind":"searchFileName","fileName":"../review.stb"}),
         ),
         (
             SOURCE,
-            "ifccad::plotStyleSource",
-            "sha256",
-            json!("INVALID"),
+            "ifccad::externalSource",
+            "source",
+            json!({"format":"stb","sha256":"INVALID"}),
         ),
-        (SOURCE, "ifccad::plotStyleSource", "sha256", Value::Null),
+        (
+            SOURCE,
+            "ifccad::externalSource",
+            "source",
+            json!({"format":"stb","sha256":null}),
+        ),
         (
             "/cad/d1",
             "ifccad::drawing",
-            "nextPlotStyleSourceId",
+            "nextExternalSourceId",
             json!(1),
         ),
         (
@@ -114,13 +124,13 @@ fn rejects_invalid_plot_sources_and_assignments() {
             "/cad/d1/layout/42",
             "ifccad::layout",
             "plotStyleSource",
-            json!("/cad/d1/plotStyleSource/2"),
+            json!("/cad/d1/externalSource/2"),
         ),
         (
             "/cad/d1/layout/42",
             "ifccad::layout",
             "plotStyleSource",
-            json!("/cad/d2/plotStyleSource/1"),
+            json!("/cad/d2/externalSource/1"),
         ),
         (
             "/cad/d1/layer/4",

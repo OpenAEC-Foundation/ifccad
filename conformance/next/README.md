@@ -5,7 +5,8 @@ profile through strict production native reading. The [base-CBOR candidate](ifcc
 qualifies its separate mapping revision and production reader. [Optional native
 Zstd transport](ifccad-cbor-zstd/README.md) retains the same inner CBOR contract.
 Profile 0.13.0 and CBOR revision 13 extend XREF transforms and allow Paper/local-block owners.
-They retain external plot-style sources and assignments from profile 0.11.0.
+They also share external-source identities and locators between drawings, SHX/font
+files, CTB/STB and table files; consumer roles remain independently typed.
 Its IFCX and CBOR files are independently authored by `splines.py`.
 
 The unpublished OCDraw candidate and its case index are parked under

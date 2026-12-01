@@ -616,9 +616,9 @@ pub fn build_with_samples(samples: &[Sample]) -> Result<Vec<u8>> {
     let root = &mut d.nodes[0];
     root["children"]["gas"] = json!("/cad/d1/linePattern/2");
     root["children"]["boxPattern"] = json!("/cad/d1/linePattern/3");
-    root["children"]["linePatternShapes"] = json!("/cad/d1/symbolSource/1");
+    root["children"]["linePatternShapes"] = json!("/cad/d1/externalSource/1");
     root["attributes"]["ifccad::drawing"]["nextLinePatternId"] = json!(4);
-    root["attributes"]["ifccad::drawing"]["nextSymbolSourceId"] = json!(2);
+    root["attributes"]["ifccad::drawing"]["nextExternalSourceId"] = json!(2);
     d.nodes.push(json!({"path":"/cad/d1/linePattern/2","attributes":{"ifccad::linePattern":{"name":"GAS","pattern":[10.,{"length":0.,"marker":{"kind":"text","text":"GAS","textStyle":"/cad/d1/textStyle/0","scale":2.,"offset":[0.,0.],"rotation":{"mode":"relative","angle":0.}}},-7.]}}}));
     d.nodes.push(json!({
         "path": "/cad/d1/linePattern/3",
@@ -626,15 +626,15 @@ pub fn build_with_samples(samples: &[Sample]) -> Result<Vec<u8>> {
             "name": "BOX",
             "pattern": [10., {"length": 0., "marker": {
                 "kind": "symbol",
-                "symbolSource": "/cad/d1/symbolSource/1",
+                "symbolSource": "/cad/d1/externalSource/1",
                 "shapeNumber": 132,
                 "scale": 2.,
             }}, -5.],
         }},
     }));
     d.nodes.push(json!({
-        "path": "/cad/d1/symbolSource/1",
-        "attributes": {"ifccad::symbolSource": {"kind": "shx", "fileName": "ltypeshp.shx"}},
+        "path": "/cad/d1/externalSource/1",
+        "attributes": {"ifccad::externalSource": {"name":"ltypeshp.shx","location":{"kind":"searchFileName","fileName":"ltypeshp.shx"},"source":{"format":"shx"}}},
     }));
     let rows = samples.len().div_ceil(4);
     let total_height = rows as f64 * 78. + 296.;

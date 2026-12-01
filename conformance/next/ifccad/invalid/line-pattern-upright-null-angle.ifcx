@@ -26,9 +26,9 @@
         "linePattern5": "/cad/d1/linePattern/5",
         "model": "/cad/d1/layout/1",
         "paper2": "/cad/d1/layout/2",
-        "symbolSource1": "/cad/d1/symbolSource/1",
-        "symbolSource2": "/cad/d1/symbolSource/2",
-        "symbolSource3": "/cad/d1/symbolSource/3",
+        "symbolSource1": "/cad/d1/externalSource/1",
+        "symbolSource2": "/cad/d1/externalSource/2",
+        "symbolSource3": "/cad/d1/externalSource/3",
         "textStyle1": "/cad/d1/textStyle/1"
       },
       "attributes": {
@@ -41,11 +41,11 @@
           "nextLayoutId": 3,
           "nextLinePatternId": 6,
           "nextModelWindowId": 1,
-          "nextSymbolSourceId": 4,
           "nextTextStyleId": 2,
           "nextUcsId": 1,
           "profileVersion": "0.13.0",
-          "nextAnnotationScaleId": 1
+          "nextAnnotationScaleId": 1,
+          "nextExternalSourceId": 4
         }
       }
     },
@@ -166,7 +166,7 @@
                 },
                 "scale": 2.0,
                 "shapeNumber": 132,
-                "symbolSource": "/cad/d1/symbolSource/1"
+                "symbolSource": "/cad/d1/externalSource/1"
               }
             },
             -5.0
@@ -213,7 +213,7 @@
                 },
                 "scale": 2.0,
                 "shapeNumber": 42,
-                "symbolSource": "/cad/d1/symbolSource/2"
+                "symbolSource": "/cad/d1/externalSource/2"
               }
             },
             -4.0
@@ -241,7 +241,7 @@
                 },
                 "scale": 2.0,
                 "shapeNumber": 42,
-                "symbolSource": "/cad/d1/symbolSource/2"
+                "symbolSource": "/cad/d1/externalSource/2"
               }
             }
           ]
@@ -258,29 +258,47 @@
       }
     },
     {
-      "path": "/cad/d1/symbolSource/1",
+      "path": "/cad/d1/externalSource/1",
       "attributes": {
-        "ifccad::symbolSource": {
-          "fileName": "ltypeshp.shx",
-          "kind": "shx"
+        "ifccad::externalSource": {
+          "name": "ltypeshp.shx",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "ltypeshp.shx"
+          },
+          "source": {
+            "format": "shx"
+          }
         }
       }
     },
     {
-      "path": "/cad/d1/symbolSource/2",
+      "path": "/cad/d1/externalSource/2",
       "attributes": {
-        "ifccad::symbolSource": {
-          "fileName": "custom-missing.shx",
-          "kind": "shx"
+        "ifccad::externalSource": {
+          "name": "custom-missing.shx",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "custom-missing.shx"
+          },
+          "source": {
+            "format": "shx"
+          }
         }
       }
     },
     {
-      "path": "/cad/d1/symbolSource/3",
+      "path": "/cad/d1/externalSource/3",
       "attributes": {
-        "ifccad::symbolSource": {
-          "fileName": "custom-missing.shx",
-          "kind": "shx"
+        "ifccad::externalSource": {
+          "name": "custom-missing.shx",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "custom-missing.shx"
+          },
+          "source": {
+            "format": "shx"
+          }
         }
       }
     },

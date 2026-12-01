@@ -139,11 +139,11 @@ pub fn normalize(value: &Value) -> Result<Vec<u8>, Box<dyn Error>> {
         d.line_patterns.iter().map(|p| p.id.0),
         true,
     );
-    let next_symbol_source = assign_paths(
+    let next_external_source = assign_paths(
         &mut paths,
         &prefix,
-        "symbolSource",
-        d.symbol_sources.iter().map(|s| s.id.0),
+        "externalSource",
+        d.external_sources.iter().map(|s| s.id.0),
         true,
     );
     let next_text_style = assign_paths(
@@ -199,12 +199,14 @@ pub fn normalize(value: &Value) -> Result<Vec<u8>, Box<dyn Error>> {
                 ("nextLayoutId", next_layout),
                 ("nextLayerId", next_layer),
                 ("nextLinePatternId", next_pattern),
-                ("nextSymbolSourceId", next_symbol_source),
                 ("nextBlockId", next_block),
                 ("nextUcsId", next_ucs),
                 ("nextModelWindowId", next_window),
             ] {
                 drawing[key] = json!(next);
+            }
+            if !d.external_sources.is_empty() || drawing.get("nextExternalSourceId").is_some() {
+                drawing["nextExternalSourceId"] = json!(next_external_source);
             }
             if !d.text_styles.is_empty() || drawing.get("nextTextStyleId").is_some() {
                 drawing["nextTextStyleId"] = json!(next_text_style);
@@ -220,7 +222,7 @@ pub fn normalize(value: &Value) -> Result<Vec<u8>, Box<dyn Error>> {
                             Some(match role {
                                 "layout" if id == "1" => "model".to_owned(),
                                 "layout" => format!("paper{id}"),
-                                "layer" | "linePattern" | "symbolSource" | "textStyle"
+                                "layer" | "linePattern" | "externalSource" | "textStyle"
                                 | "block" | "ucs" | "modelWindow" => {
                                     format!("{role}{id}")
                                 }

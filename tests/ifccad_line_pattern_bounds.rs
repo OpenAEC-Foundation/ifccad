@@ -21,15 +21,17 @@ fn drawing(text: bool) -> IfccadDocument {
             transform: Default::default(),
         }
     } else {
-        doc.symbol_sources.push(IfccadSymbolSource {
-            id: IfccadSymbolSourceId(0),
-            source: SymbolSource::Shx {
-                cad_file_name: None,
+        doc.external_sources.push(IfccadExternalSource {
+            id: IfccadExternalSourceId(0),
+            name: "Shapes".into(),
+            location: IfccadExternalSourceLocation::SearchFileName {
                 file_name: "missing.shx".into(),
             },
+            cad_path_spelling: None,
+            source: IfccadExternalSourceContent::Shx {},
         });
         IfccadLinePatternMarker::Symbol {
-            symbol_source_id: IfccadSymbolSourceId(0),
+            symbol_source_id: IfccadExternalSourceId(0),
             shape_number: 42,
             transform: Default::default(),
         }
@@ -255,7 +257,7 @@ fn opaque_policy_is_not_relaxed() {
     let markers = drawing(false);
     doc.line_patterns = markers.line_patterns;
     doc.id_counters.next_line_pattern_id = 2;
-    doc.symbol_sources = markers.symbol_sources;
+    doc.external_sources = markers.external_sources;
     doc.layers[0].appearance.line_pattern = IfccadLinePatternId(1);
     doc.model.bounds = Some(IfccadBounds3d {
         min: [-1e9; 3],

@@ -134,11 +134,11 @@ fn separator(value: char, path: &str) -> Result<(), TextValueError> {
 }
 
 pub fn validate_font_request(font: &FontRequest) -> Result<(), TextValueError> {
-    if font.family.is_none() && font.cad_font_name.is_none() {
+    if font.family.is_none() && font.cad_font_name.is_none() && font.primary_source.is_none() {
         return Err(TextValueError::new(
             TextValueErrorCode::InvalidFont,
             "/font",
-            "font requires a family or CAD font name",
+            "font requires a family, CAD font name or primary file source",
         ));
     }
     for (field, name) in [
@@ -156,11 +156,14 @@ pub fn validate_font_request(font: &FontRequest) -> Result<(), TextValueError> {
             }
         }
     }
-    if font.big_font_name.is_some() && font.cad_font_name.is_none() {
+    if (font.big_font_name.is_some() || font.big_font_source.is_some())
+        && font.cad_font_name.is_none()
+        && font.primary_source.is_none()
+    {
         return Err(TextValueError::new(
             TextValueErrorCode::InvalidFont,
             "/font/bigFontName",
-            "big font requires a CAD font name",
+            "big font requires a primary CAD font name or file source",
         ));
     }
     Ok(())

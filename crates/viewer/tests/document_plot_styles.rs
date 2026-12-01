@@ -18,22 +18,34 @@ const CTB: &str = "review.ctb";
 const STB: &str = "review.stb";
 const TIMESTAMP: &str = "2026-11-13T12:00:00Z";
 
+fn set_hash(source: &mut ifccad::IfccadExternalSource, hash: String) {
+    match &mut source.source {
+        ifccad::IfccadExternalSourceContent::Ctb { sha256 }
+        | ifccad::IfccadExternalSourceContent::Stb { sha256 } => *sha256 = Some(hash),
+        _ => panic!("plot source kind"),
+    }
+}
+
 #[test]
 fn cad_export_rejects_different_tables_with_the_same_file_name() {
     let (bytes, _) = Dwg.write(&stb_drawing()).unwrap();
     let (mut native, _) = import("dwg", &bytes);
     let first_id = native.paper_layouts[0].id;
     let source_id = native.plot_styles.layout_sources[&first_id];
-    native
-        .plot_styles
-        .sources
-        .get_mut(&source_id)
-        .unwrap()
-        .sha256 = Some("11".repeat(32));
-    let mut alternate = native.plot_styles.sources[&source_id].clone();
-    alternate.file_name = STB.to_ascii_uppercase();
-    let alternate_id = native.plot_styles.next_source_id;
-    native.plot_styles.next_source_id += 1;
+    let source = native
+        .external_sources
+        .iter_mut()
+        .find(|s| s.id == source_id)
+        .unwrap();
+    set_hash(source, "11".repeat(32));
+    let mut alternate = source.clone();
+    alternate.name = STB.to_ascii_uppercase();
+    alternate.location = ifccad::IfccadExternalSourceLocation::SearchFileName {
+        file_name: STB.to_ascii_uppercase(),
+    };
+    alternate.cad_path_spelling = None;
+    let alternate_id = native.id_counters.allocate_external_source_id().unwrap();
+    alternate.id = alternate_id;
     let mut layout = native.paper_layouts[0].clone();
     layout.id = native.id_counters.allocate_layout_id().unwrap();
     layout.name = "Other sheet".into();
@@ -45,11 +57,9 @@ fn cad_export_rejects_different_tables_with_the_same_file_name() {
         .insert(layout.id, alternate_id);
     native.paper_layouts.push(layout);
     for (hash, conflicting) in [("22".repeat(32), true), ("11".repeat(32), false)] {
-        alternate.sha256 = Some(hash);
-        native
-            .plot_styles
-            .sources
-            .insert(alternate_id, alternate.clone());
+        set_hash(&mut alternate, hash);
+        native.external_sources.retain(|s| s.id != alternate_id);
+        native.external_sources.push(alternate.clone());
         let bytes = encode_ifccad_document(&native).unwrap();
         for format in ["dxf", "dwg"] {
             let result = viewer::document_export_ifccad(
@@ -254,7 +264,15 @@ fn assert_native_layout(native: &IfccadDocument, table: &str) {
     assert_eq!(layout.name, PAPER);
     let output = &layout.settings.plot_settings.as_ref().unwrap().output;
     let source_id = native.plot_styles.layout_sources[&layout.id];
-    assert_eq!(native.plot_styles.sources[&source_id].file_name, table);
+    assert_eq!(
+        native
+            .external_sources
+            .iter()
+            .find(|s| s.id == source_id)
+            .unwrap()
+            .name,
+        table
+    );
     assert!(output.apply_plot_styles);
 }
 
@@ -459,9 +477,13 @@ fn disabled_table_binding_survives_and_cad_reports_lost_hash() {
                 .apply_plot_styles
         );
         let source_id = native.plot_styles.layout_sources[&layout.id];
-        let table = native.plot_styles.sources.get_mut(&source_id).unwrap();
-        assert_eq!(table.file_name, CTB);
-        table.sha256 = Some("0123456789abcdef".repeat(4));
+        let table = native
+            .external_sources
+            .iter_mut()
+            .find(|s| s.id == source_id)
+            .unwrap();
+        assert_eq!(table.name, CTB);
+        set_hash(table, "0123456789abcdef".repeat(4));
         let (returned, diagnostics) = export(&native, extension, codec);
         let layout = cad_layout(&returned);
         assert_eq!(layout.plot_style_sheet, CTB);

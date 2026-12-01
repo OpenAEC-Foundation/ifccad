@@ -68,24 +68,35 @@ pub fn build() -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         additions.push(node);
         entities.push((format!("review{entity_id}"), entity_path));
     }
-    for (i, request) in [
-        "ltypeshp.shx",
-        "ltypeshp.shx",
-        r"..\project\ltypeshp.shx",
-        r"C:\IFCCAD-review\ltypeshp.shx",
-        r"C:ltypeshp.shx",
-        r"\\review-server\fonts\ltypeshp.shx",
+    for (i, (request, uri)) in [
+        ("ltypeshp.shx", None),
+        ("ltypeshp.shx", None),
+        (r"..\project\ltypeshp.shx", Some("../project/ltypeshp.shx")),
+        (
+            r"C:\IFCCAD-review\ltypeshp.shx",
+            Some("file:///C:/IFCCAD-review/ltypeshp.shx"),
+        ),
+        (r"project\ltypeshp.shx", Some("project/ltypeshp.shx")),
+        (
+            r"\\review-server\fonts\ltypeshp.shx",
+            Some("file://review-server/fonts/ltypeshp.shx"),
+        ),
     ]
     .into_iter()
     .enumerate()
     {
         let id = 10 + i;
-        let path = format!("/cad/d1/symbolSource/{id}");
-        let mut source = json!({"kind":"shx","fileName":"ltypeshp.shx"});
+        let path = format!("/cad/d1/externalSource/{id}");
+        let location = uri.map_or_else(
+            || json!({"kind":"searchFileName","fileName":"ltypeshp.shx"}),
+            |uri| json!({"kind":"uriReference","uri":uri}),
+        );
+        let mut source =
+            json!({"name":"ltypeshp.shx","location":location,"source":{"format":"shx"}});
         if i >= 2 {
-            source["cadFileName"] = json!(request);
+            source["cadPathSpelling"] = json!(request);
         }
-        additions.push(json!({"path":path,"attributes":{"ifccad::symbolSource":source}}));
+        additions.push(json!({"path":path,"attributes":{"ifccad::externalSource":source}}));
         children.push((format!("reviewSource{id}"), path.clone()));
         if i == 1 {
             continue;
@@ -136,7 +147,7 @@ pub fn build() -> Result<Vec<u8>, Box<dyn std::error::Error>> {
             }
             let d = &mut node["attributes"]["ifccad::drawing"];
             d["nextTextStyleId"] = json!(20);
-            d["nextSymbolSourceId"] = json!(20);
+            d["nextExternalSourceId"] = json!(20);
             d["nextLinePatternId"] = json!(20);
             d["nextEntityId"] = json!(1000);
         }

@@ -678,53 +678,6 @@
       "diagnostic": "valid/annotation-dimension-jogged-radius.ifccad.cbor.diag"
     },
     {
-      "file": "valid/font-symbol-source-requests.ifccad.cbor",
-      "valid": true,
-      "diagnostic": "valid/font-symbol-source-requests.ifccad.cbor.diag"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-null.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-null.ifccad.cbor.diag",
-      "errorClass": "Malformed"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-wrong-type.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-wrong-type.ifccad.cbor.diag",
-      "errorClass": "Malformed"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-mismatch.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-mismatch.ifccad.cbor.diag",
-      "errorClass": "InvalidDocument"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-empty.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-empty.ifccad.cbor.diag",
-      "errorClass": "InvalidDocument"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-trailing.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-trailing.ifccad.cbor.diag",
-      "errorClass": "InvalidDocument"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-unknown.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-unknown.ifccad.cbor.diag",
-      "errorClass": "Malformed"
-    },
-    {
-      "file": "invalid/font-symbol-source-requests-duplicate.ifccad.cbor",
-      "valid": false,
-      "diagnostic": "invalid/font-symbol-source-requests-duplicate.ifccad.cbor.diag",
-      "errorClass": "Malformed"
-    },
-    {
       "file": "valid/leaders-family.ifccad.cbor",
       "valid": true,
       "diagnostic": "valid/leaders-family.ifccad.cbor.diag"
@@ -868,6 +821,91 @@
       "valid": false,
       "diagnostic": "invalid/xref-legacy-scale.ifccad.cbor.diag",
       "errorClass": "Malformed"
+    },
+    {
+      "file": "valid/font-symbol-source-requests.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/font-symbol-source-requests.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/font-symbol-source-requests-null.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/font-symbol-source-requests-null.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/font-symbol-source-requests-wrong-type.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/font-symbol-source-requests-wrong-type.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/font-symbol-source-requests-empty.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/font-symbol-source-requests-empty.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "valid/font-symbol-source-requests-stale-spelling.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/font-symbol-source-requests-stale-spelling.ifccad.cbor.diag"
+    },
+    {
+      "file": "valid/font-symbol-source-requests-stale-directory-spelling.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/font-symbol-source-requests-stale-directory-spelling.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/font-symbol-source-requests-unknown.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/font-symbol-source-requests-unknown.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/font-symbol-source-requests-duplicate.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/font-symbol-source-requests-duplicate.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "valid/shared-file-consumers.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/shared-file-consumers.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/shared-file-consumers-font-role.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/shared-file-consumers-font-role.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/shared-file-consumers-font-missing.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/shared-file-consumers-font-missing.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/shared-file-consumers-table-role.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/shared-file-consumers-table-role.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/shared-file-consumers-retired-counter.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/shared-file-consumers-retired-counter.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "valid/shared-file-consumers-saved-font.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/shared-file-consumers-saved-font.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/shared-file-consumers-saved-font-role.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/shared-file-consumers-saved-font-role.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
     }
   ]
 }

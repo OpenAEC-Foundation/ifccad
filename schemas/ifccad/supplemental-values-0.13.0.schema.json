@@ -619,6 +619,14 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 255
+        },
+        "primarySource": {
+          "type": "string",
+          "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
+        },
+        "bigFontSource": {
+          "type": "string",
+          "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
         }
       },
       "required": [],
@@ -631,6 +639,11 @@
         {
           "required": [
             "cadFontName"
+          ]
+        },
+        {
+          "required": [
+            "primarySource"
           ]
         }
       ]
@@ -1096,15 +1109,6 @@
         "modelWindows": {},
         "pointDisplay": {
           "$ref": "#/$defs/pointDisplay"
-        },
-        "nextSymbolSourceId": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "nextPlotStyleSourceId": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 18446744073709551615
         },
         "nextDimensionStyleId": {
           "type": "integer",
@@ -3653,27 +3657,6 @@
           }
         }
       ]
-    },
-    "symbolSource": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "fileName"
-      ],
-      "properties": {
-        "kind": {
-          "const": "shx"
-        },
-        "fileName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "cadFileName": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
     },
     "hatchGradient": {
       "type": "object",
@@ -8734,6 +8717,14 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 4294967295
+        },
+        "primarySource": {
+          "type": "string",
+          "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
+        },
+        "bigFontSource": {
+          "type": "string",
+          "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
         }
       },
       "required": [
@@ -12844,10 +12835,7 @@
           "type": "string"
         },
         "source": {
-          "type": "string"
-        },
-        "sourceSelection": {
-          "type": "string"
+          "$ref": "#/$defs/IfccadTableDataLinkSource"
         },
         "description": {
           "type": "string"
@@ -13867,8 +13855,81 @@
                 "basePoint"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "shx"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "font"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "ctb"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "stb"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "dataFile"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
             }
           ]
+        },
+        "cadPathSpelling": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\u0000]*$"
         }
       },
       "required": [
@@ -13902,6 +13963,46 @@
         "transform"
       ],
       "additionalProperties": false
+    },
+    "IfccadTableDataLinkSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "file"
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
+            },
+            "selection": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "adapterConnection"
+            },
+            "connection": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "connection"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "$comment": "Mandatory IFCCAD local supplements. Ordinary IFCX shapes, typed decoding and profile-rules graph/domain algorithms also apply. This is not a whole drawing schema or IFCX core syntax."

@@ -31,18 +31,20 @@ mod tests {
         let loaded = ifccad::load_ifccad_bytes(&bytes, Default::default()).unwrap();
         let d = loaded.document();
         assert!(d.annotation_scales.len() >= 2);
-        assert!(d
-            .symbol_sources
-            .iter()
-            .any(|s| s.source.effective_cad_file_name().starts_with("..\\")));
-        assert!(d
-            .symbol_sources
-            .iter()
-            .any(|s| s.source.effective_cad_file_name().starts_with("\\\\")));
+        assert!(d.external_sources.iter().any(|s| s
+            .cad_path_spelling
+            .as_deref()
+            .unwrap_or("")
+            .starts_with("..\\")));
+        assert!(d.external_sources.iter().any(|s| s
+            .cad_path_spelling
+            .as_deref()
+            .unwrap_or("")
+            .starts_with("\\\\")));
         let bare: Vec<_> = d
-            .symbol_sources
+            .external_sources
             .iter()
-            .filter(|s| s.source.effective_cad_file_name() == "ltypeshp.shx")
+            .filter(|s| matches!(&s.location, ifccad::IfccadExternalSourceLocation::SearchFileName { file_name } if file_name == "ltypeshp.shx"))
             .collect();
         assert_eq!(bare.len(), 2);
         assert_ne!(bare[0].id, bare[1].id);

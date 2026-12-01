@@ -33,7 +33,6 @@
           "nextLayoutId": 2,
           "nextLinePatternId": 1,
           "nextModelWindowId": 1,
-          "nextSymbolSourceId": 1,
           "nextUcsId": 1,
           "profileVersion": "0.13.0"
         }
@@ -176,7 +175,7 @@
           "fill": {
             "kind": "solid"
           },
-          "joinTolerance": 1e-9,
+          "joinTolerance": 1e-09,
           "loops": [
             {
               "boundary": {
@@ -357,7 +356,7 @@
             "rotation": 0.25,
             "scale": 2.0
           },
-          "joinTolerance": 1e-9,
+          "joinTolerance": 1e-09,
           "loops": [
             {
               "boundary": {

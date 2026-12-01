@@ -8,6 +8,12 @@ pub(super) struct SourceValue {
     pub name: String,
     pub location: IfccadExternalSourceLocation,
     pub source: IfccadExternalSourceContent,
+    #[serde(
+        rename = "cadPathSpelling",
+        default,
+        deserialize_with = "crate::dimension::present_option"
+    )]
+    pub cad_path_spelling: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -20,7 +26,11 @@ struct XrefValue {
 }
 
 pub(super) fn encode_source(source: &IfccadExternalSource) -> Value {
-    json!({"name":source.name,"location":source.location,"source":source.source})
+    let mut value = json!({"name":source.name,"location":source.location,"source":source.source});
+    if let Some(spelling) = &source.cad_path_spelling {
+        value["cadPathSpelling"] = json!(spelling);
+    }
+    value
 }
 
 pub(super) fn decode_xref(

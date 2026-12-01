@@ -87,7 +87,7 @@ fn high_source_request_paths_stay_exact_and_unchecked() {
             r["requestPath"]
                 .as_str()
                 .unwrap()
-                .starts_with("/cad/d1/symbolSource/9007199254740993#")
+                .starts_with("/cad/d1/externalSource/9007199254740993#")
         })
         .unwrap();
     assert_eq!(high["fontRole"], "shx");
@@ -95,5 +95,5 @@ fn high_source_request_paths_stay_exact_and_unchecked() {
     assert_eq!(high["status"], "notChecked");
     assert!(requests
         .iter()
-        .any(|r| r["requestedName"] == "..\\project\\missing.shx"));
+        .any(|r| r["requestedName"] == "../project/missing.shx"));
 }

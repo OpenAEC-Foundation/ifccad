@@ -21,7 +21,7 @@
         "linePattern0": "/cad/d1/linePattern/0",
         "model": "/cad/d1/layout/1",
         "paper42": "/cad/d1/layout/42",
-        "plotStyleSource1": "/cad/d1/plotStyleSource/1"
+        "externalSource1": "/cad/d1/externalSource/1"
       },
       "attributes": {
         "ifccad::drawing": {
@@ -32,13 +32,12 @@
           "nextLayerId": 5,
           "nextLayoutId": 43,
           "nextLinePatternId": 1,
-          "nextSymbolSourceId": 1,
           "profileVersion": "0.13.0",
           "nextUcsId": 1,
           "nextModelWindowId": 1,
           "nextAnnotationScaleId": 1,
           "plotStyleMode": "named",
-          "nextPlotStyleSourceId": 2
+          "nextExternalSourceId": 2
         }
       }
     },
@@ -64,7 +63,7 @@
           "kind": "Paper",
           "name": "Sheet",
           "tabIndex": 1,
-          "plotStyleSource": "/cad/d1/plotStyleSource/1"
+          "plotStyleSource": "/cad/d1/externalSource/1"
         }
       }
     },
@@ -280,12 +279,18 @@
       }
     },
     {
-      "path": "/cad/d1/plotStyleSource/1",
+      "path": "/cad/d1/externalSource/1",
       "attributes": {
-        "ifccad::plotStyleSource": {
-          "kind": "stb",
-          "fileName": "review.stb",
-          "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        "ifccad::externalSource": {
+          "name": "review.stb",
+          "location": {
+            "kind": "searchFileName",
+            "fileName": "review.stb"
+          },
+          "source": {
+            "format": "stb",
+            "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
         }
       }
     }

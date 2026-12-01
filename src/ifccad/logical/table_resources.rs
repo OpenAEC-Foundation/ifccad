@@ -27,9 +27,7 @@ pub struct IfccadDataTable {
 pub struct IfccadTableDataLinkSettings {
     pub name: String,
     pub adapter: String,
-    pub source: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source_selection: Option<String>,
+    pub source: IfccadTableDataLinkSource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -45,6 +43,25 @@ pub struct IfccadTableDataLinkSettings {
     pub update_status: Option<String>,
     pub custom_data: Vec<IfccadTableCustomValue>,
     pub custom_targets: Vec<IfccadTableDataLinkTarget>,
+}
+
+/// A recognizable file dependency or the adapter's original connection text.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum IfccadTableDataLinkSource {
+    File {
+        #[serde(rename = "source")]
+        source_id: IfccadExternalSourceId,
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "crate::dimension::present_option"
+        )]
+        selection: Option<String>,
+    },
+    AdapterConnection {
+        connection: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -121,6 +138,16 @@ pub(super) fn validate_resources(document: &IfccadDocument) -> Result<(), Ifccad
     for link in &document.table_data_links {
         let path = format!("/cad/d{}/tableDataLink/{}", document.drawing_id, link.id.0);
         let settings = &link.settings;
+        if let IfccadTableDataLinkSource::File { source_id, .. } = &settings.source {
+            if !document.external_sources.iter().any(|s| {
+                s.id == *source_id && matches!(s.source, IfccadExternalSourceContent::DataFile {})
+            }) {
+                return Err(table_error(
+                    &path,
+                    "missing or incompatible drawing-local table file source",
+                ));
+            }
+        }
         if link.id.0 == 0
             || !ids.insert(link.id)
             || settings.name.trim().is_empty()

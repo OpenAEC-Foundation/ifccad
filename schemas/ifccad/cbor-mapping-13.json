@@ -79,14 +79,6 @@
           "omit": "exact"
         },
         {
-          "code": 11,
-          "name": "symbol_sources",
-          "type": "Vec<IfccadSymbolSource>",
-          "presence": "default",
-          "default": [],
-          "omit": "exact"
-        },
-        {
           "code": 12,
           "name": "text_styles",
           "type": "Vec<IfccadTextStyle>",
@@ -235,7 +227,6 @@
         "Vec<IfccadPaperLayout>",
         "Vec<IfccadLinePattern>",
         "f64",
-        "Vec<IfccadSymbolSource>",
         "Vec<IfccadTextStyle>",
         "Vec<IfccadDimensionStyle>",
         "Vec<IfccadUcsDefinition>",
@@ -332,12 +323,6 @@
         {
           "code": 5,
           "name": "next_text_style_id",
-          "type": "u64",
-          "presence": "required"
-        },
-        {
-          "code": 6,
-          "name": "next_symbol_source_id",
           "type": "u64",
           "presence": "required"
         },
@@ -546,15 +531,6 @@
       "encoding": "binary64",
       "finite": true,
       "preserveBits": true
-    },
-    "Vec<IfccadSymbolSource>": {
-      "kind": "list",
-      "items": [
-        "IfccadSymbolSource"
-      ],
-      "dependencies": [
-        "IfccadSymbolSource"
-      ]
     },
     "Vec<IfccadTextStyle>": {
       "kind": "list",
@@ -975,27 +951,6 @@
         "Option<String>",
         "String",
         "Vec<IfccadLinePatternElement>"
-      ]
-    },
-    "IfccadSymbolSource": {
-      "kind": "record",
-      "fields": [
-        {
-          "code": 0,
-          "name": "id",
-          "type": "IfccadSymbolSourceId",
-          "presence": "required"
-        },
-        {
-          "code": 1,
-          "name": "source",
-          "type": "SymbolSource",
-          "presence": "required"
-        }
-      ],
-      "dependencies": [
-        "IfccadSymbolSourceId",
-        "SymbolSource"
       ]
     },
     "IfccadTextStyle": {
@@ -1496,46 +1451,6 @@
       ],
       "dependencies": [
         "LinePatternElement<IfccadLinePatternMarker>"
-      ]
-    },
-    "IfccadSymbolSourceId": {
-      "kind": "transparent",
-      "items": [
-        "u64"
-      ],
-      "dependencies": [
-        "u64"
-      ]
-    },
-    "SymbolSource": {
-      "kind": "enum",
-      "representation": "taggedMap",
-      "variants": [
-        {
-          "name": "Shx",
-          "code": 0,
-          "shape": "{",
-          "fields": [
-            {
-              "code": 0,
-              "name": "file_name",
-              "type": "String",
-              "presence": "required"
-            },
-            {
-              "code": 1,
-              "name": "cad_file_name",
-              "type": "Option<String>",
-              "presence": "default",
-              "default": null,
-              "omit": "exact"
-            }
-          ]
-        }
-      ],
-      "dependencies": [
-        "String",
-        "Option<String>"
       ]
     },
     "IfccadTextStyleId": {
@@ -2519,13 +2434,30 @@
           "name": "pitch",
           "type": "Option<u8>",
           "presence": "optional"
+        },
+        {
+          "code": 7,
+          "name": "primary_source",
+          "type": "Option<IfccadExternalSourceId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 8,
+          "name": "big_font_source",
+          "type": "Option<IfccadExternalSourceId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         }
       ],
       "dependencies": [
         "Option<String>",
         "Option<bool>",
         "Option<u16>",
-        "Option<u8>"
+        "Option<u8>",
+        "Option<IfccadExternalSourceId>"
       ]
     },
     "Option<f64>": {
@@ -6012,7 +5944,7 @@
             {
               "code": 0,
               "name": "symbol_source_id",
-              "type": "IfccadSymbolSourceId",
+              "type": "IfccadExternalSourceId",
               "presence": "required"
             },
             {
@@ -6031,7 +5963,7 @@
         }
       ],
       "dependencies": [
-        "IfccadSymbolSourceId",
+        "IfccadExternalSourceId",
         "IfccadTextStyleId",
         "LinePatternTransform",
         "String",
@@ -14362,12 +14294,29 @@
           "name": "pitch_family",
           "type": "Option<u32>",
           "presence": "optional"
+        },
+        {
+          "code": 7,
+          "name": "primary_source",
+          "type": "Option<IfccadExternalSourceId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 8,
+          "name": "big_font_source",
+          "type": "Option<IfccadExternalSourceId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         }
       ],
       "dependencies": [
         "String",
         "Option<bool>",
-        "Option<u32>"
+        "Option<u32>",
+        "Option<IfccadExternalSourceId>"
       ]
     },
     "IfccadLeaderGraphicText": {
@@ -18279,16 +18228,8 @@
         {
           "code": 2,
           "name": "source",
-          "type": "String",
+          "type": "IfccadTableDataLinkSource",
           "presence": "required"
-        },
-        {
-          "code": 3,
-          "name": "source_selection",
-          "type": "Option<String>",
-          "presence": "default",
-          "default": null,
-          "omit": "exact"
         },
         {
           "code": 4,
@@ -18372,7 +18313,8 @@
         "i16",
         "Option<[i16;7]>",
         "Vec<IfccadTableCustomValue>",
-        "Vec<IfccadTableDataLinkTarget>"
+        "Vec<IfccadTableDataLinkTarget>",
+        "IfccadTableDataLinkSource"
       ]
     },
     "Option<[i16;7]>": {
@@ -20825,25 +20767,9 @@
       "kind": "record",
       "fields": [
         {
-          "code": 0,
-          "name": "next_source_id",
-          "type": "u64",
-          "presence": "default",
-          "default": 1,
-          "omit": "exact"
-        },
-        {
-          "code": 1,
-          "name": "sources",
-          "type": "BTreeMap<u64,IfccadPlotStyleSource>",
-          "presence": "default",
-          "default": {},
-          "omit": "exact"
-        },
-        {
           "code": 2,
           "name": "layout_sources",
-          "type": "BTreeMap<u64,u64>",
+          "type": "std::collections::BTreeMap<u64,IfccadExternalSourceId>",
           "presence": "default",
           "default": {},
           "omit": "exact"
@@ -20866,50 +20792,9 @@
         }
       ],
       "dependencies": [
-        "IfccadPlotStyleSource",
-        "IfccadPlotStyle"
+        "std::collections::BTreeMap<u64,IfccadExternalSourceId>",
+        "BTreeMap<u64,IfccadPlotStyle>"
       ]
-    },
-    "IfccadPlotStyleSource": {
-      "kind": "record",
-      "fields": [
-        {
-          "code": 0,
-          "name": "kind",
-          "type": "IfccadPlotStyleTableKind",
-          "presence": "required"
-        },
-        {
-          "code": 1,
-          "name": "file_name",
-          "type": "String",
-          "presence": "required"
-        },
-        {
-          "code": 2,
-          "name": "sha256",
-          "type": "Option<String>",
-          "presence": "optional",
-          "omit": "absent"
-        }
-      ],
-      "dependencies": [
-        "IfccadPlotStyleTableKind"
-      ]
-    },
-    "IfccadPlotStyleTableKind": {
-      "kind": "enum",
-      "variants": [
-        {
-          "code": 0,
-          "name": "Ctb"
-        },
-        {
-          "code": 1,
-          "name": "Stb"
-        }
-      ],
-      "dependencies": []
     },
     "IfccadPlotStyle": {
       "kind": "record",
@@ -20974,13 +20859,22 @@
           "name": "source",
           "type": "IfccadExternalSourceContent",
           "presence": "required"
+        },
+        {
+          "code": 4,
+          "name": "cad_path_spelling",
+          "type": "Option<String>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         }
       ],
       "dependencies": [
         "IfccadExternalSourceId",
         "String",
         "IfccadExternalSourceLocation",
-        "IfccadExternalSourceContent"
+        "IfccadExternalSourceContent",
+        "Option<String>"
       ]
     },
     "IfccadXref": {
@@ -21130,6 +21024,54 @@
               "omit": "exact"
             }
           ]
+        },
+        {
+          "name": "Shx",
+          "code": 3,
+          "shape": "{",
+          "fields": []
+        },
+        {
+          "name": "Font",
+          "code": 4,
+          "shape": "{",
+          "fields": []
+        },
+        {
+          "name": "Ctb",
+          "code": 5,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "sha256",
+              "type": "Option<String>",
+              "presence": "default",
+              "default": null,
+              "omit": "exact"
+            }
+          ]
+        },
+        {
+          "name": "Stb",
+          "code": 6,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "sha256",
+              "type": "Option<String>",
+              "presence": "default",
+              "default": null,
+              "omit": "exact"
+            }
+          ]
+        },
+        {
+          "name": "DataFile",
+          "code": 7,
+          "shape": "{",
+          "fields": []
         }
       ],
       "dependencies": [
@@ -21155,6 +21097,82 @@
         }
       ],
       "dependencies": []
+    },
+    "IfccadTableDataLinkSource": {
+      "kind": "enum",
+      "representation": "taggedMap",
+      "variants": [
+        {
+          "name": "File",
+          "code": 0,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "source_id",
+              "type": "IfccadExternalSourceId",
+              "presence": "required"
+            },
+            {
+              "code": 1,
+              "name": "selection",
+              "type": "Option<String>",
+              "presence": "default",
+              "default": null,
+              "omit": "exact"
+            }
+          ]
+        },
+        {
+          "name": "AdapterConnection",
+          "code": 1,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "connection",
+              "type": "String",
+              "presence": "required"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "IfccadExternalSourceId",
+        "Option<String>",
+        "String"
+      ]
+    },
+    "Option<IfccadExternalSourceId>": {
+      "kind": "optional",
+      "items": [
+        "IfccadExternalSourceId"
+      ],
+      "dependencies": [
+        "IfccadExternalSourceId"
+      ]
+    },
+    "std::collections::BTreeMap<u64,IfccadExternalSourceId>": {
+      "kind": "map",
+      "items": [
+        "u64",
+        "IfccadExternalSourceId"
+      ],
+      "dependencies": [
+        "IfccadExternalSourceId",
+        "u64"
+      ]
+    },
+    "BTreeMap<u64,IfccadPlotStyle>": {
+      "kind": "map",
+      "items": [
+        "u64",
+        "IfccadPlotStyle"
+      ],
+      "dependencies": [
+        "IfccadPlotStyle",
+        "u64"
+      ]
     }
   }
 }

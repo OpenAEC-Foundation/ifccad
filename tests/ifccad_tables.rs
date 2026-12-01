@@ -377,11 +377,16 @@ fn linked_range_and_standalone_data_table_keep_separate_resources() {
     drawing["children"]["dataTable3"] = json!("/cad/d1/dataTable/3");
     drawing["attributes"]["ifccad::drawing"]["nextTableDataLinkId"] = json!(4);
     drawing["attributes"]["ifccad::drawing"]["nextDataTableId"] = json!(4);
+    drawing["attributes"]["ifccad::drawing"]["nextExternalSourceId"] = json!(8);
+    drawing["children"]["externalSource7"] = json!("/cad/d1/externalSource/7");
     let link = json!({
-        "name":"Stock","adapter":"AcExcel","source":"stock.xlsx","sourceSelection":"Items!A1:B2",
+        "name":"Stock","adapter":"AcExcel","source":{"kind":"file","source":"/cad/d1/externalSource/7","selection":"Items!A1:B2"},
         "options":1,"updateOptions":2,"pathOption":1,"statusFlags":0,"flags":0,
         "customData":[],"customTargets":[]
     });
+    nodes.push(json!({"path":"/cad/d1/externalSource/7","attributes":{"ifccad::externalSource":{
+        "name":"Stock file","location":{"kind":"searchFileName","fileName":"stock.xlsx"},"source":{"format":"dataFile"}
+    }}}));
     let data = json!({
         "name":"Stock records","flags":0,"rowCount":1,
         "columns":[

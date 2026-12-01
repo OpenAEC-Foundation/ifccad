@@ -4,26 +4,6 @@ use serde::{Deserialize, Serialize};
 
 use super::*;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum IfccadPlotStyleTableKind {
-    Ctb,
-    Stb,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct IfccadPlotStyleSource {
-    pub kind: IfccadPlotStyleTableKind,
-    pub file_name: String,
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::dimension::present_option"
-    )]
-    pub sha256: Option<String>,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(tag = "kind", deny_unknown_fields)]
 pub enum IfccadPlotStyle {
@@ -33,47 +13,11 @@ pub enum IfccadPlotStyle {
     Named { name: String },
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct IfccadPlotStyles {
-    pub next_source_id: u64,
-    pub sources: BTreeMap<u64, IfccadPlotStyleSource>,
-    pub layout_sources: BTreeMap<u64, u64>,
+    pub layout_sources: BTreeMap<u64, IfccadExternalSourceId>,
     pub layer_assignments: BTreeMap<u64, IfccadPlotStyle>,
     pub entity_assignments: BTreeMap<u64, IfccadPlotStyle>,
-}
-
-impl Default for IfccadPlotStyles {
-    fn default() -> Self {
-        Self {
-            next_source_id: 1,
-            sources: BTreeMap::new(),
-            layout_sources: BTreeMap::new(),
-            layer_assignments: BTreeMap::new(),
-            entity_assignments: BTreeMap::new(),
-        }
-    }
-}
-
-fn valid_source(source: &IfccadPlotStyleSource) -> bool {
-    let extension = match source.kind {
-        IfccadPlotStyleTableKind::Ctb => "ctb",
-        IfccadPlotStyleTableKind::Stb => "stb",
-    };
-    let basename = &source.file_name;
-    !basename
-        .chars()
-        .any(|c| c.is_control() || matches!(c, '/' | '\\' | ':'))
-        && basename.rsplit_once('.').is_some_and(|(stem, ext)| {
-            !stem.trim().is_empty()
-                && !matches!(stem, "." | "..")
-                && ext.eq_ignore_ascii_case(extension)
-        })
-        && source.sha256.as_ref().is_none_or(|sha| {
-            sha.len() == 64
-                && sha
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        })
 }
 
 fn valid_style(style: &IfccadPlotStyle, layer: bool) -> bool {
@@ -100,33 +44,19 @@ pub(super) fn validate(drawing: &IfccadDocument) -> Result<(), IfccadReport> {
             message,
         )
     };
-    if plot.next_source_id == 0 {
-        return Err(problem(
-            "ifccad::drawing/nextPlotStyleSourceId".into(),
-            "zero allocation watermark",
-        ));
-    }
-    for (&id, source) in &plot.sources {
-        if id >= plot.next_source_id || !valid_source(source) {
-            return Err(problem(
-                format!("plotStyleSource/{id}"),
-                "invalid plot-style source or allocation ID",
-            ));
-        }
-    }
     let named = drawing.plot_style_mode == IfccadPlotStyleMode::Named;
     let expected = if named {
-        IfccadPlotStyleTableKind::Stb
+        IfccadExternalSourceFormat::Stb
     } else {
-        IfccadPlotStyleTableKind::Ctb
+        IfccadExternalSourceFormat::Ctb
     };
     for (&layout, source) in &plot.layout_sources {
         if !(drawing.model.id == layout
             || drawing.paper_layouts.iter().any(|paper| paper.id == layout))
-            || !plot
-                .sources
-                .get(source)
-                .is_some_and(|table| table.kind == expected)
+            || !drawing
+                .external_sources
+                .iter()
+                .any(|table| table.id == *source && table.source.format() == expected)
         {
             return Err(problem(
                 format!("layout/{layout}/ifccad::layout/plotStyleSource"),

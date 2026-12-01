@@ -1,10 +1,13 @@
-//! Authored values. No identities, placements, CAD types or physical encoding.
+//! Authored values and optional scalar file bindings. No placements, CAD runtime
+//! types, file resolution or physical encoding.
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FontRequest {
     pub family: Option<String>,
     pub cad_font_name: Option<String>,
     pub big_font_name: Option<String>,
+    pub primary_source: Option<crate::resource_reference::ExternalSourceId>,
+    pub big_font_source: Option<crate::resource_reference::ExternalSourceId>,
     pub bold: Option<bool>,
     pub italic: Option<bool>,
     pub charset: Option<u16>,

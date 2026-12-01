@@ -160,7 +160,7 @@ macro_rules! reference_value {
         fn read_value(value:&Value,prefix:&str,path:&str)->Result<Self,IfccadReport> {Ok(Self(read_reference(value,prefix,$domain,path)?))}
     })+};
 }
-reference_value!(IfccadTextStyleId=>"textStyle/",IfccadDimensionStyleId=>"dimensionStyle/",IfccadMultiLeaderStyleId=>"multiLeaderStyle/",IfccadLinePatternId=>"linePattern/");
+reference_value!(IfccadExternalSourceId=>"externalSource/",IfccadTextStyleId=>"textStyle/",IfccadDimensionStyleId=>"dimensionStyle/",IfccadMultiLeaderStyleId=>"multiLeaderStyle/",IfccadLinePatternId=>"linePattern/");
 impl<T: LeaderJsonValue> LeaderJsonValue for IfccadMode<T> {
     fn write_value(&self, prefix: &str) -> Value {
         match self {
@@ -268,6 +268,7 @@ impl LeaderJsonValue for IfccadMText {
             "ifccad::mText",
             path,
             &styles,
+            prefix,
         )? {
             IfccadEntityKind::MText(text) => Ok(*text),
             _ => unreachable!("MText decoder"),
@@ -287,18 +288,22 @@ macro_rules! text_value {
         }
     };
 }
-text_value!(
-    crate::text::CharacterFormat<IfccadColor>,
-    character,
-    read_character
-);
+impl LeaderJsonValue for crate::text::CharacterFormat<IfccadColor> {
+    fn write_value(&self, prefix: &str) -> Value {
+        super::text_values::character(self, prefix)
+    }
+    fn read_value(value: &Value, prefix: &str, path: &str) -> Result<Self, IfccadReport> {
+        super::text_values::read_character(value, prefix)
+            .ok_or_else(|| invalid(path, "invalid structured character format"))
+    }
+}
 text_value!(crate::text::ParagraphFormat, paragraph, read_paragraph);
 impl LeaderJsonValue for crate::text::MTextParagraph<IfccadColor> {
-    fn write_value(&self, _prefix: &str) -> Value {
-        super::text_values::content(std::slice::from_ref(self))[0].clone()
+    fn write_value(&self, prefix: &str) -> Value {
+        super::text_values::content(std::slice::from_ref(self), prefix)[0].clone()
     }
-    fn read_value(value: &Value, _prefix: &str, path: &str) -> Result<Self, IfccadReport> {
-        super::text_values::read_content(&Value::Array(vec![value.clone()]))
+    fn read_value(value: &Value, prefix: &str, path: &str) -> Result<Self, IfccadReport> {
+        super::text_values::read_content(&Value::Array(vec![value.clone()]), prefix)
             .and_then(|mut values| values.pop())
             .ok_or_else(|| invalid(path, "invalid structured paragraph"))
     }

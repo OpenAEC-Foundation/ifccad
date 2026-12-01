@@ -13,7 +13,6 @@ record!(IfccadIdCounters;
 3 => next_block_id: u64 = None,
 4 => next_line_pattern_id: u64 = None,
 5 => next_text_style_id: u64 = None,
-6 => next_symbol_source_id: u64 = None,
 7 => next_preservation_record_id: u64 = None,
 8 => next_ucs_id: u64 = None,
 9 => next_model_window_id: u64 = None,

@@ -34,12 +34,20 @@ impl LeaderJsonValue for IfccadLeaderGraphicFont {
             family,
             font_file,
             big_font_file,
+            primary_source,
+            big_font_source,
             bold,
             italic,
             charset,
             pitch_family,
         } = self;
         let mut object = Map::new();
+        if primary_source.saved() {
+            object.insert("primarySource".into(), primary_source.write_value(prefix));
+        }
+        if big_font_source.saved() {
+            object.insert("bigFontSource".into(), big_font_source.write_value(prefix));
+        }
         if family.saved() {
             object.insert("family".into(), family.write_value(prefix));
         }
@@ -74,6 +82,8 @@ impl LeaderJsonValue for IfccadLeaderGraphicFont {
                 "italic",
                 "charset",
                 "pitchFamily",
+                "primarySource",
+                "bigFontSource",
             ],
             path,
         )?;
@@ -81,6 +91,8 @@ impl LeaderJsonValue for IfccadLeaderGraphicFont {
             family: f.take::<String>("family", prefix)?,
             font_file: f.take::<String>("fontFile", prefix)?,
             big_font_file: f.take::<String>("bigFontFile", prefix)?,
+            primary_source: f.take::<Option<IfccadExternalSourceId>>("primarySource", prefix)?,
+            big_font_source: f.take::<Option<IfccadExternalSourceId>>("bigFontSource", prefix)?,
             bold: f.take::<Option<bool>>("bold", prefix)?,
             italic: f.take::<Option<bool>>("italic", prefix)?,
             charset: f.take::<Option<u32>>("charset", prefix)?,

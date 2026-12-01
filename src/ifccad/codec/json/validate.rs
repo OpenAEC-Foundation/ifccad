@@ -30,7 +30,11 @@ fn table_resource_nodes<T: serde::de::DeserializeOwned>(
                 )));
             }
             let id = numbered(path, &path_prefix)?;
-            let settings = serde_json::from_value(value.clone())
+            let mut value = value.clone();
+            if kind == "tableDataLink" {
+                super::table_sources::decode_settings_source(&mut value, prefix, path)?;
+            }
+            let settings = serde_json::from_value(value)
                 .map_err(|error| problem(format!("{path} invalid {kind}: {error}")))?;
             paths.insert(path.clone());
             resources.push((id, settings));
@@ -43,8 +47,6 @@ fn table_resource_nodes<T: serde::de::DeserializeOwned>(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct DrawingValue {
-    #[serde(default = "initial_workspace_id")]
-    next_plot_style_source_id: u64,
     #[serde(default = "initial_workspace_id")]
     next_table_data_link_id: u64,
     #[serde(default = "initial_workspace_id")]
@@ -70,7 +72,6 @@ struct DrawingValue {
     next_line_pattern_id: u64,
     #[serde(default = "initial_workspace_id")]
     next_external_source_id: u64,
-    next_symbol_source_id: u64,
     next_text_style_id: Option<u64>,
     #[serde(default, deserialize_with = "crate::dimension::present_option")]
     next_dimension_style_id: Option<u64>,
@@ -519,8 +520,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
     }
     let mut pattern_paths = BTreeMap::new();
     let mut style_paths = BTreeMap::new();
-    let mut source_paths = BTreeMap::new();
-    let mut plot_source_paths = BTreeSet::new();
     let mut external_source_paths = BTreeSet::new();
     let external_sources = table_resource_nodes::<super::external_sources::SourceValue>(
         &nodes,
@@ -534,29 +533,17 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         name: v.name,
         location: v.location,
         source: v.source,
+        cad_path_spelling: v.cad_path_spelling,
     })
     .collect();
-    let mut symbol_sources = Vec::new();
-    let mut plot_styles = IfccadPlotStyles {
-        next_source_id: drawing.next_plot_style_source_id,
-        ..Default::default()
-    };
+    let mut plot_styles = IfccadPlotStyles::default();
     for (path, node) in &nodes {
-        if let Some(source) = attr(node, "ifccad::plotStyleSource") {
-            let id = numbered(path, &format!("{prefix}/plotStyleSource/"))?;
-            if node["attributes"].as_object().is_some_and(|attributes| {
-                attributes
-                    .keys()
-                    .any(|key| key.starts_with("ifccad::") && key != "ifccad::plotStyleSource")
-            }) {
-                return Err(problem(format!(
-                    "{path} has incompatible plot-style source role"
-                )));
-            }
-            let source = serde_json::from_value(source.clone())
-                .map_err(|err| problem(format!("{path}: {err}")))?;
-            plot_styles.sources.insert(id, source);
-            plot_source_paths.insert(path.clone());
+        if attr(node, "ifccad::plotStyleSource").is_some()
+            || attr(node, "ifccad::symbolSource").is_some()
+        {
+            return Err(problem(format!(
+                "{path}: retired separate file-source registry"
+            )));
         }
         if let Some(source) =
             attr(node, "ifccad::layout").and_then(|layout| layout.get("plotStyleSource"))
@@ -566,7 +553,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
                 .ok_or_else(|| problem(format!("{path} requires a plot-style source path")))?;
             plot_styles.layout_sources.insert(
                 numbered(path, &format!("{prefix}/layout/"))?,
-                numbered(source, &format!("{prefix}/plotStyleSource/"))?,
+                IfccadExternalSourceId(numbered(source, &format!("{prefix}/externalSource/"))?),
             );
         }
         for (attribute, path_prefix, default, assignments) in [
@@ -591,23 +578,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
                 }
             }
         }
-        if let Some(value) = attr(node, "ifccad::symbolSource") {
-            if node["attributes"].as_object().is_some_and(|attrs| {
-                attrs
-                    .keys()
-                    .any(|k| k.starts_with("ifccad::") && k != "ifccad::symbolSource")
-            }) {
-                return Err(problem(format!(
-                    "{path} symbol source has incompatible CAD role"
-                )));
-            }
-            let id = IfccadSymbolSourceId(numbered(path, &format!("{prefix}/symbolSource/"))?);
-            let source = super::line_pattern_values::decode_source(value, path)?;
-            source_paths.insert(path.clone(), id);
-            symbol_sources.push(IfccadSymbolSource { id, source });
-        }
     }
-    symbol_sources.sort_by_key(|s| s.id);
     let mut text_styles = Vec::new();
     for (path, node) in &nodes {
         if let Some(value) = attr(node, "ifccad::textStyle") {
@@ -623,7 +594,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
                 )));
             }
             let id = IfccadTextStyleId(numbered(path, &format!("{prefix}/textStyle/"))?);
-            let (name, properties, annotation) = super::text::decode_style(value, path)?;
+            let (name, properties, annotation) = super::text::decode_style(value, path, &prefix)?;
             style_paths.insert(path.clone(), id);
             text_styles.push(IfccadTextStyle {
                 annotation,
@@ -834,8 +805,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         .chain(multi_leader_paths.keys())
         .chain(table_resource_paths.iter())
         .chain(external_source_paths.iter())
-        .chain(source_paths.keys())
-        .chain(plot_source_paths.iter())
         .chain(std::iter::once(&model_path))
         .chain(paper_paths.values().map(|(path, ..)| path))
     {
@@ -1124,7 +1093,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         annotation_scales: vec![],
         dimension_styles,
         external_sources,
-        symbol_sources,
         plot_styles,
         point_display: drawing
             .point_display
@@ -1148,7 +1116,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
             next_annotation_scale_id: drawing.next_annotation_scale_id,
             next_dimension_style_id,
             next_external_source_id: drawing.next_external_source_id,
-            next_symbol_source_id: drawing.next_symbol_source_id,
             next_text_style_id,
             next_preservation_record_id,
 
@@ -1286,6 +1253,7 @@ pub(super) fn decode_payload(
             key,
             path,
             style_paths,
+            prefix,
         )?,
         "ifccad::viewport" => {
             if attrs.contains_key("ifccad::geom::placement") {

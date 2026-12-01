@@ -21,32 +21,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     properties.last_used_height = Some(2.5);
     d.text_styles[0].properties = properties;
-    let standard = d.id_counters.allocate_symbol_source_id()?;
-    let custom = d.id_counters.allocate_symbol_source_id()?;
-    let duplicate = d.id_counters.allocate_symbol_source_id()?;
-    d.symbol_sources = vec![
-        IfccadSymbolSource {
-            id: standard,
-            source: SymbolSource::Shx {
-                cad_file_name: None,
-                file_name: "ltypeshp.shx".into(),
-            },
+    let standard = d.id_counters.allocate_external_source_id()?;
+    let custom = d.id_counters.allocate_external_source_id()?;
+    let duplicate = d.id_counters.allocate_external_source_id()?;
+    d.external_sources = [
+        (standard, "ltypeshp.shx"),
+        (custom, "custom-missing.shx"),
+        (duplicate, "custom-missing.shx"),
+    ]
+    .into_iter()
+    .map(|(id, name)| IfccadExternalSource {
+        id,
+        name: name.into(),
+        location: IfccadExternalSourceLocation::SearchFileName {
+            file_name: name.into(),
         },
-        IfccadSymbolSource {
-            id: custom,
-            source: SymbolSource::Shx {
-                cad_file_name: None,
-                file_name: "custom-missing.shx".into(),
-            },
-        },
-        IfccadSymbolSource {
-            id: duplicate,
-            source: SymbolSource::Shx {
-                cad_file_name: None,
-                file_name: "custom-missing.shx".into(),
-            },
-        },
-    ];
+        cad_path_spelling: None,
+        source: IfccadExternalSourceContent::Shx {},
+    })
+    .collect();
     let text = IfccadLinePatternMarker::Text {
         text: "GAS".into(),
         text_style_id: style,
