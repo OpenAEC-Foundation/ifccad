@@ -6,13 +6,13 @@
   "codecCommit": "b0b768cee674c28bac63c75cbd5638b894f33f23",
   "nativeCoreCommit": "785590abb669c38afb700b339d36cc8cc0c18161",
   "explorerCore": "staged-workspace-xref-placement",
-  "explorerDocumentCommit": "1d7c8f3dcddf9bda9fe637c1cd03e17f962d215d",
-  "explorerCodecCommit": "f1f7a8b46c3162991a1bd95134716b0444f74ef7",
+  "explorerDocumentCommit": "e4d5973fbe5e99838cedf2d4ac258d9ee13644b6",
+  "explorerCodecCommit": "7479b7a1496614ee362a5c45789eb026c93ad2b6",
   "explorerCodecRepository": "https://github.com/hakanaktt/acadrust.git",
   "documentRepository": "https://github.com/HakanSeven12/opencaddocument.git",
   "profile": "0.12.0",
   "cborRevision": 12,
   "codecRepository": "https://github.com/hakanaktt/acadrust.git",
-  "localDevelopment": "xref-placement",
-  "stagingNote": "Native processor contract13 staged with a reachable review mapping. Shipped host pins remain profile12; public deployment and combined A+B integration are pending."
+  "localDevelopment": "shared-file-sources",
+  "stagingNote": "Draft13 shared-source processor uses reachable B review mapping; shipped host remains profile12. Official downstream review and combined A+B Explorer/release integration remain pending."
 }
