@@ -316,6 +316,19 @@ follow-up work. Retain designs and plans still needed by active or upcoming work
 
 ## Verification
 
+For downstream OCS contributions, prefer focused local semantic regressions and
+the required representative host smoke test, then use the upstream PR CI for
+the full OCS workspace/platform tests and joint app/worker WASM check. Settle the
+final public dependency pins before this qualification. Inspect the workflows
+to confirm they cover the required commands, and record the actual tested
+head/merge revision, resolved pins, run URLs and outcomes. Do not duplicate an
+equivalent full local OCS build merely to prepare the PR. Pending, skipped,
+approval-blocked or failed CI leaves the affected check open; investigate
+relevant failures and run a missing check locally through the shared runner
+when necessary. CI does not replace required interactive acceptance or an
+actual bundle/deployment check. This policy does not relax the IFCCAD full gate
+below or the separate Document qualification requirements.
+
 Use focused tests while developing. A worktree may be ready for integration
 with focused checks recorded and full verification explicitly pending; do not
 describe that state as fully verified or complete.
