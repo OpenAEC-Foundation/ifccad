@@ -231,14 +231,19 @@ impl CborValue for IfccadEntityKind {
                     transform,
                     annotation,
                     attributes,
+                    clip,
                 },
                 Self::BlockInstance {
                     definition_id: definition_id_other,
                     transform: transform_other,
                     annotation: annotation_other,
                     attributes: attributes_other,
+                    clip: clip_other,
                 },
             ) => {
+                if !clip.exact(clip_other) {
+                    return false;
+                }
                 definition_id.exact(definition_id_other)
                     && transform.exact(transform_other)
                     && annotation.exact(annotation_other)
@@ -545,8 +550,13 @@ impl IfccadEntityKind {
                 transform,
                 annotation,
                 attributes,
+                clip,
             } => {
-                w.map(2 + u64::from(annotation.is_some()) + u64::from(!attributes.is_empty()))?;
+                w.map(
+                    2 + u64::from(annotation.is_some())
+                        + u64::from(!attributes.is_empty())
+                        + u64::from(clip.is_some()),
+                )?;
                 if true {
                     w.u64(0)?;
                     definition_id.encode(w)?;
@@ -562,6 +572,10 @@ impl IfccadEntityKind {
                 if !attributes.is_empty() {
                     w.u64(3)?;
                     attributes.encode(w)?;
+                }
+                if clip.is_some() {
+                    w.u64(4)?;
+                    clip.encode(w)?;
                 }
                 Ok(())
             }
@@ -802,18 +816,21 @@ impl IfccadEntityKind {
                         (1, "transform"),
                         (2, "annotation"),
                         (3, "attributes"),
+                        (4, "clip"),
                     ],
                 )?;
                 let definition_id: u64 = b.take(0, None)?;
                 let transform: IfccadBlockTransform = b.take(1, None)?;
                 let annotation = b.take(2, Some(None))?;
                 let attributes = b.take(3, Some(Vec::new()))?;
+                let clip = b.take(4, Some(None))?;
                 b.finish()?;
                 Ok(Self::BlockInstance {
                     definition_id,
                     transform,
                     annotation,
                     attributes,
+                    clip,
                 })
             }
             16 => {

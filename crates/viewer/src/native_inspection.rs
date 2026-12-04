@@ -58,6 +58,7 @@ pub(crate) fn present_document(output: &mut Value, d: &IfccadDocument, graph: &V
     output["presentation"]["dimensions"] = crate::inspection_ifccad_dimension::entities(d);
     output["presentation"]["externalSources"] = crate::inspection_external_sources::sources(d);
     output["presentation"]["xrefs"] = crate::inspection_external_sources::instances(d);
+    output["presentation"]["instanceClips"] = crate::inspection_instance_clips::authored(d, graph);
     output["presentation"]["dimensionStyles"] = crate::inspection_ifccad_dimension::styles(d);
     output["presentation"]["leaders"] = crate::inspection_leaders::authored(graph);
     output["presentation"]["multiLeaderStyles"] = json!(role("ifccad::multiLeaderStyle"));

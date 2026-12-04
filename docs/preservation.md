@@ -8,12 +8,75 @@ IFCCAD is the active track. OCDraw descriptions below retain historical context;
 its implementation and fixtures are parked. See [parking](ocdraw-parking.md).
 Only IFCCAD code, schemas and current converter coverage define active behavior.
 
-Current dependency qualification (2026-10-16): codec `325fa98d2b881f48e106a830d5cf161624f63131`
+Historical reference-route qualification (2026-10-16): codec `325fa98d2b881f48e106a830d5cf161624f63131`
 plus the explicit Dimension text-position repair; viewport repairs are upstream.
 The [current audit](geometry/opencadcodec-update-2026-10-16.md) supersedes dated
 pin/transport limitations below, including paper grid and DXF ShadePlot gates.
 
-Status: typed-spline pilots implemented separately for OCDraw and IFCCAD in their provisional 0.1.0 contracts. Broader providers remain follow-up designs; this does not publish or freeze the supported contract. ROADMAP remains authoritative; active schemas and tests remain the source of truth for existing behavior.
+The deployed Explorer route uses bounded LINE/MLINE selection and MLINE
+preservation in ModelSpace, PaperSpace and existing local block definitions,
+including nested definitions. Document PRs [#19](https://github.com/HakanSeven12/opencaddocument/pull/19)
+and [#27](https://github.com/HakanSeven12/opencaddocument/pull/27), and
+Studio [#2957](https://github.com/HakanSeven12/OpenCADStudio/pull/2957), are merged.
+The typed-spline pilots below describe the archived routes. Further entity
+families, complex linetypes and raw/private source storage need their own scope
+and qualification. See the [active coverage](architecture/explorer-document-route.md#shared-mline-preservation)
+for integration and host evidence.
+
+## Direction for expanding typed selection
+
+The generic typed-selection foundation is merged in Document
+[#34](https://github.com/HakanSeven12/opencaddocument/pull/34). The bounded
+RAY/XLINE adapter follow-up is merged as
+[#36](https://github.com/HakanSeven12/opencaddocument/pull/36). It uses the
+existing IFCCAD preservation contract; it does not add native RAY/XLINE entities.
+That contribution and its qualification do not change the deployed Explorer
+coverage stated above.
+
+The agreed expansion direction is to reuse the existing typed entity data and
+centralize dependency handling. Capture, durable storage and reconstruction
+should share one description of reference roles and supported dependencies.
+Adding an ordinary entity family should principally add a coverage declaration
+and focused verification, rather than duplicate its geometry model, binary
+payload and reference-remapping implementation.
+
+Start with a bounded group using the common owner/layer/linetype dependencies.
+Keep the existing ModelSpace, PaperSpace and local block-owner behavior and the
+qualified LINE/MLINE route. Broader support must retain explicit field coverage:
+ordinary model serialization alone does not establish complete capture or safe
+reconstruction. Newly encountered fields, attachments and dependencies require
+an explicit decision; unsupported content must not be silently dropped.
+
+Special cases may remain outside this contribution. Arbitrary block-definition
+copying, associative graphs, XDATA/dictionaries, dynamic blocks, raw records and
+private/shared codec storage need separate coverage. Source-byte exclusions
+already reported by typed capture remain explicit. Expanding DocumentSelection
+does not automatically enable new IFCCAD preservation families or qualify a new
+Explorer build. Deployed Explorer coverage remains the bounded route above;
+merged Document support and its pending Explorer qualification are distinct.
+
+### Joint Explorer qualification with the XREF slice
+
+Decision, 3 December 2026: integrate and qualify the merged RAY/XLINE
+preservation contribution in the same final Explorer step as XREF placement,
+shared sources and XCLIP. Their individual review statuses remain distinct;
+joint qualification does not reopen merged contributions. Hakan is expected to
+handle Studio's normal Document pin update;
+do not open a duplicate pin-only Studio PR from this preservation task.
+
+Prepare the cases now. Once the XREF slice and official downstream pins are ready,
+freeze one compatible native/Document/codec/Studio/Explorer combination and qualify
+the processor and embedded host together. Keep preservation, XREF and their
+coexistence assertions separately identifiable in that candidate. Reuse valid
+Document evidence when all relevant inputs match; old host/browser results do
+not qualify a changed pair. A standalone preservation Explorer build or deployment
+is not planned before this joint step. Publication still needs separate authority.
+
+The local case packet is
+`.superpowers/shared-selection-verification/explorer-xref-preservation/README.md`;
+the execution recipe is
+`docs/superpowers/plans/2026-12-03-explorer-xref-preservation-qualification.md`.
+Prepared inputs and packet checks are not executed integration evidence.
 
 ## Purpose and boundaries
 
@@ -32,18 +95,51 @@ subject-free Shared record in the same drawing and source, with the provider
 bytes stored once. Inline and backed storage are exclusive. Shared storage
 ends at inline bytes, so a backing cycle cannot be valid.
 
+A source context records provenance and can be shared by several packages.
+The core validates the storage graph and its native references. The provider
+checks the source root key against the package.
+
 Bindings and conditions remain soft. A missing dependency may block
 reconstruction while the drawing remains valid. The persistent allocation
 counter in each typed domain must exceed both existing IDs and the targets of
 retained bindings and conditions, including absent targets. Source handles
 inside opaque bytes do not enter native allocation.
 
-The Document adapter groups selected ModelSpace MLINEs into DocumentSelection
-V1, selects only live opaque roots and carries blocked roots with their
-original package through a context-aware save. An archived root in a package
-does not bring a deleted entity back. Applied roots are captured again from
-the current CAD drawing. The physical contracts are profile 0.10.0 and CBOR
-mapping 10.
+These allocation watermarks keep a retained reference to an absent target
+from resolving to an unrelated object allocated later. Deletion, reservations
+and save/reopen must preserve the allocation history in each typed domain.
+Copy, merge and import operations that carry preservation must remap identities
+and their references together. See [allocation](../src/ifccad/logical/allocation.rs),
+[preservation targets](../src/ifccad/logical/preservation.rs) and
+[preservation validation](../src/ifccad/logical/preservation_validation.rs).
+
+The Document adapter stores one package per owning layout or local block
+definition. ModelSpace uses DocumentSelection V1, PaperSpace uses V2 and local
+block definitions use V3, all carried by preservation envelope 2. It selects
+only live opaque roots and carries blocked roots with their original package
+through a context-aware save. An archived root in a package does not bring a
+deleted entity back. Applied roots are captured again from the current CAD
+drawing. The shared envelope was introduced in profile 0.10.0 and CBOR mapping
+10 and remains in the active profile.
+
+DocumentSelection captures LINE and MLINE roots with supported dependencies
+and can reconstruct an explicit selection into an existing Document. A nested
+member belongs to its direct block definition and uses definition coordinates.
+INSERT placements retain their current transforms. The IFCCAD adapter uses
+this mechanism for MLINE content that lacks native geometry. Preserve the
+context returned by `Ifcx::import_ifccad_preserving` with the editable Document
+and pass it to `Ifcx::export_ifccad_preserving` when saving. A missing required
+dependency blocks restoration while preserving the root, its owner and its
+original backing. Saving fails if the owner of retained content is unavailable.
+
+The compact public Explorer checks cover two PaperSpace layouts (18 November
+2026) and nested local block definitions (27 November 2026). In the latter,
+ordinary QSAVE/download and a fresh Explorer reopen restore A in Inner and
+retain B's exact opaque node, record, shared backing and owner. This check uses
+the production writer with a host save callback and does not exercise a file
+picker or retained filesystem handle. See the
+[route qualification](architecture/explorer-document-route.md#shared-mline-preservation)
+for publication scope and the separate native DWG/DXF placement regressions.
 
 ## Selected design direction
 
@@ -117,7 +213,7 @@ cad/export-cad. Native opening and IFCCAD conversion do not require this option.
 This is the active route. The earlier OCDraw pilot above records historical
 architecture and qualification; it does not establish current IFCCAD coverage.
 The authoritative serialized contract is the
-[IFCCAD profile](../schemas/ifccad/experimental-contract-0.6.0.md), with current
+[IFCCAD profile](../schemas/ifccad/experimental-contract-0.14.0.md), with current
 conversion limits in the converter's
 [FROM-CAD](../legacy/ifccad-convert/reference/crates/ifccad-convert/docs/FROM-CAD-COVERAGE.md) and
 [TO-CAD](../legacy/ifccad-convert/reference/crates/ifccad-convert/docs/TO-CAD-COVERAGE.md) inventories.

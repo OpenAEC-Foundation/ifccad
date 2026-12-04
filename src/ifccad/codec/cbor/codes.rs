@@ -1,6 +1,6 @@
 //! Contract checks for explicit revision-1 mapping declarations.
 #[cfg(test)]
-pub(super) const MAPPING: &str = include_str!("../../../../schemas/ifccad/cbor-mapping-13.json");
+pub(super) const MAPPING: &str = include_str!("../../../../schemas/ifccad/cbor-mapping-14.json");
 #[cfg(test)]
 mod tests {
     use super::super::*;
@@ -30,6 +30,16 @@ mod tests {
         let r: serde_json::Value = serde_json::from_str(super::MAPPING).unwrap();
         check::<IfccadExternalSource>(&r, "IfccadExternalSource");
         check::<IfccadXref>(&r, "IfccadXref");
+        check::<IfccadInstanceClip>(&r, "IfccadInstanceClip");
+        check::<IfccadClipBoundary>(&r, "IfccadClipBoundary");
+        check::<IfccadClipOutline>(&r, "IfccadClipOutline");
+        check::<IfccadClipPlacement>(&r, "IfccadClipPlacement");
+        check::<IfccadInvertedClipBoundary>(&r, "IfccadInvertedClipBoundary");
+        check::<IfccadAffinePlacement>(&r, "IfccadAffinePlacement");
+        check::<IfccadAffineFactor>(&r, "IfccadAffineFactor");
+        check::<IfccadAffineTransform>(&r, "IfccadAffineTransform");
+        check::<IfccadAffineOperation>(&r, "IfccadAffineOperation");
+        check::<IfccadClipFrameMode>(&r, "IfccadClipFrameMode");
         check::<IfccadXrefReferenceType>(&r, "IfccadXrefReferenceType");
         check::<IfccadExternalSourceLocation>(&r, "IfccadExternalSourceLocation");
         check::<IfccadExternalSourceContent>(&r, "IfccadExternalSourceContent");

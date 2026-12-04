@@ -1,12 +1,56 @@
 # Explorer Document migration coverage
 
-## Unpublished XREF placement candidate (profile 0.13.0 / CBOR 13)
+## XCLIP development pair (unpublished profile 0.14.0 / CBOR 14)
+
+Slice C adds the shared [instance clip](../instance-clips.md) to ordinary block
+instances and XREFs, including Model, Paper and local block definitions. The
+development pair uses Document `989edce2`, codec `4ea7a27d` and Studio `4638f90f6`,
+with explicit local native/Document source overrides. Those bases are not
+publication pins for the new implementation. The earlier profile13 development
+pair was fully tested and visually reviewed. The profile14/current-main local
+pair passed the native full gate (742tests,4ignored), all six Document host and
+two WASM configurations, and198JavaScript tests (5packaged-host skips).
+Public pins and the downstream application CI are separately qualified.
+
+Document maps the owned SpatialFilter graph, the known inverted XRecord
+sections, the two CAD transforms and signed depths in both directions. Broken
+or unsupported clip data produces a localized diagnostic rather than an
+unclipped occurrence. Unchanged native parameterization survives through the
+editing session; current edited, disabled or deleted filters take precedence.
+The inspector lists clip data without resolving external files, including
+instances in unused local definitions. Bounds remain conservative.
+
+Focused production-reader, physical DWG/DXF, session-save and inspector tests
+are recorded locally. The desktop smoke covers grip/history, independent clips,
+source refresh and fresh-process opening with and without the source. Imported
+source clips use the existing owned-object copying kernel; source bodies stay
+outside native root saves. Earlier local qualification completed on 4 December 2026:
+the native full gate, all six Document host configurations and two WASM checks,
+the Studio workspace tests and joint app/worker WASM check, and the JavaScript
+regressions passed. The earlier isolated WASM-only PlotMsg import correction
+is superseded by the current upstream's fully qualified expression and is
+absent from the new contribution. Those historical passes do not qualify the
+changed identifiers/dependencies. Exact source/configuration identities and
+new results are retained in the local task record.
+Official downstream pins, the combined Explorer bundle and release integration
+remain subsequent steps. This development state does not qualify a new Explorer
+deployment or full3D volume rendering.
+
+The merged Document RAY/XLINE preservation contribution joins the final
+Explorer integration. Preservation envelope2 and provider payload versions
+remain unchanged; the reader/writer now uses profile14/CBOR14. Freeze processor
+and embedded host together after official pins are ready, with separate
+preservation, XREF/XCLIP and coexistence checks. See the
+[joint qualification decision](../preservation.md#joint-explorer-qualification-with-the-xref-slice).
+
+## Published placement-A boundary and subsequent profile14 draft
 
 Slice A stages native contract `207a5ad6` on main. Its official downstream
 merges are Document #33 (`e944adc8`) and Studio #3774 (`9274eedf`), using
-canonical codec `f1f7a8b4`. Slice B develops on those exact bases with explicit
-local native/Document patches. These local changes are not official pins or a
-published combined contract. Public Explorer and the released 2026.48.0 contract
+canonical codec `f1f7a8b4`. Public OCS v2026.48 distributes that profile13
+placement contract through Document `8f6f3c74`. Subsequent shared-source and
+instance-clip extensions use the new profile14 draft, whose current development
+pair is recorded above. Public Explorer and the released IFCCAD2026.48.0 contract
 remain profile 0.12.0 / CBOR 12.
 
 The new native transform reuses BlockInstance semantics, with signed finite

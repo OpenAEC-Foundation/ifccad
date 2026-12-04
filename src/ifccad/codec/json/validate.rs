@@ -47,6 +47,8 @@ fn table_resource_nodes<T: serde::de::DeserializeOwned>(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct DrawingValue {
+    #[serde(default)]
+    instance_clip_frame: IfccadClipFrameMode,
     #[serde(default = "initial_workspace_id")]
     next_table_data_link_id: u64,
     #[serde(default = "initial_workspace_id")]
@@ -454,7 +456,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         .and_then(Value::as_object)
         .ok_or_else(|| problem("IFCX schemas must be an object"))?;
     let profile_module: Value = serde_json::from_str(include_str!(
-        "../../../../schemas/ifccad/ifccad-profile-0.13.0.ifcx"
+        "../../../../schemas/ifccad/ifccad-profile-0.14.0.ifcx"
     ))
     .map_err(|e| problem(format!("invalid built-in CAD schema module: {e}")))?;
     let known = profile_module["schemas"]
@@ -465,6 +467,20 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         .ok_or_else(|| problem("IFCX data must be an array"))?
     {
         if let Some(attributes) = node.get("attributes").and_then(Value::as_object) {
+            if attributes.contains_key("ifccad::instanceClip")
+                && (!attributes.contains_key("ifccad::entity")
+                    || !(attributes.contains_key("ifccad::xref")
+                        || attributes.contains_key("ifccad::blockInstance")))
+            {
+                return Err(crate::ifccad::diagnostics::failure(
+                    "IFCCAD-CLIP-001",
+                    &format!(
+                        "{}/ifccad::instanceClip",
+                        node["path"].as_str().unwrap_or("/")
+                    ),
+                    "clip requires an ordinary block or XREF entity owner",
+                ));
+            }
             for key in attributes.keys().filter(|key| key.starts_with("ifccad::")) {
                 if let Some(expected) = known.get(key) {
                     if schemas.get(key).is_some_and(|actual| actual != expected)
@@ -511,7 +527,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
     let drawing_id = numbered(drawing_path, "/cad/d")?;
     let prefix = drawing_prefix(drawing_id);
     let drawing: DrawingValue = required(drawing_node, "ifccad::drawing")?;
-    if drawing.profile_version != "0.13.0" {
+    if drawing.profile_version != "0.14.0" {
         return Err(crate::ifccad::diagnostics::failure(
             "IFCCAD-WIRE-001",
             &format!("{drawing_path}/ifccad::drawing/profileVersion"),
@@ -1083,6 +1099,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         _ => return Err(problem("preservation requires allocation watermark")),
     };
     let mut document = IfccadDocument {
+        instance_clip_frame: drawing.instance_clip_frame,
         table_data_links,
         data_tables,
         table_styles,
@@ -1286,6 +1303,7 @@ pub(super) fn decode_payload(
                 ))
             })?;
             IfccadEntityKind::BlockInstance {
+                clip: None,
                 attributes: Vec::new(),
                 annotation: None,
                 definition_id,
@@ -1306,6 +1324,9 @@ pub(super) fn decode_payload(
     }
     if let Some(a) = attrs.get("ifccad::hatchAnnotationViews") {
         super::annotation_hatch::attach_views(&mut kind, a, prefix, path)?;
+    }
+    if let Some(value) = attrs.get("ifccad::instanceClip") {
+        super::instance_clip::attach(&mut kind, value, path)?;
     }
     Ok(kind)
 }

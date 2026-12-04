@@ -22,6 +22,30 @@ and conformance/next together; historical mappings/readers are not mandatory.
 Earlier experimental files and future alpha releases have no general
 compatibility guarantee.
 
+### Contract freeze through downstream publication
+
+- Treat an IFCCAD file contract as published once a public downstream release
+  (including an OCS release or deployed Explorer) can save files using it,
+  even without an IFCCAD release/tag. Record the downstream release and its
+  resolved exact Document/IFCCAD revisions as the freeze reference.
+- Before landing further normative schema/mapping changes under a draft
+  identifier, check both IFCCAD publications and public downstream releases.
+  Follow the exact dependency pins; an unreleased IFCCAD `main` commit may
+  already be shipped. A merge or development PR alone does not establish a
+  public release.
+- Once frozen, do not change the meaning, validity, fields or defaults under
+  the same profile/CBOR identifiers. Advance the affected identifiers under
+  the release policy; a logical profile change also advances the CBOR mapping.
+  Do not rewrite an already distributed contract or tag.
+- Several edits may share one draft revision only while that contract has
+  not been publicly distributed by IFCCAD or a downstream release/deployment.
+  If publication status is unresolved, keep that identifier's normative
+  changes pending until the check is resolved.
+- Exact Git pins identify implementation inputs; they do not replace distinct
+  file-contract identifiers or establish cross-version compatibility. Contract
+  freeze does not require historical readers or migrations and does not change
+  the alpha compatibility policy. Keep `docs/releases.md` consistent.
+
 Start with:
 
 - `README.md` for the project purpose, drawing architecture, current
@@ -111,6 +135,15 @@ follow-up work. Retain designs and plans still needed by active or upcoming work
 - Create Git worktrees inside the repository-local `.worktrees/` directory by
   default. Keep that directory ignored, and use another worktree location only
   when the user explicitly requests it.
+- At task resumption, after integration and before reporting completion, audit
+  local worktrees, local task branches and remote task branches in the
+  repositories and forks involved, including those from other tasks. Check
+  whether the work landed, including squash and rebase merges, and whether
+  active work, an open PR, a dependency pin or unique local material still
+  needs each candidate. Report verified leftovers and concrete blockers.
+  Remove your own obsolete refs and worktrees under the standing cleanup
+  rules. Only remove another task's branches or worktrees when explicitly
+  authorized.
 - After merging a completed task into main, always clean up its repository-local
   worktree and delete the merged local task branch. The user gives standing
   authorization for this cleanup; no separate per-task removal confirmation is

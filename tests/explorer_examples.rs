@@ -174,8 +174,8 @@ fn adding_catalogue_samples_grows_the_grid_and_saved_views() {
         .iter()
         .find_map(|n| n["attributes"].get("ifccad::viewport"))
         .unwrap();
-    assert_eq!(viewport["view"]["height"].as_f64(), Some(912.)); // Seven rows, grouped dimensions and sheet margin.
-    assert_eq!(loaded.document().model_windows[0].view.height, 1032.);
+    assert_eq!(viewport["view"]["height"].as_f64(), Some(990.)); // Eight rows, grouped dimensions and sheet margin.
+    assert_eq!(loaded.document().model_windows[0].view.height, 1110.);
 }
 
 // A new native kind requires an explicit catalogue coverage decision.

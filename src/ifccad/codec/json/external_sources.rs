@@ -50,6 +50,7 @@ pub(super) fn decode_xref(
         )));
     }
     Ok(IfccadEntityKind::Xref(IfccadXref {
+        clip: None,
         source_id,
         transform: value.transform,
         reference_type: value.reference_type,

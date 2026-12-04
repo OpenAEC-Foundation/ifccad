@@ -5,6 +5,11 @@ use std::{collections::BTreeMap, sync::OnceLock};
 
 const ENTRIES: &[(&str, &str, &str)] = &[
     (
+        "ifccad::instanceClip",
+        "IfccadInstanceClip",
+        "IFCCAD-CLIP-001",
+    ),
+    (
         "ifccad::externalSource",
         "externalSource",
         "IFCCAD-EXTERNAL-001",
@@ -303,7 +308,7 @@ pub(super) fn validate_value(
     static VALIDATORS: OnceLock<BTreeMap<&str, jsonschema::Validator>> = OnceLock::new();
     let validators = VALIDATORS.get_or_init(|| {
         let base: Value = serde_json::from_str(include_str!(
-            "../../../../schemas/ifccad/supplemental-values-0.13.0.schema.json"
+            "../../../../schemas/ifccad/supplemental-values-0.14.0.schema.json"
         ))
         .expect("bundled IFCCAD supplements");
         ENTRIES

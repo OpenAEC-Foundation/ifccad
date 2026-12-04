@@ -50,10 +50,12 @@ optional native Zstd transport revision 1. Those tagged contracts are fixed.
 Release 2026.48.0 adds drawing sources, XREF Attach/Overlay and the
 qualified nesting workflow in profile 0.12.0 and CBOR 12. See the
 [release notes](docs/releases/2026.48.0.md).
-The unpublished profile 0.13.0 / CBOR 13 draft expands XREF placement to
+The unpublished profile 0.14.0 / CBOR 14 draft expands XREF placement to
 signed nonuniform XYZ scales, oblique owner frames and Paper/local-block
-ownership. It shares one future release with the separately implemented
-SHX/CTB/STB source migration; public Explorer remains on the released contract.
+ownership. It also stages the shared SHX/font, CTB/STB and table-file source
+model, with [instance clips](docs/instance-clips.md) for XREFs and ordinary blocks
+being qualified in the same draft. These slices share one future release;
+public Explorer remains on the released contract.
 See the [external-source contract](docs/external-sources.md).
 Release 2026.46.1 adds native tables and shared MLINE preservation in profile
 0.10.0 and CBOR mapping 10. See the [release notes](docs/releases/2026.46.1.md).
@@ -142,8 +144,13 @@ pins and applicable regressions. The remaining development sequence is:
    merged with the official pins. Source edits, placement/grips/undo and
    root-only saves passed the paired checks; Explorer and release qualification
    follow the exact official merges. See [external sources](docs/external-sources.md).
-   Extend placement/ownership next, then move SHX and CTB/STB to the shared source
-   model. Bind and complete reference archives remain separate workflows.
+   Placement/ownership and shared SHX/font, CTB/STB and table-file sources are
+   staged in the unpublished14/14 draft. Shared [instance clips](docs/instance-clips.md)
+   on XREFs and ordinary blocks passed the earlier local native, Document and
+   Studio qualification; the profile14/current-main pair is locally qualified.
+   Placement-A profile13 was distributed by OCS v2026.48 and remains fixed.
+   These slices await their combined official-pin, release and
+   Explorer integration. Bind and complete reference archives remain separate workflows.
    Dynamic-block retention still needs workflow qualification.
 
 Native contributions are qualified sequentially against the preceding verified

@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "acadrust"
 version = "0.6.9"
-source = "git+https://github.com/hakanaktt/acadrust.git?rev=7479b7a1496614ee362a5c45789eb026c93ad2b6#7479b7a1496614ee362a5c45789eb026c93ad2b6"
+source = "git+https://github.com/hakanaktt/acadrust.git?rev=4ea7a27d65991c8d85e276f1a9a8e7debc876ed7#4ea7a27d65991c8d85e276f1a9a8e7debc876ed7"
 dependencies = [
  "anyhow",
  "bitflags",
@@ -22,6 +22,7 @@ dependencies = [
  "once_cell",
  "rayon",
  "ryu",
+ "serde",
  "thiserror 2.0.21",
  "web-time",
  "whichever",
@@ -100,6 +101,9 @@ name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+dependencies = [
+ "serde_core",
+]
 
 [[package]]
 name = "block-buffer"
@@ -562,6 +566,8 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -831,12 +837,13 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "opencaddocument"
 version = "0.1.0"
-source = "git+https://github.com/BjornFidder/opencaddocument.git?rev=e4d5973fbe5e99838cedf2d4ac258d9ee13644b6#e4d5973fbe5e99838cedf2d4ac258d9ee13644b6"
+source = "git+https://github.com/HakanSeven12/opencaddocument.git?rev=989edce24fdcda05b7456635dc02a64d2bd48f5f#989edce24fdcda05b7456635dc02a64d2bd48f5f"
 dependencies = [
  "acadrust",
  "ifccad",
  "rmp-serde",
  "serde",
+ "serde_ignored",
  "web-time",
 ]
 
@@ -1111,6 +1118,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
+]
+
+[[package]]
+name = "serde_ignored"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "115dffd5f3853e06e746965a20dcbae6ee747ae30b543d91b0e089668bb07798"
+dependencies = [
+ "serde",
+ "serde_core",
 ]
 
 [[package]]

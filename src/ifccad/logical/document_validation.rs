@@ -244,11 +244,15 @@ fn validate_document_inner(
                 })?
             }
             IfccadEntityKind::BlockInstance {
+                clip,
                 definition_id,
                 transform,
                 annotation,
                 ..
             } => {
+                if let Some(clip) = clip {
+                    clip.validate()?;
+                }
                 validate_block_instance(document, *definition_id, transform, &path)?;
                 if let Some(a) = annotation {
                     a.validate_memberships(&document.annotation_scales, true)?;

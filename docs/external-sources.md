@@ -1,7 +1,7 @@
 # External sources
 
 Profile 0.12.0 introduced drawing-local external sources and Model XREF
-attachments. The unpublished 0.13.0 draft extends placement and ownership as
+attachments. The unpublished 0.14.0 draft extends placement and ownership as
 described below; published 0.12.0 files retain their original contract. A native entity has its ordinary entity ID and refers to an
 independent `IfccadExternalSourceId`. Allocation uses
 `nextExternalSourceId` (omitted means 1); deletion never resets it. Multiple
@@ -56,7 +56,7 @@ does not replace the authored location implicitly.
 
 CBOR mapping 13 uses document key 29, allocation key 17 and entity-kind code
 22. The detailed record codes and omission rules are in the
-[machine-readable mapping](../schemas/ifccad/cbor-mapping-13.json).
+[machine-readable mapping](../schemas/ifccad/cbor-mapping-14.json).
 Native JSON and CBOR share the same intrinsic and ownership validation.
 
 The optional XREF `referenceType` is `attach` (omitted default) or `overlay`.
@@ -67,10 +67,10 @@ session-only cycle interruption; no cycle cut is stored in the drawing.
 
 Bind for the native workflow, complete project archives and remote downloads
 remain outside this qualified slice. The shared file-source extension below is
-a separate implementation slice in the same unpublished 0.13.0 / CBOR 13 draft.
+a separate implementation slice in the same unpublished 0.14.0 / CBOR 14 draft.
 Placement qualification does not qualify or publish the combined release.
 
-## Shared file-source extension in draft 0.13.0
+## Shared file-source extension in draft 0.14.0
 
 File content formats are `shx`, `font`, `ctb`, `stb` and `dataFile`. They have
 no drawing base point, insertion unit or fingerprint. CTB/STB may retain a
@@ -223,3 +223,10 @@ only its attached detail propagates. Explorer supplies `xref-detail.ifccad` as a
 explicit owner-scoped choice. The larger local review project additionally
 covers the chain, diamond, cycle, missing source and root self-reference cases.
 The public gallery is checked again with the actual release processor and embedded host; older development build records remain historical evidence.
+
+The combined draft14 [instance clip model](instance-clips.md) attaches an optional
+owned clip to each XREF occurrence, shared with ordinary block instances. The clip
+belongs to the occurrence, not this source registry. Two occurrences can clip the
+same source differently. Saving clip data does not require resolving the source,
+and source refresh must retain the occurrence's clip. Clip placement is applied
+inside the ordinary instance/source-base-point/unit transform exactly once.

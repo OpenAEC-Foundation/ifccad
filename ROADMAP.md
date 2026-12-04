@@ -203,9 +203,18 @@ tested workflows.
   #3651 are merged with the official Document pin. Release2026.48.0 and the publicExplorer integrate those official merges;
   the placement candidate below is a separate unpublished draft.
   See [external sources](docs/external-sources.md).
-  The active slice A extends placement/ownership in the unpublished13/13 draft.
-  Slice B will migrate SHX and CTB/STB sources separately in that same draft,
-  with one combined release after both qualify. Native Bind, automatic CAD source conversion and complete
+  Slice A stages placement/ownership and slice B stages shared SHX/font, CTB/STB
+  and table-file sources in the unpublished14/14 draft. Placement-A profile13
+  was distributed by OCS v2026.48 and remains fixed. Slice C locally qualifies
+  shared [instance clips](docs/instance-clips.md) on XREFs and
+  ordinary block instances, with explicit CAD preservation/loss rules and existing
+  OCS editing, including source reload, native save and native/WASM checks.
+  The profile14/current-main development pair passed native and Document final
+  qualification; public pins and downstream application qualification remain
+  required before release/Explorer integration.
+  They share one combined release/Explorer integration after the
+  required reviews and final checks. A new full3D renderer is outside slice C.
+  Native Bind, automatic CAD source conversion and complete
   reference archives remain later bounded workflows.
 - **Dynamic-block retention.** Define which dependent records must survive in a
   representative drawing and verify their retention through save and reopen

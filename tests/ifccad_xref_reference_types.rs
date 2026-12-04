@@ -27,6 +27,7 @@ fn xref_document() -> IfccadDocument {
     let mut entity = d.model.entities[0].as_native().unwrap().clone();
     entity.id = d.id_counters.allocate_entity_id().unwrap();
     entity.kind = IfccadEntityKind::Xref(IfccadXref {
+        clip: None,
         source_id: d.external_sources[0].id,
         transform: IfccadBlockTransform {
             placement: IfccadPlacement {

@@ -20,7 +20,7 @@ fn base() -> Value {
     let mut value = json!({
         "header": {"id":"demo", "ifcxVersion":"ifcx_alpha", "dataVersion":"0.1", "author":"test", "timestamp":"2026-09-29T00:00:00Z"},
         "imports": [], "schemas": {}, "data": [
-            {"path":"/cad/d1","children":{"model":"/cad/d1/layout/1","layer0":"/cad/d1/layer/0"},"attributes":{"ifccad::drawing":{"profileVersion":"0.13.0","lengthUnit":"mm"}}},
+            {"path":"/cad/d1","children":{"model":"/cad/d1/layout/1","layer0":"/cad/d1/layer/0"},"attributes":{"ifccad::drawing":{"profileVersion":"0.14.0","lengthUnit":"mm"}}},
             {"path":"/cad/d1/layout/1","children":{"0":"/cad/d1/e2","1":"/cad/d1/e1"},"attributes":{"ifccad::layout":{"kind":"Model","tabIndex":0}}},
             {"path":"/cad/d1/layer/0","attributes":{"ifccad::layer":{"name":"0","appearance":{"color":{"rgb": [255, 255, 255]},"opacity":1.0,"linePattern":"/cad/d1/linePattern/0","lineWeight":0.25}}}},
             {"path":"/cad/d1/e1","attributes":{"ifccad::entity":{"layer":"/cad/d1/layer/0","appearance":{"color":{"mode":"ByLayer"},"opacity":{"mode":"ByLayer"},"linePattern":{"mode":"ByLayer"},"lineWeight":{"mode":"ByLayer"}}},"ifccad::geom::circle":{"radius":2.0},"ifccad::geom::placement":{"origin":[0,0,0],"xAxis":[1,0,0],"yAxis":[0,1,0]}}},
@@ -41,13 +41,23 @@ fn base() -> Value {
     value["data"][0]["children"]["linePattern0"] = json!("/cad/d1/linePattern/0");
     value["data"].as_array_mut().unwrap().push(json!({"path":"/cad/d1/linePattern/0","attributes":{"ifccad::linePattern":{"name":"Continuous","pattern":[]}}}));
     let module: Value =
-        serde_json::from_str(include_str!("../schemas/ifccad/ifccad-profile-0.13.0.ifcx")).unwrap();
+        serde_json::from_str(include_str!("../schemas/ifccad/ifccad-profile-0.14.0.ifcx")).unwrap();
     value["schemas"] = module["schemas"].clone();
     value
 }
 
 fn read(value: &Value) -> Result<ifccad::ValidatedIfccad, ifccad::IfccadReadError> {
     load_ifccad_bytes(&serde_json::to_vec(value).unwrap(), Default::default())
+}
+
+#[test]
+fn published_profile_13_is_not_the_current_draft() {
+    let mut value = base();
+    value["data"][0]["attributes"]["ifccad::drawing"]["profileVersion"] = json!("0.13.0");
+    let error = read(&value).unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("unsupported CAD profile version"));
 }
 
 #[test]
@@ -214,6 +224,7 @@ fn fixture_document() -> IfccadDocument {
                 ..by_layer.clone()
             },
             kind: IfccadEntityKind::BlockInstance {
+                clip: None,
                 attributes: Vec::new(),
                 annotation: None,
                 definition_id: 1,
@@ -229,6 +240,7 @@ fn fixture_document() -> IfccadDocument {
         })
     };
     IfccadDocument {
+        instance_clip_frame: IfccadClipFrameMode::DisplayOnly,
         multi_leader_styles: Vec::new(),
         table_styles: Vec::new(),
         table_data_links: Vec::new(),
@@ -460,6 +472,7 @@ fn nested_document() -> IfccadDocument {
                     line_weight: IfccadMode::ByLayer,
                 },
                 kind: IfccadEntityKind::BlockInstance {
+                    clip: None,
                     attributes: Vec::new(),
                     annotation: None,
                     definition_id: 1,
@@ -810,7 +823,7 @@ fn roundtrip_complete_example_and_determinism() {
     assert_paths_first(bytes.bytes());
     let file: Value = serde_json::from_slice(bytes.bytes()).unwrap();
     assert!(file["schemas"].as_object().unwrap().is_empty());
-    assert_eq!(file["imports"][0]["uri"], "urn:example:ifccad:0.13.0");
+    assert_eq!(file["imports"][0]["uri"], "urn:example:ifccad:0.14.0");
     assert_eq!(
         load_ifccad_bytes(bytes.bytes(), Default::default())
             .unwrap()
@@ -969,7 +982,7 @@ fn fixture_is_a_complete_strictly_readable_ifcx_file() {
     let loaded = load_ifccad_bytes(bytes, Default::default()).unwrap();
     assert_eq!(loaded.document(), &example_document(&fixture_document()));
     let schema_module: Value =
-        serde_json::from_str(include_str!("../schemas/ifccad/ifccad-profile-0.13.0.ifcx")).unwrap();
+        serde_json::from_str(include_str!("../schemas/ifccad/ifccad-profile-0.14.0.ifcx")).unwrap();
     let schemas = schema_module["schemas"].as_object().unwrap();
     assert_eq!(
         loaded.graph().composed_ifcx()["imports"][0]["uri"],
@@ -988,7 +1001,7 @@ fn fixture_is_a_complete_strictly_readable_ifcx_file() {
 fn profile_imported_schema_resolves_offline_and_missing_import_fails() {
     let mut value = base();
     value["schemas"] = json!({});
-    value["imports"] = json!([{"uri":"urn:example:ifccad:0.13.0"}]);
+    value["imports"] = json!([{"uri":"urn:example:ifccad:0.14.0"}]);
     assert_eq!(read(&value).unwrap().document().model.entities.len(), 2);
     value["imports"] = json!([]);
     assert!(read(&value)

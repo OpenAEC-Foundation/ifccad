@@ -8,7 +8,7 @@
   },
   "imports": [
     {
-      "uri": "urn:example:ifccad:0.13.0"
+      "uri": "urn:example:ifccad:0.14.0"
     }
   ],
   "schemas": {},
@@ -42,7 +42,7 @@
           "nextModelWindowId": 2,
           "nextMultiLeaderStyleId": 1,
           "nextUcsId": 1,
-          "profileVersion": "0.13.0"
+          "profileVersion": "0.14.0"
         },
         "ifccad::modelViewState": {
           "activeModelWindow": "/cad/d1/modelWindow/1",

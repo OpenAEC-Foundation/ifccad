@@ -17,6 +17,7 @@ connect those sources without replacing them.
 | Implement or validate the format | [Profile contract](../schemas/ifccad/experimental-contract-0.6.0.md), [rule catalog](../schemas/ifccad/profile-rules-0.6.0.md) and [candidate conformance](../conformance/next/README.md) |
 | Understand CBOR and optional Zstd | [Encoding guide](experiments/ifccad-cbor.md), [CBOR mapping](../schemas/ifccad/cbor-mapping-6.md) and [Zstd transport](../schemas/ifccad/cbor-zstd-transport-1.md) |
 | Assess active DXF/DWG exchange | [Shared Document route coverage](architecture/explorer-document-route.md) |
+| Understand shared block/XREF clipping | [Instance clip contract and conversion limits](instance-clips.md) |
 | Reproduce historical direct-converter proofs | [Converter archive](../legacy/ifccad-convert/README.md), [reference coverage](../legacy/ifccad-convert/reference/crates/ifccad-convert/README.md) |
 | Investigate historical converter failures | [Conversion diagnosis](conversion-diagnostics.md) |
 | Work on browser processing and inspection | [Browser architecture](architecture/browser-processing.md), then the [Explorer development guide](../format-explorer/README.md#development-and-verification) |

@@ -191,6 +191,7 @@ impl From<IfccadDimensionGraphicsKind> for IfccadEntityKind {
                 definition_id,
                 transform,
             } => Self::BlockInstance {
+                clip: None,
                 attributes: Vec::new(),
                 annotation: None,
                 definition_id,
@@ -303,6 +304,7 @@ impl TryFrom<IfccadEntityKind> for IfccadDimensionGraphicsKind {
                 thickness,
             },
             IfccadEntityKind::BlockInstance {
+                clip: None,
                 definition_id,
                 transform,
                 annotation: None,

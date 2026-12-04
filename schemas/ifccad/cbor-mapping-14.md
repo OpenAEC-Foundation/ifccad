@@ -1,4 +1,4 @@
-# Experimental IFCCAD CBOR mapping, revision 13 (development)
+# Experimental IFCCAD CBOR mapping, revision 14 (development)
 
 Revision 13 extends external drawing sources at document key 29 and their
 independent allocation watermark at key 17. Entity kind 22 is XREF with
@@ -37,7 +37,7 @@ serialization. It retains the complete supported CAD projection, including
 opaque CAD preservation, but no original IFCX fragments, imports or foreign
 nodes. JSON/IFCX remains a separate mapping through the same typed document.
 
-The normative field/type inventory is [cbor-mapping-13.json](cbor-mapping-13.json).
+The normative field/type inventory is [cbor-mapping-14.json](cbor-mapping-14.json).
 It enumerates concrete records and generic instantiations reachable from the
 document. Names in that registry are explanatory, not transmitted type names.
 Record field codes are local to their record type. Codes and enum variants are
@@ -46,7 +46,7 @@ values and never inferred from field codes, vector indices or content.
 
 ## Envelope and revision
 
-Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 13, 2: Document}`.
+Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 14, 2: Document}`.
 All three fields are required. Other revisions are rejected; no migration,
 forward-compatible skipping, feature negotiation or historical decoder is
 provided. Revision 6 and profile 0.6.0 are the unpublished block-attribute development candidate.
@@ -231,7 +231,7 @@ Descriptor fields are 0 mode (0 Disabled, 1 Enabled, 2 ByDefinition), 1 optional
 reference key, 2 required context list. Each context has 0 key and 1 optional
 presentation; each key has 0 scale ID. Optional values omit their field; a
 present null is malformed. Family records and exact enum codes are declared in
-[cbor-mapping-13.json](cbor-mapping-13.json). Shared profile rules govern semantic
+[cbor-mapping-14.json](cbor-mapping-14.json). Shared profile rules govern semantic
 validity in both encodings. Floating-point payloads retain their exact bits;
 no record field calculates a scale quotient or normalizes a direction.
 
@@ -337,3 +337,21 @@ a tagged source choice: code0 File has required body key0 source ID and optional
 key1 selection; code1 AdapterConnection has required body key0 connection text.
 The former settings key3 (source_selection) is reserved and rejected. An absent
 file selection differs from a present empty string; present null is invalid.
+
+## Instance clips in combined draft14
+
+Ordinary BlockInstance body key4 and Xref body key4 are optional
+`IfccadInstanceClip` values. Their existing kind codes8/22 are unchanged;
+Xref body key2 remains reserved. Document key30 is `instance_clip_frame`:
+0Hidden,1DisplayAndPlot,2DisplayOnly (default2, omitted when equal).
+
+Clip record keys are0boundary,1placement,2enabled (default true),3front_clip
+and4back_clip (both optional). Boundary and placement are required. The outline
+variants are0Rectangle/1Polygon; boundary0Regular/1Inverted; placement0Rigid/
+1Affine; factor operations0Forward/1Inverse. Tagged maps use key0kind/key1body.
+Newtype variant bodies contain key0value_0, including the Inverted record and
+Affine factor-list record. Rectangle corners are a two-element tuple of UV pairs.
+
+The machine-readable mapping defines the remaining record keys. Exact comparison
+includes clip fields, factor order, signed-zero bits and retained XYZ data. Semantic
+validation is shared with JSON. New fixtures are confined to `conformance/next`.

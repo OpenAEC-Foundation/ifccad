@@ -11,6 +11,7 @@ record!(IfccadXref;
 0 => source_id: IfccadExternalSourceId = None,
 1 => transform: IfccadBlockTransform = None,
 3 => reference_type: IfccadXrefReferenceType = Some(IfccadXrefReferenceType::Attach),
+4 => clip: Option<Box<IfccadInstanceClip>> = Some(None),
 );
 impl CborValue for IfccadExternalSourceId {
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {

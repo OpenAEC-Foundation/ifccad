@@ -165,6 +165,7 @@ fn invalid_typed_documents_fail_without_encoding() {
     });
     add("missing block", |d| {
         d.model.entities[0].as_native_mut().unwrap().kind = IfccadEntityKind::BlockInstance {
+            clip: None,
             attributes: Vec::new(),
             annotation: None,
             definition_id: 900,
@@ -173,6 +174,7 @@ fn invalid_typed_documents_fail_without_encoding() {
     });
     add("block cycle", |d| {
         d.blocks[0].entities[0].as_native_mut().unwrap().kind = IfccadEntityKind::BlockInstance {
+            clip: None,
             attributes: Vec::new(),
             annotation: None,
             definition_id: d.blocks[0].id,
@@ -221,6 +223,7 @@ fn invalid_typed_documents_fail_without_encoding() {
         let mut t = transform();
         t.scale[0] = 0.;
         d.model.entities[0].as_native_mut().unwrap().kind = IfccadEntityKind::BlockInstance {
+            clip: None,
             attributes: Vec::new(),
             annotation: None,
             definition_id: d.blocks[0].id,
@@ -231,6 +234,7 @@ fn invalid_typed_documents_fail_without_encoding() {
         let mut t = transform();
         t.rotation = f64::INFINITY;
         d.model.entities[0].as_native_mut().unwrap().kind = IfccadEntityKind::BlockInstance {
+            clip: None,
             attributes: Vec::new(),
             annotation: None,
             definition_id: d.blocks[0].id,

@@ -17,6 +17,7 @@ mod hatch_editing;
 mod hatch_gradient;
 mod hatch_pattern;
 mod hatch_values;
+mod instance_clip;
 mod line_pattern_values;
 mod presentation;
 mod spline;

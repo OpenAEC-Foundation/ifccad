@@ -94,7 +94,7 @@ test('drawing children follow the file tree collections and active fields have d
     const { outgoing } = graphNeighborhood(tree, drawing, grouping);
     const collections = outgoing.filter(group => group.kind === 'child');
     assert.deepEqual(collections.map(group => [group.title, group.items.length]), [
-      ['layouts', 2], ['layers', 5], ['linePatterns', 4], ['externalSources', 1], ['blocks', 1],
+      ['layouts', 2], ['layers', 5], ['linePatterns', 4], ['externalSources', 1], ['blocks', 2],
       ['modelWindows', 1], ['annotationScales', 2], ['textStyles', 1], ['dimensionStyles', 1],
       ['multiLeaderStyles', 1],
     ]);

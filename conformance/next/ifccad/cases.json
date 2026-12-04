@@ -826,5 +826,33 @@
   {
     "file": "invalid/shared-file-consumers-saved-font-role.ifcx",
     "valid": false
+  },
+  {
+    "file": "valid/instance-clips-rectangle.ifcx",
+    "valid": true
+  },
+  {
+    "file": "valid/instance-clips-affine-disabled-depth.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/instance-clips-unknown-boundary.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/instance-clips-unknown-field.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/instance-clips-null-enabled.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/instance-clips-reversed-depths.ifcx",
+    "valid": false
+  },
+  {
+    "file": "invalid/instance-clips-zero-rectangle.ifcx",
+    "valid": false
   }
 ]

@@ -14,6 +14,7 @@ pub enum IfccadXrefReferenceType {
 /// Placement maps source coordinates relative to its base point, scaled once.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadXref {
+    pub clip: Option<Box<super::IfccadInstanceClip>>,
     pub source_id: IfccadExternalSourceId,
     pub transform: IfccadBlockTransform,
     pub reference_type: IfccadXrefReferenceType,
@@ -25,6 +26,9 @@ impl IfccadXref {
         document: &IfccadDocument,
         path: &str,
     ) -> Result<(), IfccadReport> {
+        if let Some(clip) = &self.clip {
+            clip.validate()?;
+        }
         let frame = self.transform.placement.coordinate_frame()?;
         crate::geometry_kernel::BlockTransform::try_new(
             frame,

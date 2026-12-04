@@ -304,6 +304,34 @@ pub const SAMPLES: &[Sample] = &[
             );
         },
     },
+    Sample {
+        title: "Instance clips",
+        note: "One block, independent rectangle and polygon clips",
+        draw: |d, x, y| {
+            let (owner, id) = d.block("Clipped grid");
+            for column in 0..=4 {
+                let at = f64::from(column) * 5.;
+                d.line(owner, 0, [at, 0.], [at, 20.]);
+                d.line(owner, 0, [0., at], [20., at]);
+            }
+            for (offset, outline) in [
+                (
+                    0.,
+                    json!({"type":"rectangle","corners":[[0.,0.],[12.,16.]]}),
+                ),
+                (
+                    38.,
+                    json!({"type":"polygon","vertices":[[0.,0.],[20.,0.],[20.,8.],[8.,8.],[8.,20.],[0.,20.]]}),
+                ),
+            ] {
+                d.insert(1, id, x + 8. + offset, y + 10., 0., [1.; 3]);
+                d.nodes.last_mut().unwrap()["attributes"]["ifccad::instanceClip"] = json!({
+                    "boundary":{"type":"regular","outline":outline},
+                    "placement":{"type":"rigid","placement":plane(0.,0.)}
+                });
+            }
+        },
+    },
 ];
 
 pub fn build() -> Result<Vec<u8>> {

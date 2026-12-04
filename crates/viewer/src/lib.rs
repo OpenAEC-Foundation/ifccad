@@ -9,6 +9,7 @@ mod inspection_external_sources;
 mod inspection_extrusion;
 mod inspection_font_symbols;
 mod inspection_ifccad_dimension;
+mod inspection_instance_clips;
 mod inspection_leaders;
 mod inspection_polyline_widths;
 mod native_inspection;

@@ -1,4 +1,4 @@
-# IFCCAD supplemental profile rules 0.13.0
+# IFCCAD supplemental profile rules 0.14.0
 
 ## External drawing sources and XREF
 
@@ -86,11 +86,11 @@ assignments have no name. The layer default is `Normal` and the object default
 is `ByLayer`. The external file's availability and contents are checked when
 the host resolves the resource for plotting.
 
-This is a normative companion to the [experimental contract](experimental-contract-0.13.0.md),
-the ordinary [IFCX declarations](ifccad-profile-0.13.0.ifcx), and the
-[local-value supplement](supplemental-values-0.13.0.schema.json). All apply after
+This is a normative companion to the [experimental contract](experimental-contract-0.14.0.md),
+the ordinary [IFCX declarations](ifccad-profile-0.14.0.ifcx), and the
+[local-value supplement](supplemental-values-0.14.0.schema.json). All apply after
 fragment composition. It is not an IFCX schema extension or an independent drawing format.
-The existing `urn:example:ifccad:0.13.0` import remains the only drawing import needed
+The existing `urn:example:ifccad:0.14.0` import remains the only drawing import needed
 by the bundled offline reader. Full IFCCAD validation includes local values,
 graph relationships and domain algorithms, not just ordinary IFCX attribute shapes.
 
@@ -203,7 +203,7 @@ not suffix-only references. Foreign namespaces remain outside this catalog.
 
 | ID | Requirement and algorithm | Phase / gap | Positive and negative evidence |
 |---|---|---|---|
-| IFCCAD-WIRE-001 | Header/envelope MUST use `ifcx_alpha`, the experimental profile `0.13.0`, nonempty header identity/dataVersion/author/timestamp, one drawing, and the bundled import or exactly matching inline declarations. Changed or incomplete historical inline definitions MUST be rejected; only the current module is accepted. | C/G/D; G5 | [native](../../tests/ifccad_native.rs), [preservation](../../tests/ifccad_preservation.rs) |
+| IFCCAD-WIRE-001 | Header/envelope MUST use `ifcx_alpha`, the experimental profile `0.14.0`, nonempty header identity/dataVersion/author/timestamp, one drawing, and the bundled import or exactly matching inline declarations. Changed or incomplete historical inline definitions MUST be rejected; only the current module is accepted. | C/G/D; G5 | [native](../../tests/ifccad_native.rs), [preservation](../../tests/ifccad_preservation.rs) |
 | IFCCAD-WIRE-002 | Duplicate keys within one JSON object MUST fail. Same-path fragments merge children/inherits/attributes by key in file order; repeated values replace whole values, not nested arrays/overrides. Null inheritance removes its key; child/attribute null remains a marker. RejectConflicts MUST reject differing repeated values, including foreign nodes. | C; G3 | [composer](../../src/ifccad/source/composition.rs), [text wire](../../tests/ifccad_text_wire.rs) |
 | IFCCAD-WIRE-003 | CAD validation MUST run on the composed graph, retaining exact immutable original bytes and foreign context. Foreign children confer no CAD ownership. No supplement may validate all foreign objects or interpret provider bytes as CAD fields. | C/V/G; G3/G8 | [profile rules tests](../../tests/ifccad_profile_rules.rs), [native](../../tests/ifccad_native.rs) |
 | IFCCAD-WIRE-004 | Closed native value objects MUST reject unknown members and forbidden nulls as specified in the contract and local variant definitions. Unsupported CAD namespaces/payloads MUST fail at their existing role boundaries. No legacy unknown-field or null acceptance exception is provided. | V/G; G7 | [geometry](../../tests/ifccad_geometry.rs), [text codec](../../tests/ifccad_text_codec.rs), [workspace](../../tests/ifccad_workspace_state.rs) |
@@ -689,3 +689,20 @@ definitions. Scalar caches must be finite and typed Object caches must resolve.
 Only the selected evaluator families/spellings are valid; no evaluation occurs.
 The supplemental attributeDefinition/blockAttribute local schemas and shared
 semantic validators jointly enforce this contract. See [details](../../docs/block-attributes.md).
+
+## Instance clips (draft14 extension)
+
+`ifccad::instanceClip` is allowed only on ordinary BlockInstance and Xref nodes.
+It is an owned value, not an entity, source, or independent placement of its owner.
+`IFCCAD-CLIP-001` requires a finite nondegenerate Rectangle or a finite simple
+Polygon with nonzero area, and a valid Rigid or1..4-factor nonsingular Affine map.
+Native evaluation never substitutes identity for an invalid inverse. Optional
+signed back/front bounds are inclusive and back must not exceed front.
+Disabled clips retain and validate the same complete definition.
+
+An inverted boundary retains its actual operative ring and typed user/comparison
+XYZ records. Their XY sequences must agree with the outline and ring respectively.
+Do not apply a second complement, normalize the points, or fetch a source to invent
+a replacement ring. Native bounds remain conservative, including unavailable
+external drawings. Drawing `instanceClipFrame` defaults to `displayOnly`.
+See [instance clip contract](../../docs/instance-clips.md) and the active supplements.

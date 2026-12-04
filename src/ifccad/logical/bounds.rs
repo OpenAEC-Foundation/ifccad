@@ -414,6 +414,7 @@ impl<'a> Evaluation<'a> {
                 transform,
                 annotation,
                 attributes,
+                clip: _,
             } => {
                 let block = self.blocks[definition_id];
                 let mut local =

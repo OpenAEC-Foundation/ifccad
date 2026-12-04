@@ -1,6 +1,6 @@
 {
   "header": {
-    "id": "urn:example:ifccad:0.13.0",
+    "id": "urn:example:ifccad:0.14.0",
     "ifcxVersion": "ifcx_alpha",
     "dataVersion": "0.10.0",
     "author": "OpenAEC",
@@ -183,6 +183,17 @@
             "nextExternalSourceId": {
               "dataType": "Integer",
               "optional": true
+            },
+            "instanceClipFrame": {
+              "dataType": "Enum",
+              "optional": true,
+              "enumRestrictions": {
+                "options": [
+                  "hidden",
+                  "displayAndPlot",
+                  "displayOnly"
+                ]
+              }
             }
           }
         }
@@ -19556,6 +19567,33 @@
             },
             "transform": {
               "dataType": "Object"
+            }
+          }
+        }
+      }
+    },
+    "ifccad::instanceClip": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "boundary": {
+              "dataType": "Object"
+            },
+            "placement": {
+              "dataType": "Object"
+            },
+            "enabled": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "frontClip": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "backClip": {
+              "dataType": "Real",
+              "optional": true
             }
           }
         }

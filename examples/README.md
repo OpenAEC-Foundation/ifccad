@@ -1,5 +1,14 @@
 # IFCCAD examples
 
+Draft13 adds two independently clipped references to the catalogue's `Clipped
+grid` block. The rectangle and concave polygon use the same occurrence-owned
+clip contract as XREFs. The catalogue's existing Explorer entry is retained.
+`cargo run -p ifccad --example write_ifccad_instance_clips -- NEW_OUTPUT_DIRECTORY`
+generates the separate bounded review gallery and `Refs/Clip-source.ifccad`.
+That gallery covers disabled/inverted clips, an affine frame, nested blocks,
+Paper and two independently clipped references to one source. It is not a
+qualification of full3D volume rendering.
+
 The Explorer offers an entity catalogue, a floor plan and an XREF gallery:
 
 | File | Purpose |

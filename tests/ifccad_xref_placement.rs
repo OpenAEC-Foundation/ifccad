@@ -133,6 +133,7 @@ fn paper_and_reused_local_block_share_one_source_and_keep_bounds_unknown() {
         let mut e = template.clone();
         e.id = d.id_counters.allocate_entity_id().unwrap();
         e.kind = IfccadEntityKind::BlockInstance {
+            clip: None,
             definition_id: block_id,
             attributes: vec![],
             annotation: None,

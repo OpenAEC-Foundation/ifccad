@@ -177,6 +177,7 @@ fn occurrences(byblock: bool) -> IfccadDocument {
             line_weight: IfccadMode::ByLayer,
         },
         kind: IfccadEntityKind::BlockInstance {
+            clip: None,
             attributes: Vec::new(),
             annotation: None,
             definition_id: block,

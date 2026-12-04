@@ -48,7 +48,12 @@ transport-revision field; its inner CBOR envelope is the on-wire IFCCAD identity
 
 Before their first publication in 2026.44.0, these drafts could change in place
 without increments. Publication freezes that release's artifacts and contract,
-not the working tree. For development after a published contract:
+not the working tree. Publication also includes a public downstream release
+(such as OCS) or deployed Explorer that can save IFCCAD files using that
+contract, even if IFCCAD itself has not tagged or released the pinned commit.
+Record the downstream release and its exact resolved Document/IFCCAD revisions
+as the freeze reference. A development branch or merged PR alone does not
+constitute that publication. For development after a published contract:
 
 - A normative logical profile change, including new fields/defaults or changed
   validity/meaning, advances `0.N.0` to `0.(N+1).0` before landing. Update the
@@ -64,10 +69,24 @@ not the working tree. For development after a published contract:
   identifiable on wire. Compression-level tuning and dependency upgrades that
   leave the transport contract unchanged do not advance it. JSON profile need
   not advance for a physical-only change.
-- Several unpublished edits can share one next draft revision. Before publishing,
-  compare it with the last published contract and list all known breaks.
+- Several unpublished edits can share one next draft revision only until that
+  contract is publicly distributed through IFCCAD or a downstream release or
+  deployment. Before landing another normative change under that identifier,
+  check those publications and follow their exact dependency pins. If status
+  is unresolved, keep that identifier's normative changes pending. Once frozen,
+  advance the affected identifiers rather than changing the distributed
+  contract in place. Before publishing, compare with the last published
+  contract and list all known breaks. Git pins identify implementations;
+  they do not replace file-contract identifiers or promise compatibility.
 
 ### Staging a native contract before Explorer
+
+Freeze reference for profile13/CBOR13: public OCS `v2026.48` (29 November 2026)
+pins Document `8f6f3c746c73477e59e4b27aadf9999e374c6418`, which pins IFCCAD
+`207a5ad6f24f73e1e53d994d4c3ac52d1e616ab7`. This distributed placement-A
+contract is fixed. Subsequent shared-file-source and instance-clip extensions
+use profile14/CBOR14; do not identify their combined contract as profile13.
+The older IFCCAD tag and the OCS release remain unchanged.
 
 For a native contract that needs paired Document and Studio changes, stage
 the verified native contract on upstream IFCCAD `main` as an unpublished draft.
@@ -78,6 +97,12 @@ can link to the pending Document PR and pin its exact review commit for CI.
 Before merging Studio, switch its pin to the official Document revision and
 recheck the resolved dependency graph. Keep temporary Cargo path overrides
 local to development and verification.
+
+Document and Studio review PRs target their official upstream repositories;
+the contributor fork supplies the head branch. A fork-local review PR is used
+only when explicitly requested. If a prerequisite PR is still open, open the
+follow-up upstream as a draft with its dependency and review scope stated,
+then prepare it on current upstream `main` after the prerequisite merges.
 
 Wait for downstream review before creating the native release. If review
 changes the draft contract, update it on IFCCAD `main`, refresh affected pins

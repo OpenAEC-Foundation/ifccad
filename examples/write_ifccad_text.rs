@@ -88,6 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let mut model_entities = vec![entity(text.clone())?, entity(mtext.clone())?];
     model_entities.push(entity(IfccadEntityKind::BlockInstance {
+        clip: None,
         attributes: Vec::new(),
         annotation: None,
         definition_id: block_id,
@@ -100,6 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let paper_entities = vec![entity(text.clone())?, entity(mtext.clone())?];
     let block_entities = vec![entity(text)?, entity(mtext)?];
     let mut d = IfccadDocument {
+        instance_clip_frame: IfccadClipFrameMode::DisplayOnly,
         multi_leader_styles: Vec::new(),
         table_styles: Vec::new(),
         table_data_links: Vec::new(),

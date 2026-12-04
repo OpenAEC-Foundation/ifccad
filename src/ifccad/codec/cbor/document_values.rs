@@ -30,6 +30,7 @@ record!(IfccadDocument;
 27 => data_tables: Vec<IfccadDataTable> = Some(Vec::new()),
 28 => plot_styles: IfccadPlotStyles = Some(Default::default()),
 29 => external_sources: Vec<IfccadExternalSource> = Some(Vec::new()),
+30 => instance_clip_frame: IfccadClipFrameMode = Some(IfccadClipFrameMode::DisplayOnly),
 );
 record!(IfccadPlotStyles;
 2 => layout_sources: std::collections::BTreeMap<u64, IfccadExternalSourceId> = Some(Default::default()),

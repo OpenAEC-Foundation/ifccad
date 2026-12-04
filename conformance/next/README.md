@@ -4,9 +4,13 @@ The [IFCCAD candidate](ifccad/README.md) exercises the provisional JSON/IFCX
 profile through strict production native reading. The [base-CBOR candidate](ifccad-cbor/README.md)
 qualifies its separate mapping revision and production reader. [Optional native
 Zstd transport](ifccad-cbor-zstd/README.md) retains the same inner CBOR contract.
-Profile 0.13.0 and CBOR revision 13 extend XREF transforms and allow Paper/local-block owners.
+Profile 0.14.0 and CBOR revision 14 extend XREF transforms and allow Paper/local-block owners.
 They also share external-source identities and locators between drawings, SHX/font
 files, CTB/STB and table files; consumer roles remain independently typed.
+The same draft adds occurrence-owned clips on blocks and XREFs, with independent
+JSON and CBOR cases authored by `instance-clips.py`. They cover both placement
+forms, defaults and rejected boundary/field/depth values; production roundtrips
+remain separate from these literal reader fixtures.
 Its IFCX and CBOR files are independently authored by `splines.py`.
 
 The unpublished OCDraw candidate and its case index are parked under

@@ -186,6 +186,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             appearance: appearance(IfccadMode::Explicit(mixed)),
             line_pattern_scale: 1.,
             kind: IfccadEntityKind::BlockInstance {
+                clip: None,
                 attributes: Vec::new(),
                 annotation: None,
                 definition_id: block,

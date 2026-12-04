@@ -1,6 +1,6 @@
 {
   "format": "IFCCAD-CBOR",
-  "mappingRevision": 13,
+  "mappingRevision": 14,
   "rootType": "IfccadDocument",
   "types": {
     "IfccadDocument": {
@@ -213,6 +213,14 @@
           "presence": "default",
           "default": [],
           "omit": "exact"
+        },
+        {
+          "code": 30,
+          "name": "instance_clip_frame",
+          "type": "IfccadClipFrameMode",
+          "presence": "default",
+          "default": "DisplayOnly",
+          "omit": "exact"
         }
       ],
       "dependencies": [
@@ -244,7 +252,8 @@
         "Vec<IfccadTableDataLink>",
         "Vec<IfccadDataTable>",
         "IfccadPlotStyles",
-        "Vec<IfccadExternalSource>"
+        "Vec<IfccadExternalSource>",
+        "IfccadClipFrameMode"
       ]
     },
     "IfccadHeader": {
@@ -3612,6 +3621,14 @@
               "presence": "default",
               "default": [],
               "omit": "exact"
+            },
+            {
+              "code": 4,
+              "name": "clip",
+              "type": "Option<Box<IfccadInstanceClip>>",
+              "presence": "default",
+              "default": null,
+              "omit": "exact"
             }
           ]
         },
@@ -3825,7 +3842,8 @@
         "Box<IfccadTolerance>",
         "Box<IfccadSpline>",
         "Box<IfccadTable>",
-        "IfccadXref"
+        "IfccadXref",
+        "IfccadInstanceClip"
       ]
     },
     "IfccadEntityAppearance": {
@@ -20899,12 +20917,21 @@
           "presence": "default",
           "default": "Attach",
           "omit": "exact"
+        },
+        {
+          "code": 4,
+          "name": "clip",
+          "type": "Option<Box<IfccadInstanceClip>>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         }
       ],
       "dependencies": [
         "IfccadBlockTransform",
         "IfccadExternalSourceId",
-        "IfccadXrefReferenceType"
+        "IfccadXrefReferenceType",
+        "IfccadInstanceClip"
       ]
     },
     "IfccadExternalSourceLocation": {
@@ -21172,6 +21199,314 @@
       "dependencies": [
         "IfccadPlotStyle",
         "u64"
+      ]
+    },
+    "IfccadInstanceClip": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "boundary",
+          "type": "IfccadClipBoundary",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "placement",
+          "type": "IfccadClipPlacement",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "enabled",
+          "type": "bool",
+          "presence": "default",
+          "default": true,
+          "omit": "exact"
+        },
+        {
+          "code": 3,
+          "name": "front_clip",
+          "type": "Option<f64>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 4,
+          "name": "back_clip",
+          "type": "Option<f64>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "IfccadClipBoundary",
+        "IfccadClipPlacement",
+        "bool",
+        "f64"
+      ]
+    },
+    "IfccadInvertedClipBoundary": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "outline",
+          "type": "IfccadClipOutline",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "filter_ring",
+          "type": "Vec<[f64;2]>",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "cad_user_boundary",
+          "type": "Vec<[f64;3]>",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "cad_comparison_boundary",
+          "type": "Vec<[f64;3]>",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "IfccadClipOutline",
+        "[f64;2]",
+        "[f64;3]"
+      ]
+    },
+    "IfccadAffinePlacement": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "factors",
+          "type": "Vec<IfccadAffineFactor>",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "IfccadAffineFactor"
+      ]
+    },
+    "IfccadAffineFactor": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "transform",
+          "type": "IfccadAffineTransform",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "operation",
+          "type": "IfccadAffineOperation",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "IfccadAffineOperation",
+        "IfccadAffineTransform"
+      ]
+    },
+    "IfccadAffineTransform": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "origin",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "u_axis",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "v_axis",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "w_axis",
+          "type": "[f64;3]",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "[f64;3]"
+      ]
+    },
+    "IfccadClipOutline": {
+      "kind": "enum",
+      "representation": "taggedMap",
+      "variants": [
+        {
+          "name": "Rectangle",
+          "code": 0,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "corners",
+              "type": "[[f64;2];2]",
+              "presence": "required"
+            }
+          ]
+        },
+        {
+          "name": "Polygon",
+          "code": 1,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "vertices",
+              "type": "Vec<[f64;2]>",
+              "presence": "required"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "[[f64;2];2]",
+        "[f64;2]"
+      ]
+    },
+    "IfccadClipBoundary": {
+      "kind": "enum",
+      "representation": "taggedMap",
+      "variants": [
+        {
+          "name": "Regular",
+          "code": 0,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "IfccadClipOutline",
+              "presence": "required"
+            }
+          ]
+        },
+        {
+          "name": "Inverted",
+          "code": 1,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "IfccadInvertedClipBoundary",
+              "presence": "required"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "IfccadClipOutline",
+        "IfccadInvertedClipBoundary"
+      ]
+    },
+    "IfccadClipPlacement": {
+      "kind": "enum",
+      "representation": "taggedMap",
+      "variants": [
+        {
+          "name": "Rigid",
+          "code": 0,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "IfccadPlacement",
+              "presence": "required"
+            }
+          ]
+        },
+        {
+          "name": "Affine",
+          "code": 1,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "IfccadAffinePlacement",
+              "presence": "required"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "IfccadAffinePlacement",
+        "IfccadPlacement"
+      ]
+    },
+    "IfccadAffineOperation": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "Forward",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "Inverse",
+          "code": 1,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "IfccadClipFrameMode": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "Hidden",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "DisplayAndPlot",
+          "code": 1,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "DisplayOnly",
+          "code": 2,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "[[f64;2];2]": {
+      "kind": "tuple",
+      "itemType": "[f64;2]",
+      "length": 2,
+      "dependencies": [
+        "[f64;2]"
       ]
     }
   }

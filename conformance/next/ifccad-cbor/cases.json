@@ -1,5 +1,5 @@
 {
-  "mappingRevision": 13,
+  "mappingRevision": 14,
   "cases": [
     {
       "file": "valid/empty.ifccad.cbor",
@@ -906,6 +906,52 @@
       "valid": false,
       "diagnostic": "invalid/shared-file-consumers-saved-font-role.ifccad.cbor.diag",
       "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "valid/instance-clips-rectangle.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/instance-clips-rectangle.ifccad.cbor.diag"
+    },
+    {
+      "file": "valid/instance-clips-affine-disabled-depth.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/instance-clips-affine-disabled-depth.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/instance-clips-unknown-boundary.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/instance-clips-unknown-boundary.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/instance-clips-unknown-field.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/instance-clips-unknown-field.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/instance-clips-null-enabled.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/instance-clips-null-enabled.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/instance-clips-reversed-depths.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/instance-clips-reversed-depths.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/instance-clips-zero-rectangle.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/instance-clips-zero-rectangle.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/published-revision-13.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/published-revision-13.ifccad.cbor.diag",
+      "errorClass": "UnsupportedRevision"
     }
   ]
 }

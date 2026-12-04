@@ -1,10 +1,10 @@
 {
   "softwareVersion": "2026.48.0",
   "channel": "alpha",
-  "profileVersion": "0.13.0",
-  "profileImport": "urn:example:ifccad:0.13.0",
+  "profileVersion": "0.14.0",
+  "profileImport": "urn:example:ifccad:0.14.0",
   "ifcxVersion": "ifcx_alpha",
-  "cborMappingRevision": 13,
+  "cborMappingRevision": 14,
   "zstdTransportRevision": 1,
   "candidateFiles": [
     "Cargo.lock",

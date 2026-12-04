@@ -1160,6 +1160,14 @@
           "minimum": 1,
           "maximum": 18446744073709551615,
           "default": 1
+        },
+        "instanceClipFrame": {
+          "enum": [
+            "hidden",
+            "displayAndPlot",
+            "displayOnly"
+          ],
+          "default": "displayOnly"
         }
       },
       "additionalProperties": false,
@@ -14003,6 +14011,266 @@
           "additionalProperties": false
         }
       ]
+    },
+    "IfccadClipOutline": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rectangle"
+            },
+            "corners": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "type",
+            "corners"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "polygon"
+            },
+            "vertices": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 3
+            }
+          },
+          "required": [
+            "type",
+            "vertices"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "IfccadAffineTransform": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "uAxis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "vAxis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "wAxis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "origin",
+        "uAxis",
+        "vAxis",
+        "wAxis"
+      ],
+      "additionalProperties": false
+    },
+    "IfccadAffineFactor": {
+      "type": "object",
+      "properties": {
+        "transform": {
+          "$ref": "#/$defs/IfccadAffineTransform"
+        },
+        "operation": {
+          "enum": [
+            "forward",
+            "inverse"
+          ]
+        }
+      },
+      "required": [
+        "transform",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "IfccadClipPlacement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rigid"
+            },
+            "placement": {
+              "$ref": "#/$defs/IfccadPlacement"
+            }
+          },
+          "required": [
+            "type",
+            "placement"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "affine"
+            },
+            "factors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IfccadAffineFactor"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "type",
+            "factors"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "IfccadClipBoundary": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "regular"
+            },
+            "outline": {
+              "$ref": "#/$defs/IfccadClipOutline"
+            }
+          },
+          "required": [
+            "type",
+            "outline"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "inverted"
+            },
+            "outline": {
+              "$ref": "#/$defs/IfccadClipOutline"
+            },
+            "filterRing": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 3
+            },
+            "cadUserBoundary": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2
+            },
+            "cadComparisonBoundary": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 3
+            }
+          },
+          "required": [
+            "type",
+            "outline",
+            "filterRing",
+            "cadUserBoundary",
+            "cadComparisonBoundary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "IfccadInstanceClip": {
+      "type": "object",
+      "properties": {
+        "boundary": {
+          "$ref": "#/$defs/IfccadClipBoundary"
+        },
+        "placement": {
+          "$ref": "#/$defs/IfccadClipPlacement"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "frontClip": {
+          "type": "number"
+        },
+        "backClip": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "boundary",
+        "placement"
+      ],
+      "additionalProperties": false
     }
   },
   "$comment": "Mandatory IFCCAD local supplements. Ordinary IFCX shapes, typed decoding and profile-rules graph/domain algorithms also apply. This is not a whole drawing schema or IFCX core syntax."

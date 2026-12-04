@@ -17,6 +17,7 @@ pub struct IfccadHeader {
 /// This document does not contain foreign nodes or original IFCX fragments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadDocument {
+    pub instance_clip_frame: super::IfccadClipFrameMode,
     pub table_data_links: Vec<super::IfccadTableDataLink>,
     pub data_tables: Vec<super::IfccadDataTable>,
     pub table_styles: Vec<super::IfccadTableStyle>,
@@ -295,6 +296,7 @@ pub enum IfccadEntityKind {
         thickness: f64,
     },
     BlockInstance {
+        clip: Option<Box<super::IfccadInstanceClip>>,
         attributes: Vec<super::IfccadBlockAttribute>,
         annotation: Option<Box<super::IfccadAnnotation<super::IfccadBlockAnnotationContext>>>,
         definition_id: u64,
