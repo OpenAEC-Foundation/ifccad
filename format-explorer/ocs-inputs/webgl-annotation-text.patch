@@ -1,0 +1,41 @@
+diff --git a/crates/ocs_render/src/scene/view/render.rs b/crates/ocs_render/src/scene/view/render.rs
+--- a/crates/ocs_render/src/scene/view/render.rs
++++ b/crates/ocs_render/src/scene/view/render.rs
+@@ -2083,17 +2083,26 @@
+                 }
+             }
+             // The wires only this view shows over the shared base: a few
+-            // hundred, uploaded when they change and drawn unculled.
+-            match &base_wires {
+-                Some((base, _)) if inner.overlay_id != base.overlay_id => {
+-                    inner.upload_overlay_wires(device, queue, &base.overlay, &draw_depths);
+-                    if base.hidden.is_some() {
+-                        // Its own block, circle and ellipse uploads draw these.
+-                        inner.gpu_overlay_block_wires.clear();
+-                        inner.gpu_overlay_circles.clear();
+-                        inner.gpu_overlay_ellipses.clear();
+-                    }
+-                    inner.upload_overlay_text(device, queue, &base.overlay_text, &base.overlay, &draw_depths);
++            // hundred, uploaded when they change and drawn unculled. The text
++            // split is chosen before the device's wire tier is known, so the
++            // packed fallback still needs the overlay's standalone glyphs.
++            match &vp.arena_base {
++                Some(base) if inner.overlay_id != base.overlay_id => {
++                    let block_text_wires = if base_wires.is_some() {
++                        inner.upload_overlay_wires(device, queue, &base.overlay, &draw_depths);
++                        if base.hidden.is_some() {
++                            // Its own block, circle and ellipse uploads draw these.
++                            inner.gpu_overlay_block_wires.clear();
++                            inner.gpu_overlay_circles.clear();
++                            inner.gpu_overlay_ellipses.clear();
++                        }
++                        base.overlay.as_slice()
++                    } else {
++                        // The packed path already uploads block glyphs from
++                        // the viewport's complete wire set.
++                        &[]
++                    };
++                    inner.upload_overlay_text(device, queue, &base.overlay_text, block_text_wires, &draw_depths);
+                     inner.overlay_id = base.overlay_id;
+                 }
+                 None if inner.overlay_id != 0 => {
