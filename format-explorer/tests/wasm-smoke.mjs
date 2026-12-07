@@ -64,7 +64,10 @@ function catalogueSymbolPattern(result){
  assert.ok(pattern,'catalogue contains the BOX line pattern');
  const marker=pattern.attributes['ifccad::linePattern'].pattern.find(element=>element.marker?.kind==='symbol')?.marker;
  assert.equal(marker?.shapeNumber,132);
- assert.equal(nodes.find(node=>node.path===marker.symbolSource)?.attributes?.['ifccad::symbolSource']?.fileName.toLowerCase(),'ltypeshp.shx');
+ const source=nodes.find(node=>node.path===marker.symbolSource)?.attributes?.['ifccad::externalSource'];
+ assert.equal(source?.source?.format,'shx');
+ assert.equal(source?.location?.kind,'searchFileName');
+ assert.equal(source?.location?.fileName?.toLowerCase(),'ltypeshp.shx');
  assert.ok(nodes.some(node=>node.attributes?.['ifccad::geom::lineSegment']&&
   node.attributes?.['ifccad::entity']?.appearance?.linePattern?.value===pattern.path));
 }
@@ -126,7 +129,7 @@ for(const example of [...examples,...regressionDrawings]){
  for(const encoding of ['cbor','cbor-zstd']){
   const saved=checked(nativeExportRequest(source,opened,{format:'ifccad',encoding})).export.download;
   const binary=request(saved.fileName,bytesOf(saved)),decoded=checked(binary);
-  if(example.name==='Entity catalogue'){catalogueAutomaticText(decoded);catalogueTable(decoded);}
+  if(example.name==='Entity catalogue'){catalogueAutomaticText(decoded);catalogueSymbolPattern(decoded);catalogueTable(decoded);}
   assert.equal(decoded.source.representation,'decoded');assert.equal(decoded.nativeFile.representation,'decoded');
   assert.equal(decoded.presentation.entities.length,opened.presentation.entities.length);
   assert.deepEqual(decoded.presentation.polylineWidths,opened.presentation.polylineWidths);
@@ -239,8 +242,8 @@ console.log('Shared-route limits, exact native downloads and native inspection v
 const resourceBytes=await readFile(new URL('../../conformance/next/ifccad/valid/font-symbol-source-requests.ifcx',import.meta.url));
 const resources=checked(request('font-symbol-sources.ifcx',resourceBytes));
 const resourceRows=resources.presentation.fontSymbolRequests;
-assert.ok(resourceRows.some(row=>row.requestPath.startsWith('/cad/d1/symbolSource/9007199254740993#')&&row.status==='notChecked'));
-assert.ok(resourceRows.some(row=>row.requestedName==='..\\project\\missing.shx'));
+assert.ok(resourceRows.some(row=>row.requestPath==='/cad/d1/externalSource/9007199254740993#/attributes/ifccad::externalSource/location/fileName'&&row.requestedName==='missing.shx'&&row.status==='notChecked'));
+assert.ok(resourceRows.some(row=>row.requestedName==='../project/missing.shx'&&row.status==='notChecked'));
 const resourceModel=createInspection(resources);
 assert.equal(resourceModel.fontSymbolReport.snapshot,resources);
 assert.equal(resourceModel.fontSymbolReport.entries.length,resourceRows.length);
