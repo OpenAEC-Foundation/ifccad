@@ -1,6 +1,7 @@
 {
   "tag": "v2026.49",
   "commit": "b261dd3cec12fae011c9560deeac9fa09ecbc1a7",
+  "hostPatch": "webgl-annotation-text.patch",
   "repository": "https://github.com/HakanSeven12/OpenCADStudio",
   "documentCommit": "2b9c8db176d2c5145f3eebc1358a75ab90df0cd1",
   "codecCommit": "a5276862ad93bd522ed52679bb3f2974e3b2985b",

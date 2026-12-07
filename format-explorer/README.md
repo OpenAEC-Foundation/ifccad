@@ -122,7 +122,9 @@ reported as conversion losses when they differ from defaults.
 Prepare the Studio checkout at the commit in `ocs-source.json` with
 `python scripts/prepare_explorer_ocs.py <studio-checkout>` before building it.
 This applies the main/save/worker/plugin dependency overrides and frozen
-`ocs-inputs/Cargo.lock`. Build its main and parser-worker bundles, complete the
+`ocs-inputs/Cargo.lock`. The frozen host patch keeps standalone annotation
+glyphs in the WebGL renderer's packed-wire fallback, including the catalogue's
+Text and MText samples. Build the main and parser-worker bundles, complete the
 LICENSE/supporters assets, then record/verify the bundle with the same script's
 `--record-build` / `--verify-build` options. CI performs these steps explicitly.
 The cache key includes dependency, lock and build configuration; changing only
@@ -208,7 +210,7 @@ package and its `pin-utils` dependency. The upstream 0.4.5 lock selection stops
 both short intervals in a minimal browser-only continuity regression, without
 a drawing or renderer. The identical 0.4.3 probe continues. This integration
 therefore retains the previously working timer version explicitly in the frozen
-lockfile; no Cargo-cache edits, local source override or host source patch is used.
+lockfile.
 The official Document, native contract and codec revisions are unchanged. The
 new host/worker assets must be rebuilt and qualified against this exact lock.
 
