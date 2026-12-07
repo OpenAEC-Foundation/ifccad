@@ -15,8 +15,8 @@ fn capabilities_identify_the_selected_native_contract() {
         serde_json::from_str(include_str!("../../../format-explorer/ocs-source.json")).unwrap();
     let revision = pins["explorerDocumentCommit"].as_str().unwrap();
     assert_eq!(caps["ifccad"]["revision"], revision);
-    assert_eq!(caps["ifccad"]["revisionKind"], "developmentPatch");
-    assert_eq!(caps["ifccad"]["developmentPatch"], pins["localDevelopment"]);
+    assert_eq!(caps["ifccad"]["revisionKind"], "gitRevision");
+    assert!(caps["ifccad"].get("developmentPatch").is_none());
     assert!(include_str!("../Cargo.toml").contains(&format!("rev = \"{revision}\"")));
 }
 

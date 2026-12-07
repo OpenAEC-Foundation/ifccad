@@ -1,11 +1,10 @@
-# Local XREF placement integration inputs
+# Embedded Studio build inputs
 
-This slice-A development pair uses Studio5eb21f03, Documentb5925f27 and
-native413c29e6 plus explicit local patches identified in ../ocs-source.json.
-Those base commits alone do not implement profile13. No public deployment or
-release is authorized; slice B will share the same unpublished13/13 draft.
-The frozen lock and bundle record must match this actual pair before local
-browser qualification. Native staging and official downstream pins follow review.
+The host uses the official Studio `v2026.49` source. The frozen lock selects
+the Document, native IFCCAD and codec revisions recorded in
+[`ocs-source.json`](../ocs-source.json), with the timer selection below.
+The bundle record and browser processor must agree on profile `0.14.0` and
+CBOR revision `14`.
 
 ## Frozen web timer dependency
 

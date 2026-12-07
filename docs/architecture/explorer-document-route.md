@@ -1,6 +1,16 @@
 # Explorer Document migration coverage
 
-## XCLIP development pair (unpublished profile 0.14.0 / CBOR 14)
+## Official profile 0.14.0 / CBOR 14 integration
+
+The processor and embedded host use Document
+`2b9c8db176d2c5145f3eebc1358a75ab90df0cd1` and acadrust
+`a5276862ad93bd522ed52679bb3f2974e3b2985b`. The embedded host uses Studio
+`v2026.49` at `b261dd3cec12fae011c9560deeac9fa09ecbc1a7`, which includes
+the instance-clip and official Document pin merges. The host's native reader
+pins the [published profile 0.14 contract](../releases.md#staging-a-native-contract-before-explorer).
+The processor uses the workspace implementation of the same contract.
+
+The following paragraphs record the preceding development evidence.
 
 Slice C adds the shared [instance clip](../instance-clips.md) to ordinary block
 instances and XREFs, including Model, Paper and local block definitions. The

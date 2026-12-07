@@ -88,6 +88,12 @@ contract is fixed. Subsequent shared-file-source and instance-clip extensions
 use profile14/CBOR14; do not identify their combined contract as profile13.
 The older IFCCAD tag and the OCS release remain unchanged.
 
+Freeze reference for profile14/CBOR14: public OCS `v2026.49` (6 December 2026,
+Studio `b261dd3cec12fae011c9560deeac9fa09ecbc1a7`) pins Document
+`2b9c8db176d2c5145f3eebc1358a75ab90df0cd1`, which pins IFCCAD
+`d9bc5b2da2d48d587d351cdb2575fdb71ba28610`. This is the contract released
+as native alpha `2026.50.0`.
+
 For a native contract that needs paired Document and Studio changes, stage
 the verified native contract on upstream IFCCAD `main` as an unpublished draft.
 Keep the profile, CBOR mapping and `conformance/next` in sync. The Document PR
