@@ -2,7 +2,7 @@
 use crate::{fail, ifccad_input, options, result};
 use ifccad::IfccadDocument;
 use opencaddocument::SplineExchangeTarget;
-use opencaddocument::{Document, Dwg, Dxf, DxfVersion, Format, IfccadImportOutcome, Ifcx, Loss};
+use opencaddocument::{Document, Dwg, Dxf, DxfVersion, Format, Ifccad, IfccadImportOutcome, Loss};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, path::Path};
 
@@ -159,7 +159,7 @@ fn selection(drawing: &IfccadDocument, imported: &IfccadImportOutcome, leaders: 
 }
 
 fn preview(output: &mut Value, drawing: &IfccadDocument) {
-    match Ifcx.import_ifccad_preserving(drawing) {
+    match Ifccad.import_ifccad_preserving(drawing) {
         Ok((imported, _context)) => {
             output["preview"] = json!({"backend":"opencaddocument","viewerSelection":selection(drawing,&imported,&output["presentation"]["leaders"]),"diagnostics":diagnostics(&imported.losses),"rendering":"unassessed"})
         }
@@ -220,7 +220,7 @@ pub fn document_cad_to_ifccad(
             .map(|n| format!("{n:?}"))
             .collect::<Vec<_>>());
         crate::progress("converting");
-        let mut native = Ifcx.export_ifccad(&document).map_err(|e| e.to_string())?;
+        let mut native = Ifccad.export_ifccad(&document).map_err(|e| e.to_string())?;
         losses.append(&mut native.losses);
         native.drawing.header.id = name.into();
         native.drawing.header.author = "IFCCAD Explorer / opencaddocument".into();
@@ -298,9 +298,10 @@ pub fn document_export_ifccad(
             "AC1032" => DxfVersion::AC1032,
             _ => return Err("Unsupported CAD version".into()),
         };
-        Ifcx.validate_cad_plot_style_bindings(native.document())
+        Ifccad
+            .validate_cad_plot_style_bindings(native.document())
             .map_err(|e| e.to_string())?;
-        let mut imported = Ifcx
+        let mut imported = Ifccad
             .import_ifccad(native.document())
             .map_err(|e| e.to_string())?;
         let codec = format(cad_format)?;
@@ -345,7 +346,7 @@ pub fn document_export_ifccad(
         output["conversion"]["diagnostics"] =
             json!(diagnostics(&[imported.losses, losses.clone()].concat()));
         // Readback also traverses the shared native mapping and strict production reader.
-        let returned = Ifcx.export_ifccad(&readback).map_err(|e| e.to_string())?;
+        let returned = Ifccad.export_ifccad(&readback).map_err(|e| e.to_string())?;
         output["conversion"]["diagnostics"]
             .as_array_mut()
             .expect("diagnostic list")

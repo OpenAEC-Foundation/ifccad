@@ -1,7 +1,7 @@
 #[path = "../../../examples/support/extrusion_gallery.rs"]
 mod gallery;
 use ifccad::*;
-use opencaddocument::{Dwg, Dxf, DxfVersion, Format, Ifcx};
+use opencaddocument::{Dwg, Dxf, DxfVersion, Format, Ifccad};
 use serde_json::json;
 
 fn signature(k: &IfccadEntityKind) -> Option<(&'static str, Vec<f64>)> {
@@ -202,7 +202,7 @@ fn strict(d: &IfccadDocument) -> IfccadDocument {
 #[test]
 fn grouped_gallery_survives_physical_dwg_and_dxf() {
     let native = strict(&gallery::document());
-    let mapped = Ifcx.import_ifccad(&native).unwrap();
+    let mapped = Ifccad.import_ifccad(&native).unwrap();
     assert!(mapped
         .losses
         .iter()
@@ -230,7 +230,7 @@ fn grouped_gallery_survives_physical_dwg_and_dxf() {
         let (read, read_losses) = format.read(&bytes).unwrap();
         assert_eq!(read.version, DxfVersion::AC1032, "actual CAD version");
         assert!(write_losses.is_empty() && read_losses.is_empty());
-        let out = Ifcx.export_ifccad(&read).unwrap();
+        let out = Ifccad.export_ifccad(&read).unwrap();
         let roundtrip = strict(&out.drawing);
         compare(&native, &roundtrip);
         if let Some(p) = &output {
@@ -246,7 +246,7 @@ fn grouped_gallery_survives_physical_dwg_and_dxf() {
     // Independent classic source, not emitted by the new native writer.
     let source = include_bytes!("../../../tests/fixtures/ifccad/extrusion-classic.dxf");
     let (classic, _) = Dxf.read(source).unwrap();
-    let classic_native = Ifcx.export_ifccad(&classic).unwrap();
+    let classic_native = Ifccad.export_ifccad(&classic).unwrap();
     let reference = strict(&classic_native.drawing);
     if let Some(p) = &output {
         std::fs::write(p.join("classic-source.dxf"), source).unwrap();
@@ -258,10 +258,10 @@ fn grouped_gallery_survives_physical_dwg_and_dxf() {
         .unwrap();
     }
     for (ext, format) in [("dxf", &Dxf as &dyn Format), ("dwg", &Dwg as &dyn Format)] {
-        let return_cad = Ifcx.import_ifccad(&reference).unwrap().document;
+        let return_cad = Ifccad.import_ifccad(&reference).unwrap().document;
         let bytes = format.write(&return_cad).unwrap().0;
         let read = format.read(&bytes).unwrap().0;
-        let out = Ifcx.export_ifccad(&read).unwrap();
+        let out = Ifccad.export_ifccad(&read).unwrap();
         compare(&reference, &strict(&out.drawing));
         if let Some(p) = &output {
             std::fs::write(p.join(format!("classic-roundtrip.{ext}")), bytes).unwrap();

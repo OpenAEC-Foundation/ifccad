@@ -14,7 +14,7 @@ revision and the inner CBOR mapping under the [release policy](../../docs/releas
 
 A file contains exactly one ordinary Zstandard frame, beginning with the standard
 magic bytes `28 B5 2F FD`. Its decompressed content is exactly one complete
-revision-2 IFCCAD CBOR document in this development candidate. Transport revision
+IFCCAD CBOR document using the active mapping. Transport revision
 1 retains its physical frame contract; the fixed 2026.44.0 release carried inner
 CBOR revision 1. The frame checksum is mandatory. Dictionary ID
 fields and external dictionaries are prohibited. Skippable frames, concatenated

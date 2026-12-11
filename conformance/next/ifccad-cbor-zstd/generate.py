@@ -43,7 +43,10 @@ emit("concatenated", data + data, error="Malformed")
 emit("trailing", data + b"\x00", error="Malformed")
 emit("future-revision", frame("../ifccad-cbor/invalid/future-revision.ifccad.cbor"),
      error="Cbor.UnsupportedRevision")
+payload_manifest = ROOT.parent / "ifccad-cbor" / "cases.json"
+mapping_revision = json.loads(payload_manifest.read_text(encoding="utf-8"))["mappingRevision"]
 (ROOT / "cases.json").write_text(json.dumps({
-    "transport": "IFCCAD CBOR Zstd experimental 1", "mappingRevision": 14,
+    "transport": "IFCCAD CBOR Zstd experimental 1",
+    "mappingRevision": mapping_revision,
     "generator": "Python 3.14 compression.zstd; libzstd 1.5.7", "cases": cases,
 }, indent=2) + "\n", encoding="utf-8")
