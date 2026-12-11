@@ -80,6 +80,8 @@ fn ifccad_native_download_preserves_large_counter_bytes() {
         next_annotation_scale_id: 1,
         next_dimension_style_id: 1,
         next_external_source_id: 1,
+        next_ifc_view_id: 1,
+        next_ifc_xref_definition_id: 1,
         next_text_style_id: 1,
         next_preservation_record_id: 1,
         next_ucs_id: 1,

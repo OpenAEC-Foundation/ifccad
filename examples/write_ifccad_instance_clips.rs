@@ -207,7 +207,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &mut drawing,
             &template,
             IfccadEntityKind::Xref(IfccadXref {
-                source_id: source,
+                target: IfccadXrefTarget::Drawing(source),
                 reference_type: IfccadXrefReferenceType::Attach,
                 transform: transform(origin),
                 clip: Some(Box::new(clip)),
