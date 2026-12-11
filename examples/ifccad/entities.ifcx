@@ -49,6 +49,8 @@
           "nextDimensionStyleId": 1,
           "nextEntityId": 176,
           "nextExternalSourceId": 2,
+          "nextIfcViewId": 1,
+          "nextIfcXrefDefinitionId": 1,
           "nextLayerId": 5,
           "nextLayoutId": 3,
           "nextLinePatternId": 4,
