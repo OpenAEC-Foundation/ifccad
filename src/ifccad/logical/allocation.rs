@@ -519,6 +519,9 @@ mod tests {
             IfccadIdDomain::LinePattern,
             IfccadIdDomain::TextStyle,
             IfccadIdDomain::DimensionStyle,
+            IfccadIdDomain::ExternalSource,
+            IfccadIdDomain::IfcView,
+            IfccadIdDomain::IfcXrefDefinition,
             IfccadIdDomain::TableStyle,
             IfccadIdDomain::TableDataLink,
             IfccadIdDomain::DataTable,
@@ -571,6 +574,10 @@ mod tests {
                 IfccadIdDomain::TableDataLink => ids.allocate_table_data_link_id().map(|id| id.0),
                 IfccadIdDomain::DataTable => ids.allocate_data_table_id().map(|id| id.0),
                 IfccadIdDomain::ExternalSource => ids.allocate_external_source_id().map(|id| id.0),
+                IfccadIdDomain::IfcView => ids.allocate_ifc_view_id().map(|id| id.0),
+                IfccadIdDomain::IfcXrefDefinition => {
+                    ids.allocate_ifc_xref_definition_id().map(|id| id.0)
+                }
                 IfccadIdDomain::Ucs => ids.allocate_ucs_id().map(|id| id.0),
                 IfccadIdDomain::ModelWindow => ids.allocate_model_window_id().map(|id| id.0),
             };
