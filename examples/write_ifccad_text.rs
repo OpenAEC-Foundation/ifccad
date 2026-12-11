@@ -110,6 +110,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         annotation_settings: None,
         dimension_styles: Vec::new(),
         external_sources: vec![],
+        ifc_views: vec![],
+        ifc_xref_definitions: vec![],
         plot_styles: Default::default(),
         point_display: None,
         annotation_views: vec![],

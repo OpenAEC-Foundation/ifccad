@@ -1,5 +1,16 @@
 # Explorer Document migration coverage
 
+## IFC XREF development pair for profile 0.15.0 / CBOR 15
+
+The native draft stores a shared STEP-IFC source, a downward plan recipe and
+the OCS definition and comparison packet. Document maps direct Model INSERTs,
+their native placement and XCLIP, and line-based DIMASSOC points. It recreates
+the comparison XRecord on the destination block handle. The packet and its
+source line handles survive that reassignment. The current public Explorer
+pins still select the 0.14 contract. The 0.15 browser processor and embedded
+host qualify together after the paired Document and Studio pins are available.
+See the [IFC XREF storage rules](../external-sources.md#ifc-sources-and-placed-views-in-draft-0150).
+
 ## Official profile 0.14.0 / CBOR 14 integration
 
 The processor and embedded host use Document

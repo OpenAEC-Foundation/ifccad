@@ -11,11 +11,18 @@ pub enum IfccadXrefReferenceType {
     Overlay,
 }
 
-/// Placement maps source coordinates relative to its base point, scaled once.
+/// A placement refers to a drawing source or to an IFC view definition.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IfccadXrefTarget {
+    Drawing(IfccadExternalSourceId),
+    IfcView(IfccadIfcXrefDefinitionId),
+}
+
+/// Placement maps the drawing or projected view coordinates into the host.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadXref {
     pub clip: Option<Box<super::IfccadInstanceClip>>,
-    pub source_id: IfccadExternalSourceId,
+    pub target: IfccadXrefTarget,
     pub transform: IfccadBlockTransform,
     pub reference_type: IfccadXrefReferenceType,
 }
@@ -25,6 +32,7 @@ impl IfccadXref {
         &self,
         document: &IfccadDocument,
         path: &str,
+        direct_model: bool,
     ) -> Result<(), IfccadReport> {
         if let Some(clip) = &self.clip {
             clip.validate()?;
@@ -46,15 +54,24 @@ impl IfccadXref {
                 format!("invalid XREF transform: {e}"),
             )
         })?;
-        if !document
-            .external_sources
-            .iter()
-            .any(|s| s.id == self.source_id && s.source.base_point().is_some())
-        {
+        let invalid = match self.target {
+            IfccadXrefTarget::Drawing(id) => (!document
+                .external_sources
+                .iter()
+                .any(|s| s.id == id && s.source.base_point().is_some()))
+            .then_some("XREF requires a drawing-local drawing source"),
+            IfccadXrefTarget::IfcView(id) if direct_model => (!document
+                .ifc_xref_definitions
+                .iter()
+                .any(|definition| definition.id == id))
+            .then_some("IFC XREF requires a drawing-local IFC definition"),
+            IfccadXrefTarget::IfcView(_) => Some("IFC XREF must be owned directly by Model"),
+        };
+        if let Some(message) = invalid {
             return Err(crate::ifccad::diagnostics::failure(
                 "IFCCAD-XREF-001",
                 path,
-                "XREF requires a drawing-local source",
+                message,
             ));
         }
         Ok(())

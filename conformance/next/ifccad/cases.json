@@ -854,5 +854,9 @@
   {
     "file": "invalid/instance-clips-zero-rectangle.ifcx",
     "valid": false
+  },
+  {
+    "file": "valid/xref-ifc-legacy.ifcx",
+    "valid": true
   }
 ]

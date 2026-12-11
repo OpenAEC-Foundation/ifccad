@@ -50,12 +50,12 @@ optional native Zstd transport revision 1. Those tagged contracts are fixed.
 Release 2026.48.0 adds drawing sources, XREF Attach/Overlay and the
 qualified nesting workflow in profile 0.12.0 and CBOR 12. See the
 [release notes](docs/releases/2026.48.0.md).
-The unpublished profile 0.14.0 / CBOR 14 draft expands XREF placement to
+Release 2026.50.0 expands XREF placement to
 signed nonuniform XYZ scales, oblique owner frames and Paper/local-block
-ownership. It also stages the shared SHX/font, CTB/STB and table-file source
-model, with [instance clips](docs/instance-clips.md) for XREFs and ordinary blocks
-being qualified in the same draft. These slices share one future release;
-public Explorer remains on the released contract.
+ownership in profile 0.14.0 and CBOR 14. It includes shared SHX/font, CTB/STB and
+table-file sources and [instance clips](docs/instance-clips.md).
+The development profile 0.15.0 / CBOR 15 adds direct Model IFC XREFs with a
+stored view recipe, accepted comparison packet and line anchors for dimensions.
 See the [external-source contract](docs/external-sources.md).
 Release 2026.46.1 adds native tables and shared MLINE preservation in profile
 0.10.0 and CBOR mapping 10. See the [release notes](docs/releases/2026.46.1.md).

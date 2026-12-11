@@ -19,7 +19,14 @@ pub(super) struct SourceValue {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct XrefValue {
-    source: String,
+    #[serde(default, deserialize_with = "crate::dimension::present_option")]
+    source: Option<String>,
+    #[serde(
+        rename = "ifcDefinition",
+        default,
+        deserialize_with = "crate::dimension::present_option"
+    )]
+    ifc_definition: Option<String>,
     transform: IfccadBlockTransform,
     #[serde(default, rename = "referenceType")]
     reference_type: IfccadXrefReferenceType,
@@ -40,10 +47,19 @@ pub(super) fn decode_xref(
 ) -> Result<IfccadEntityKind, IfccadReport> {
     let value: XrefValue = serde_json::from_value(attrs["ifccad::xref"].clone())
         .map_err(|e| super::validate::problem(format!("{path}: {e}")))?;
-    let source_id = IfccadExternalSourceId(super::validate::numbered(
-        &value.source,
-        &format!("{prefix}/externalSource/"),
-    )?);
+    let target = match (value.source, value.ifc_definition) {
+        (Some(source), None) => IfccadXrefTarget::Drawing(IfccadExternalSourceId(
+            super::validate::numbered(&source, &format!("{prefix}/externalSource/"))?,
+        )),
+        (None, Some(definition)) => IfccadXrefTarget::IfcView(IfccadIfcXrefDefinitionId(
+            super::validate::numbered(&definition, &format!("{prefix}/ifcXrefDefinition/"))?,
+        )),
+        _ => {
+            return Err(super::validate::problem(format!(
+                "{path} XREF must have exactly one source or IFC definition"
+            )))
+        }
+    };
     if attrs.contains_key("ifccad::geom::placement") {
         return Err(super::validate::problem(format!(
             "{path} XREF placement belongs exclusively in transform"
@@ -51,7 +67,7 @@ pub(super) fn decode_xref(
     }
     Ok(IfccadEntityKind::Xref(IfccadXref {
         clip: None,
-        source_id,
+        target,
         transform: value.transform,
         reference_type: value.reference_type,
     }))

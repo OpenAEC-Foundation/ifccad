@@ -1,6 +1,6 @@
 {
   "format": "IFCCAD-CBOR",
-  "mappingRevision": 14,
+  "mappingRevision": 15,
   "rootType": "IfccadDocument",
   "types": {
     "IfccadDocument": {
@@ -221,6 +221,22 @@
           "presence": "default",
           "default": "DisplayOnly",
           "omit": "exact"
+        },
+        {
+          "code": 31,
+          "name": "ifc_views",
+          "type": "Vec<IfccadIfcView>",
+          "presence": "default",
+          "default": [],
+          "omit": "exact"
+        },
+        {
+          "code": 32,
+          "name": "ifc_xref_definitions",
+          "type": "Vec<IfccadIfcXrefDefinition>",
+          "presence": "default",
+          "default": [],
+          "omit": "exact"
         }
       ],
       "dependencies": [
@@ -253,7 +269,9 @@
         "Vec<IfccadDataTable>",
         "IfccadPlotStyles",
         "Vec<IfccadExternalSource>",
-        "IfccadClipFrameMode"
+        "IfccadClipFrameMode",
+        "IfccadIfcView",
+        "IfccadIfcXrefDefinition"
       ]
     },
     "IfccadHeader": {
@@ -408,6 +426,22 @@
         {
           "code": 17,
           "name": "next_external_source_id",
+          "type": "u64",
+          "presence": "default",
+          "default": 1,
+          "omit": "exact"
+        },
+        {
+          "code": 18,
+          "name": "next_ifc_view_id",
+          "type": "u64",
+          "presence": "default",
+          "default": 1,
+          "omit": "exact"
+        },
+        {
+          "code": 19,
+          "name": "next_ifc_xref_definition_id",
           "type": "u64",
           "presence": "default",
           "default": 1,
@@ -7488,6 +7522,14 @@
           "name": "annotation",
           "type": "Option<Box<IfccadAnnotation<IfccadDimensionAnnotationContext>>>",
           "presence": "optional"
+        },
+        {
+          "code": 9,
+          "name": "ifc_xref_anchors",
+          "type": "Vec<IfccadIfcXrefAnchor>",
+          "presence": "default",
+          "default": [],
+          "omit": "exact"
         }
       ],
       "dependencies": [
@@ -7499,7 +7541,8 @@
         "IfccadPlacement",
         "Vec<IfccadDimensionAssociation>",
         "Option<IfccadDimensionGraphics>",
-        "Option<Box<IfccadAnnotation<IfccadDimensionAnnotationContext>>>"
+        "Option<Box<IfccadAnnotation<IfccadDimensionAnnotationContext>>>",
+        "IfccadIfcXrefAnchor"
       ]
     },
     "LinePatternTransform": {
@@ -20901,8 +20944,10 @@
         {
           "code": 0,
           "name": "source_id",
-          "type": "IfccadExternalSourceId",
-          "presence": "required"
+          "type": "Option<IfccadExternalSourceId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         },
         {
           "code": 1,
@@ -20925,13 +20970,22 @@
           "presence": "default",
           "default": null,
           "omit": "exact"
+        },
+        {
+          "code": 5,
+          "name": "ifc_definition_id",
+          "type": "Option<IfccadIfcXrefDefinitionId>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
         }
       ],
       "dependencies": [
         "IfccadBlockTransform",
         "IfccadExternalSourceId",
         "IfccadXrefReferenceType",
-        "IfccadInstanceClip"
+        "IfccadInstanceClip",
+        "IfccadIfcXrefDefinitionId"
       ]
     },
     "IfccadExternalSourceLocation": {
@@ -21099,11 +21153,25 @@
           "code": 7,
           "shape": "{",
           "fields": []
+        },
+        {
+          "name": "Ifc",
+          "code": 8,
+          "shape": "{",
+          "fields": [
+            {
+              "code": 0,
+              "name": "project_global_id",
+              "type": "String",
+              "presence": "required"
+            }
+          ]
         }
       ],
       "dependencies": [
         "[f64;3]",
-        "Option<String>"
+        "Option<String>",
+        "String"
       ]
     },
     "IfccadXrefReferenceType": {
@@ -21508,6 +21576,284 @@
       "dependencies": [
         "[f64;2]"
       ]
+    },
+    "IfccadIfcViewId": {
+      "kind": "transparent",
+      "items": [
+        "u64"
+      ],
+      "dependencies": [
+        "u64"
+      ]
+    },
+    "IfccadIfcXrefDefinitionId": {
+      "kind": "transparent",
+      "items": [
+        "u64"
+      ],
+      "dependencies": [
+        "u64"
+      ]
+    },
+    "IfccadIfcView": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "id",
+          "type": "IfccadIfcViewId",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "source_id",
+          "type": "IfccadExternalSourceId",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "kind",
+          "type": "IfccadIfcViewKind",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "storey_global_id",
+          "type": "Option<String>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 4,
+          "name": "cut_offset_m",
+          "type": "f64",
+          "presence": "required"
+        },
+        {
+          "code": 5,
+          "name": "depth_m",
+          "type": "f64",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "IfccadIfcViewId",
+        "IfccadExternalSourceId",
+        "IfccadIfcViewKind",
+        "Option<String>",
+        "f64"
+      ]
+    },
+    "IfccadIfcXrefDefinition": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "id",
+          "type": "IfccadIfcXrefDefinitionId",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "view_id",
+          "type": "IfccadIfcViewId",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "method",
+          "type": "IfccadIfcXrefMethod",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "reload_choice",
+          "type": "Option<IfccadIfcXrefReloadChoice>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 4,
+          "name": "continuity",
+          "type": "Option<IfccadIfcContinuity>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "IfccadIfcXrefDefinitionId",
+        "IfccadIfcViewId",
+        "IfccadIfcXrefMethod",
+        "IfccadIfcXrefReloadChoice",
+        "IfccadIfcContinuity"
+      ]
+    },
+    "IfccadIfcContinuity": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "format",
+          "type": "IfccadIfcContinuityFormat",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "generation",
+          "type": "u32",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "token",
+          "type": "String",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "bytes",
+          "type": "Vec<u8>",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "IfccadIfcContinuityFormat",
+        "u32",
+        "String",
+        "Vec<u8>"
+      ]
+    },
+    "IfccadIfcViewKind": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "DownwardPlan",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "IfccadIfcXrefMethod": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "LegacyV1",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "LegacyV2",
+          "code": 1,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "Tracked",
+          "code": 2,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "IfccadIfcXrefReloadChoice": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "Legacy",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "Current",
+          "code": 1,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "IfccadIfcContinuityFormat": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "Ocs",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
+    },
+    "IfccadIfcXrefAnchor": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "role",
+          "type": "DimensionRole",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "placement_entity_id",
+          "type": "u64",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "source_line_handle",
+          "type": "u64",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "point",
+          "type": "IfccadIfcLineAnchorPoint",
+          "presence": "required"
+        }
+      ],
+      "dependencies": [
+        "DimensionRole",
+        "u64",
+        "IfccadIfcLineAnchorPoint"
+      ]
+    },
+    "IfccadIfcLineAnchorPoint": {
+      "kind": "enum",
+      "representation": "integer",
+      "variants": [
+        {
+          "name": "Start",
+          "code": 0,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "End",
+          "code": 1,
+          "shape": "unit",
+          "fields": []
+        },
+        {
+          "name": "Midpoint",
+          "code": 2,
+          "shape": "unit",
+          "fields": []
+        }
+      ],
+      "dependencies": []
     }
   }
 }

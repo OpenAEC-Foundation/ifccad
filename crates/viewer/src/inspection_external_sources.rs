@@ -1,5 +1,5 @@
 //! Authored external identities and placements; inspection performs no lookup.
-use ifccad::{IfccadDocument, IfccadEntity, IfccadEntityKind};
+use ifccad::{IfccadDocument, IfccadEntity, IfccadEntityKind, IfccadXrefTarget};
 use serde_json::{json, Value};
 
 pub(crate) fn sources(d: &IfccadDocument) -> Value {
@@ -32,9 +32,18 @@ pub(crate) fn instances(d: &IfccadDocument) -> Value {
     }));
     json!(scopes.flat_map(|(owner_path,owner_kind,entities)|entities.iter().filter_map(IfccadEntity::as_native).filter_map(move|e|{
         let IfccadEntityKind::Xref(x)=&e.kind else{return None};
-        Some(json!({"entityId":e.id.to_string(),"entityPath":format!("/cad/d{}/e{}",d.drawing_id,e.id),
+        let mut value = json!({"entityId":e.id.to_string(),"entityPath":format!("/cad/d{}/e{}",d.drawing_id,e.id),
             "ownerPath":owner_path,"ownerKind":owner_kind,
-            "sourceId":x.source_id.0.to_string(),"sourcePath":format!("/cad/d{}/externalSource/{}",d.drawing_id,x.source_id.0),
-            "transform":x.transform,"referenceType":x.reference_type}))
+            "transform":x.transform,"referenceType":x.reference_type});
+        match x.target {
+            IfccadXrefTarget::Drawing(id) => {
+                value["sourceId"] = json!(id.0.to_string());
+                value["sourcePath"] = json!(format!("/cad/d{}/externalSource/{}", d.drawing_id, id.0));
+            }
+            IfccadXrefTarget::IfcView(id) => {
+                value["ifcDefinition"] = json!(format!("/cad/d{}/ifcXrefDefinition/{}", d.drawing_id, id.0));
+            }
+        }
+        Some(value)
     })).collect::<Vec<_>>())
 }

@@ -23,6 +23,23 @@ pub struct IfccadDimensionAssociation {
     pub source_entity_id: u64,
     pub selector: DimensionPointSelector,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum IfccadIfcLineAnchorPoint {
+    Start,
+    End,
+    Midpoint,
+}
+
+/// A point on a source line in the placed IFC definition's comparison scope.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IfccadIfcXrefAnchor {
+    pub role: DimensionRole,
+    pub placement_entity_id: u64,
+    pub source_line_handle: u64,
+    pub point: IfccadIfcLineAnchorPoint,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadDimension {
     pub annotation: Option<Box<IfccadAnnotation<IfccadDimensionAnnotationContext>>>,
@@ -33,6 +50,7 @@ pub struct IfccadDimension {
     pub label: DimensionLabel,
     pub overrides: IfccadDimensionOverrides,
     pub associations: Vec<IfccadDimensionAssociation>,
+    pub ifc_xref_anchors: Vec<IfccadIfcXrefAnchor>,
     /// Optional independent worked-out picture, in the Dimension frame.
     pub graphics: Option<IfccadDimensionGraphics>,
 }

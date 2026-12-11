@@ -1,4 +1,12 @@
-# Experimental IFCCAD CBOR mapping, revision 14 (development)
+# Experimental IFCCAD CBOR mapping, revision 15 (development)
+
+Revision 15 adds IFC source content code 8 with project GlobalId at body key
+0. Drawing keys 31 and 32 hold IFC view recipes and IFC XREF definitions.
+Allocation keys 18 and 19 hold their independent watermarks. XREF record key
+5 identifies an IFC definition and is mutually exclusive with key 0. An OCS
+continuity packet uses a definite-length byte string. Model dimension record
+key 9 holds IFC line anchors. Each anchor uses an unsigned 64-bit source line
+handle scoped by the definition reached through its placement entity ID.
 
 Revision 13 extends external drawing sources at document key 29 and their
 independent allocation watermark at key 17. Entity kind 22 is XREF with
@@ -37,7 +45,7 @@ serialization. It retains the complete supported CAD projection, including
 opaque CAD preservation, but no original IFCX fragments, imports or foreign
 nodes. JSON/IFCX remains a separate mapping through the same typed document.
 
-The normative field/type inventory is [cbor-mapping-14.json](cbor-mapping-14.json).
+The normative field/type inventory is [cbor-mapping-15.json](cbor-mapping-15.json).
 It enumerates concrete records and generic instantiations reachable from the
 document. Names in that registry are explanatory, not transmitted type names.
 Record field codes are local to their record type. Codes and enum variants are
@@ -46,7 +54,7 @@ values and never inferred from field codes, vector indices or content.
 
 ## Envelope and revision
 
-Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 14, 2: Document}`.
+Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 15, 2: Document}`.
 All three fields are required. Other revisions are rejected; no migration,
 forward-compatible skipping, feature negotiation or historical decoder is
 provided. Revision 6 and profile 0.6.0 are the unpublished block-attribute development candidate.
@@ -231,7 +239,7 @@ Descriptor fields are 0 mode (0 Disabled, 1 Enabled, 2 ByDefinition), 1 optional
 reference key, 2 required context list. Each context has 0 key and 1 optional
 presentation; each key has 0 scale ID. Optional values omit their field; a
 present null is malformed. Family records and exact enum codes are declared in
-[cbor-mapping-14.json](cbor-mapping-14.json). Shared profile rules govern semantic
+[cbor-mapping-15.json](cbor-mapping-15.json). Shared profile rules govern semantic
 validity in both encodings. Floating-point payloads retain their exact bits;
 no record field calculates a scale quotient or normalizes a direction.
 

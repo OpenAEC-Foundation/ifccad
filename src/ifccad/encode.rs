@@ -51,6 +51,11 @@ fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), Ifccad
     expected.annotation_scales.sort_by_key(|scale| scale.id);
     expected.annotation_views.sort_by_key(|view| view.id);
     expected.text_styles.sort_by_key(|style| style.id);
+    expected.external_sources.sort_by_key(|source| source.id);
+    expected.ifc_views.sort_by_key(|view| view.id);
+    expected
+        .ifc_xref_definitions
+        .sort_by_key(|definition| definition.id);
     for entity in expected
         .model
         .entities

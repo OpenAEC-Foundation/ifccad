@@ -74,6 +74,10 @@ struct DrawingValue {
     next_line_pattern_id: u64,
     #[serde(default = "initial_workspace_id")]
     next_external_source_id: u64,
+    #[serde(default = "initial_workspace_id")]
+    next_ifc_view_id: u64,
+    #[serde(default = "initial_workspace_id")]
+    next_ifc_xref_definition_id: u64,
     next_text_style_id: Option<u64>,
     #[serde(default, deserialize_with = "crate::dimension::present_option")]
     next_dimension_style_id: Option<u64>,
@@ -456,7 +460,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         .and_then(Value::as_object)
         .ok_or_else(|| problem("IFCX schemas must be an object"))?;
     let profile_module: Value = serde_json::from_str(include_str!(
-        "../../../../schemas/ifccad/ifccad-profile-0.14.0.ifcx"
+        "../../../../schemas/ifccad/ifccad-profile-0.15.0.ifcx"
     ))
     .map_err(|e| problem(format!("invalid built-in CAD schema module: {e}")))?;
     let known = profile_module["schemas"]
@@ -527,7 +531,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
     let drawing_id = numbered(drawing_path, "/cad/d")?;
     let prefix = drawing_prefix(drawing_id);
     let drawing: DrawingValue = required(drawing_node, "ifccad::drawing")?;
-    if drawing.profile_version != "0.14.0" {
+    if drawing.profile_version != "0.15.0" {
         return Err(crate::ifccad::diagnostics::failure(
             "IFCCAD-WIRE-001",
             &format!("{drawing_path}/ifccad::drawing/profileVersion"),
@@ -552,6 +556,24 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         cad_path_spelling: v.cad_path_spelling,
     })
     .collect();
+    let ifc_views = table_resource_nodes::<super::ifc_xref::ViewValue>(
+        &nodes,
+        &prefix,
+        "ifcView",
+        &mut external_source_paths,
+    )?
+    .into_iter()
+    .map(|(id, value)| value.into_view(id, &prefix))
+    .collect::<Result<Vec<_>, _>>()?;
+    let ifc_xref_definitions = table_resource_nodes::<super::ifc_xref::DefinitionValue>(
+        &nodes,
+        &prefix,
+        "ifcXrefDefinition",
+        &mut external_source_paths,
+    )?
+    .into_iter()
+    .map(|(id, value)| value.into_definition(id, &prefix))
+    .collect::<Result<Vec<_>, _>>()?;
     let mut plot_styles = IfccadPlotStyles::default();
     for (path, node) in &nodes {
         if attr(node, "ifccad::plotStyleSource").is_some()
@@ -1110,6 +1132,8 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         annotation_scales: vec![],
         dimension_styles,
         external_sources,
+        ifc_views,
+        ifc_xref_definitions,
         plot_styles,
         point_display: drawing
             .point_display
@@ -1133,6 +1157,8 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
             next_annotation_scale_id: drawing.next_annotation_scale_id,
             next_dimension_style_id,
             next_external_source_id: drawing.next_external_source_id,
+            next_ifc_view_id: drawing.next_ifc_view_id,
+            next_ifc_xref_definition_id: drawing.next_ifc_xref_definition_id,
             next_text_style_id,
             next_preservation_record_id,
 

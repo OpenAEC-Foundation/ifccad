@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 
 fn registry() -> Value {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("schemas/ifccad/cbor-mapping-14.json");
+        .join("schemas/ifccad/cbor-mapping-15.json");
     serde_json::from_slice(&std::fs::read(path).expect("CBOR register must exist")).unwrap()
 }
 
@@ -11,16 +11,18 @@ fn registry() -> Value {
 fn registry_pins_root_document_and_current_families() {
     let r = registry();
     assert_eq!(r["format"], "IFCCAD-CBOR");
-    assert_eq!(r["mappingRevision"], 14);
+    assert_eq!(r["mappingRevision"], 15);
     let types = r["types"].as_object().unwrap();
     assert_eq!(
         types["IfccadDocument"]["fields"].as_array().unwrap().len(),
-        30
+        32
     );
     for (name, code) in [
         ("annotation_scales", 20),
         ("annotation_views", 21),
         ("annotation_settings", 22),
+        ("ifc_views", 31),
+        ("ifc_xref_definitions", 32),
     ] {
         let field = types["IfccadDocument"]["fields"]
             .as_array()
@@ -35,7 +37,7 @@ fn registry_pins_root_document_and_current_families() {
             .as_array()
             .unwrap()
             .len(),
-        17
+        19
     );
     let kinds = types["IfccadEntityKind"]["variants"].as_array().unwrap();
     assert_eq!(kinds.len(), 23);

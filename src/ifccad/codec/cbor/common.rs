@@ -24,6 +24,8 @@ record!(IfccadIdCounters;
 15 => next_table_data_link_id: u64 = Some(1_u64),
 16 => next_data_table_id: u64 = Some(1_u64),
 17 => next_external_source_id: u64 = Some(1_u64),
+18 => next_ifc_view_id: u64 = Some(1_u64),
+19 => next_ifc_xref_definition_id: u64 = Some(1_u64),
 );
 record!(IfccadLayer;
 0 => id: u64 = None,

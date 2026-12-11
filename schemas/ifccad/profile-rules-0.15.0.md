@@ -1,4 +1,32 @@
-# IFCCAD supplemental profile rules 0.14.0
+# IFCCAD supplemental profile rules 0.15.0
+
+## IFC sources, recipes and drawing references
+
+`IFCCAD-IFC-XREF-001` requires each `ifcView` and `ifcXrefDefinition` node
+to be a direct drawing child with its single declared attribute and no
+children. Canonical numbered paths and allocation watermarks use
+`/cad/dN/ifcView/I` and `/cad/dN/ifcXrefDefinition/I` with
+`nextIfcViewId` and `nextIfcXrefDefinitionId`. Each counter defaults to 1
+and exceeds every allocated ID present in its domain.
+
+A view references a drawing-local source with format `ifc`. Project and
+present storey GlobalIds are nonempty and NUL-free. The only view kind is
+`downwardPlan`. The cut offset is finite. Depth is finite and greater than
+zero. Recipe values are in metres. A definition references a drawing-local
+view. The `tracked` method requires an OCS continuity envelope with generation
+2, 3 or 4, a drawing-unique case-insensitive ASCII token of 1–128 alphanumeric,
+hyphen or underscore characters, and 1–67,108,864 packet bytes. Legacy methods
+omit the packet. Present optional fields cannot be null. The core validates
+the envelope and treats the contained bytes as provider data.
+
+`ifccad::xref` has exactly one local `source` or `ifcDefinition`. The latter
+requires direct Model ownership. IFC view anchors are allowed only on linear
+and aligned dimensions directly in Model. Each targets a direct Model IFC XREF
+placement whose definition has a tracked packet, plus a nonzero unsigned
+64-bit line handle in that packet's scope. First and second point are the only
+anchor roles, unique across native associations and IFC anchors. The CAD
+adapter verifies that a handle was issued in the associated packet. The stored
+dimension points remain valid for offline opening.
 
 ## External drawing sources and XREF
 
@@ -86,9 +114,9 @@ assignments have no name. The layer default is `Normal` and the object default
 is `ByLayer`. The external file's availability and contents are checked when
 the host resolves the resource for plotting.
 
-This is a normative companion to the [experimental contract](experimental-contract-0.14.0.md),
-the ordinary [IFCX declarations](ifccad-profile-0.14.0.ifcx), and the
-[local-value supplement](supplemental-values-0.14.0.schema.json). All apply after
+This is a normative companion to the [experimental contract](experimental-contract-0.15.0.md),
+the ordinary [IFCX declarations](ifccad-profile-0.15.0.ifcx), and the
+[local-value supplement](supplemental-values-0.15.0.schema.json). All apply after
 fragment composition. It is not an IFCX schema extension or an independent drawing format.
 The existing `urn:example:ifccad:0.14.0` import remains the only drawing import needed
 by the bundled offline reader. Full IFCCAD validation includes local values,

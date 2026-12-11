@@ -52,6 +52,8 @@ mod table_resources;
 pub use table_resources::*;
 mod external_sources;
 pub use external_sources::*;
+mod ifc_xref;
+pub use ifc_xref::*;
 mod instance_clip;
 mod xref;
 pub use instance_clip::*;

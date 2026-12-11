@@ -29,6 +29,14 @@ record!(IfccadDimension;
 6 => associations: Vec<IfccadDimensionAssociation> = None,
 7 => graphics: Option<IfccadDimensionGraphics> = Some(None),
 8 => annotation:Option<Box<IfccadAnnotation<IfccadDimensionAnnotationContext>>>=Some(None),
+9 => ifc_xref_anchors:Vec<IfccadIfcXrefAnchor>=Some(Vec::new()),
+);
+unit_enum!(IfccadIfcLineAnchorPoint; 0 => Start, 1 => End, 2 => Midpoint);
+record!(IfccadIfcXrefAnchor;
+0 => role: DimensionRole = None,
+1 => placement_entity_id: u64 = None,
+2 => source_line_handle: u64 = None,
+3 => point: IfccadIfcLineAnchorPoint = None,
 );
 unit_enum!(DimensionTraversal;0 => Counterclockwise,1 => Clockwise,);
 unit_enum!(DimensionRaySign;0 => Positive,1 => Negative,);

@@ -78,6 +78,7 @@ fn validate_document_inner(
     )?;
     validate_ifccad_line_patterns(&document.line_patterns)?;
     super::external_sources::validate(document)?;
+    super::ifc_xref::validate(document)?;
     super::symbol_source::validate_sources(document)?;
     super::plot_styles::validate(document)?;
     super::text::validate_styles(document)?;
@@ -169,12 +170,19 @@ fn validate_document_inner(
         finite3(block.base_point, &path)?;
     }
     let mut entities = BTreeSet::new();
-    for entity in document
+    for (entity, direct_model) in document
         .model
         .entities
         .iter()
-        .chain(document.paper_layouts.iter().flat_map(|l| &l.entities))
-        .chain(document.blocks.iter().flat_map(|b| &b.entities))
+        .map(|entity| (entity, true))
+        .chain(
+            document
+                .paper_layouts
+                .iter()
+                .flat_map(|l| &l.entities)
+                .chain(document.blocks.iter().flat_map(|b| &b.entities))
+                .map(|entity| (entity, false)),
+        )
     {
         let path = format!("{prefix}/e{}", entity.id());
         unique(&mut entities, entity.id(), &path)?;
@@ -223,7 +231,7 @@ fn validate_document_inner(
             })?;
         }
         match &entity.kind {
-            IfccadEntityKind::Xref(value) => value.validate_at(document, &path)?,
+            IfccadEntityKind::Xref(value) => value.validate_at(document, &path, direct_model)?,
             IfccadEntityKind::Spline(value) => value.validate_at(&path)?,
             IfccadEntityKind::Table(value) => value.validate_at(document, &path)?,
             IfccadEntityKind::AttributeDefinition(_) => {}

@@ -8,7 +8,7 @@
   },
   "imports": [
     {
-      "uri": "urn:example:ifccad:0.14.0"
+      "uri": "urn:example:ifccad:0.15.0"
     }
   ],
   "schemas": {},
@@ -38,7 +38,7 @@
           "nextLinePatternId": 1,
           "nextModelWindowId": 9007199254740994,
           "nextUcsId": 9007199254740994,
-          "profileVersion": "0.14.0",
+          "profileVersion": "0.15.0",
           "nextAnnotationScaleId": 1
         },
         "ifccad::drawingWorkspace": {

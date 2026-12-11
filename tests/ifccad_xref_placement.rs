@@ -89,7 +89,7 @@ fn paper_and_reused_local_block_share_one_source_and_keep_bounds_unknown() {
     else {
         panic!()
     };
-    xref.source_id = source_id;
+    xref.target = IfccadXrefTarget::Drawing(source_id);
     template.kind = IfccadEntityKind::Xref(xref);
     let mut entity = || {
         let mut e = template.clone();

@@ -1,8 +1,8 @@
 # External sources
 
 Profile 0.12.0 introduced drawing-local external sources and Model XREF
-attachments. The unpublished 0.14.0 draft extends placement and ownership as
-described below; published 0.12.0 files retain their original contract. A native entity has its ordinary entity ID and refers to an
+attachments. Profile 0.14.0 extended placement and ownership. An ordinary
+drawing XREF has its own entity ID and refers to an
 independent `IfccadExternalSourceId`. Allocation uses
 `nextExternalSourceId` (omitted means 1); deletion never resets it. Multiple
 sources and placements are allowed, including unused sources. Equal locations
@@ -54,9 +54,9 @@ search order, relinking, reload and GUID mismatch messages are host concerns.
 An unsupported URI scheme stays stored and unresolved. A found session path
 does not replace the authored location implicitly.
 
-CBOR mapping 13 uses document key 29, allocation key 17 and entity-kind code
+CBOR uses document key 29, allocation key 17 and entity-kind code
 22. The detailed record codes and omission rules are in the
-[machine-readable mapping](../schemas/ifccad/cbor-mapping-14.json).
+[machine-readable mapping](../schemas/ifccad/cbor-mapping-15.json).
 Native JSON and CBOR share the same intrinsic and ownership validation.
 
 The optional XREF `referenceType` is `attach` (omitted default) or `overlay`.
@@ -65,12 +65,32 @@ Source descriptors can be shared by relationships of either type. Core validatio
 does not traverse external files. OCS supplies finite host-owned loading and
 session-only cycle interruption; no cycle cut is stored in the drawing.
 
-Bind for the native workflow, complete project archives and remote downloads
-remain outside this qualified slice. The shared file-source extension below is
-a separate implementation slice in the same unpublished 0.14.0 / CBOR 14 draft.
-Placement qualification does not qualify or publish the combined release.
+## IFC sources and placed views in draft 0.15.0
 
-## Shared file-source extension in draft 0.14.0
+An IFC source uses `format: "ifc"` and the nonempty `projectGlobalId` token.
+The source owns the shared location. An `ifccad::ifcView` drawing child refers
+to that source and stores the `downwardPlan` recipe. It has an optional
+`storeyGlobalId`, a finite `cutOffsetM` and a finite positive `depthM`.
+Several recipes can use the same source. Their lengths are metres.
+
+An `ifccad::ifcXrefDefinition` drawing child refers to the recipe and stores
+the method `legacyV1`, `legacyV2` or `tracked`. The optional
+`reloadChoice` records a previous decision to use `legacy` or `current`.
+A tracked definition carries an OCS comparison packet with its token and
+accepted generation. IFCX stores the packet bytes in Base64. CBOR stores them
+in a byte string. Save and reopen preserve the accepted bytes even when
+the IFC file is absent. Format-specific interpretation takes place at the
+adapter boundary.
+
+The Model entity uses `ifccad::xref` with `ifcDefinition` in place of
+`source`. Transform, reference type and instance clip belong to the
+placement. A linear or aligned Model dimension can bind its first or second
+point to the start, end or midpoint of a line in that placement's tracked
+scope. The saved dimension definition retains its point coordinates. The
+anchor stores the placement entity ID and the scoped source line handle.
+The handle is written in uppercase hexadecimal in IFCX.
+
+## Shared file sources
 
 File content formats are `shx`, `font`, `ctb`, `stb` and `dataFile`. They have
 no drawing base point, insertion unit or fingerprint. CTB/STB may retain a

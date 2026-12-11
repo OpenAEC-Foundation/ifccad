@@ -1,6 +1,6 @@
 {
   "header": {
-    "id": "urn:example:ifccad:0.14.0",
+    "id": "urn:example:ifccad:0.15.0",
     "ifcxVersion": "ifcx_alpha",
     "dataVersion": "0.10.0",
     "author": "OpenAEC",
@@ -194,6 +194,14 @@
                   "displayOnly"
                 ]
               }
+            },
+            "nextIfcViewId": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "nextIfcXrefDefinitionId": {
+              "dataType": "Integer",
+              "optional": true
             }
           }
         }
@@ -5977,6 +5985,33 @@
                         }
                       },
                       "source": {
+                        "dataType": "String"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "ifcXrefAnchors": {
+              "dataType": "Array",
+              "optional": true,
+              "arrayRestrictions": {
+                "min": 1,
+                "max": 2,
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "role": {
+                        "dataType": "String"
+                      },
+                      "placement": {
+                        "dataType": "Reference"
+                      },
+                      "sourceLineHandle": {
+                        "dataType": "String"
+                      },
+                      "point": {
                         "dataType": "String"
                       }
                     }
@@ -19516,7 +19551,8 @@
                         "font",
                         "ctb",
                         "stb",
-                        "dataFile"
+                        "dataFile",
+                        "ifc"
                       ]
                     }
                   },
@@ -19542,6 +19578,10 @@
                   "sha256": {
                     "dataType": "String",
                     "optional": true
+                  },
+                  "projectGlobalId": {
+                    "dataType": "String",
+                    "optional": true
                   }
                 }
               }
@@ -19560,13 +19600,18 @@
         "objectRestrictions": {
           "values": {
             "source": {
-              "dataType": "Reference"
+              "dataType": "Reference",
+              "optional": true
             },
             "referenceType": {
               "dataType": "String"
             },
             "transform": {
               "dataType": "Object"
+            },
+            "ifcDefinition": {
+              "dataType": "Reference",
+              "optional": true
             }
           }
         }
@@ -19593,6 +19638,54 @@
             },
             "backClip": {
               "dataType": "Real",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "ifccad::ifcView": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "source": {
+              "dataType": "Reference"
+            },
+            "kind": {
+              "dataType": "String"
+            },
+            "storeyGlobalId": {
+              "dataType": "String",
+              "optional": true
+            },
+            "cutOffsetM": {
+              "dataType": "Real"
+            },
+            "depthM": {
+              "dataType": "Real"
+            }
+          }
+        }
+      }
+    },
+    "ifccad::ifcXrefDefinition": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "view": {
+              "dataType": "Reference"
+            },
+            "method": {
+              "dataType": "String"
+            },
+            "reloadChoice": {
+              "dataType": "String",
+              "optional": true
+            },
+            "continuity": {
+              "dataType": "Object",
               "optional": true
             }
           }

@@ -15,6 +15,8 @@ pub enum IfccadIdDomain {
     TextStyle,
     DimensionStyle,
     ExternalSource,
+    IfcView,
+    IfcXrefDefinition,
     PreservationRecord,
     Ucs,
     ModelWindow,
@@ -52,6 +54,8 @@ pub struct IfccadIdCounters {
     pub next_annotation_scale_id: u64,
     pub next_dimension_style_id: u64,
     pub next_external_source_id: u64,
+    pub next_ifc_view_id: u64,
+    pub next_ifc_xref_definition_id: u64,
     pub next_text_style_id: u64,
     pub next_preservation_record_id: u64,
     pub next_ucs_id: u64,
@@ -74,6 +78,8 @@ impl Default for IfccadIdCounters {
             next_annotation_scale_id: 1,
             next_dimension_style_id: 1,
             next_external_source_id: 1,
+            next_ifc_view_id: 1,
+            next_ifc_xref_definition_id: 1,
             next_text_style_id: 1,
             next_preservation_record_id: 1,
             next_ucs_id: 1,
@@ -164,6 +170,22 @@ impl IfccadIdCounters {
     }
     pub fn allocate_text_style_id(&mut self) -> Result<IfccadTextStyleId, IfccadIdAllocationError> {
         allocate(&mut self.next_text_style_id, IfccadIdDomain::TextStyle).map(IfccadTextStyleId)
+    }
+
+    pub fn allocate_ifc_view_id(
+        &mut self,
+    ) -> Result<super::IfccadIfcViewId, IfccadIdAllocationError> {
+        allocate(&mut self.next_ifc_view_id, IfccadIdDomain::IfcView).map(super::IfccadIfcViewId)
+    }
+
+    pub fn allocate_ifc_xref_definition_id(
+        &mut self,
+    ) -> Result<super::IfccadIfcXrefDefinitionId, IfccadIdAllocationError> {
+        allocate(
+            &mut self.next_ifc_xref_definition_id,
+            IfccadIdDomain::IfcXrefDefinition,
+        )
+        .map(super::IfccadIfcXrefDefinitionId)
     }
     pub fn allocate_preservation_record_id(
         &mut self,
@@ -387,6 +409,16 @@ pub(super) fn validate(document: &super::IfccadDocument) -> Result<(), super::If
             ids.next_external_source_id,
             document.external_sources.iter().map(|s| s.id.0).max(),
         ),
+        (
+            "nextIfcViewId",
+            ids.next_ifc_view_id,
+            document.ifc_views.iter().map(|v| v.id.0).max(),
+        ),
+        (
+            "nextIfcXrefDefinitionId",
+            ids.next_ifc_xref_definition_id,
+            document.ifc_xref_definitions.iter().map(|d| d.id.0).max(),
+        ),
     ] {
         if next == 0 {
             return Err(crate::ifccad::diagnostics::failure(
@@ -441,6 +473,8 @@ mod tests {
                 next_annotation_scale_id: 1,
                 next_dimension_style_id: 1,
                 next_external_source_id: 1,
+                next_ifc_view_id: 1,
+                next_ifc_xref_definition_id: 1,
                 next_text_style_id: 1,
                 next_preservation_record_id: 1,
                 next_ucs_id: 1,
@@ -502,6 +536,8 @@ mod tests {
                 next_table_data_link_id: u64::MAX - 1,
                 next_data_table_id: u64::MAX - 1,
                 next_external_source_id: u64::MAX - 1,
+                next_ifc_view_id: u64::MAX - 1,
+                next_ifc_xref_definition_id: u64::MAX - 1,
                 next_text_style_id: u64::MAX - 1,
                 next_preservation_record_id: u64::MAX - 1,
                 next_ucs_id: u64::MAX - 1,

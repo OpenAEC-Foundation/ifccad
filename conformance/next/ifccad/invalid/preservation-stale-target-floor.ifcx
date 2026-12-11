@@ -8,7 +8,7 @@
   },
   "imports": [
     {
-      "uri": "urn:example:ifccad:0.14.0"
+      "uri": "urn:example:ifccad:0.15.0"
     }
   ],
   "schemas": {},
@@ -34,7 +34,7 @@
           "nextLayoutId": 2,
           "nextLinePatternId": 250,
           "nextPreservationRecordId": 4,
-          "profileVersion": "0.14.0",
+          "profileVersion": "0.15.0",
           "nextAnnotationScaleId": 1
         }
       }

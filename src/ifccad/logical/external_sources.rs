@@ -102,6 +102,10 @@ pub enum IfccadExternalSourceContent {
         )]
         insertion_unit: Option<String>,
     },
+    Ifc {
+        #[serde(rename = "projectGlobalId")]
+        project_global_id: String,
+    },
     Shx {},
     Font {},
     Ctb {
@@ -129,6 +133,7 @@ pub enum IfccadExternalSourceFormat {
     Dwg,
     Dxf,
     Ifccad,
+    Ifc,
     Shx,
     Font,
     Ctb,
@@ -142,6 +147,7 @@ impl IfccadExternalSourceContent {
             Self::Dwg { .. } => IfccadExternalSourceFormat::Dwg,
             Self::Dxf { .. } => IfccadExternalSourceFormat::Dxf,
             Self::Ifccad { .. } => IfccadExternalSourceFormat::Ifccad,
+            Self::Ifc { .. } => IfccadExternalSourceFormat::Ifc,
             Self::Shx {} => IfccadExternalSourceFormat::Shx,
             Self::Font {} => IfccadExternalSourceFormat::Font,
             Self::Ctb { .. } => IfccadExternalSourceFormat::Ctb,
@@ -156,7 +162,8 @@ impl IfccadExternalSourceContent {
             Self::Dwg { base_point, .. }
             | Self::Dxf { base_point, .. }
             | Self::Ifccad { base_point, .. } => Some(*base_point),
-            Self::Shx {}
+            Self::Ifc { .. }
+            | Self::Shx {}
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
@@ -169,7 +176,8 @@ impl IfccadExternalSourceContent {
             Self::Dwg { insertion_unit, .. }
             | Self::Dxf { insertion_unit, .. }
             | Self::Ifccad { insertion_unit, .. } => insertion_unit.as_deref(),
-            Self::Shx {}
+            Self::Ifc { .. }
+            | Self::Shx {}
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
@@ -186,6 +194,7 @@ impl IfccadExternalSourceContent {
                 fingerprint_guid, ..
             } => fingerprint_guid.as_deref(),
             Self::Ifccad { .. }
+            | Self::Ifc { .. }
             | Self::Shx {}
             | Self::Font {}
             | Self::Ctb { .. }
@@ -252,6 +261,8 @@ impl IfccadExternalSource {
                 .source
                 .fingerprint_guid()
                 .is_some_and(|v| !canonical_guid(v))
+            || matches!(&self.source, IfccadExternalSourceContent::Ifc { project_global_id }
+                if !super::ifc_xref::valid_ifc_id(project_global_id))
         {
             return Err(crate::ifccad::diagnostics::failure(
                 "IFCCAD-EXTERNAL-001",

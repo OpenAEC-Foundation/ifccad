@@ -7,12 +7,6 @@ record!(IfccadExternalSource;
 3 => source: IfccadExternalSourceContent = None,
 4 => cad_path_spelling: Option<String> = Some(None),
 );
-record!(IfccadXref;
-0 => source_id: IfccadExternalSourceId = None,
-1 => transform: IfccadBlockTransform = None,
-3 => reference_type: IfccadXrefReferenceType = Some(IfccadXrefReferenceType::Attach),
-4 => clip: Option<Box<IfccadInstanceClip>> = Some(None),
-);
 impl CborValue for IfccadExternalSourceId {
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
         self.0.encode(w)
@@ -74,9 +68,19 @@ impl CborValue for IfccadExternalSourceContent {
             (5, "Ctb"),
             (6, "Stb"),
             (7, "DataFile"),
+            (8, "Ifc"),
         ]
     }
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
+        if let Self::Ifc { project_global_id } = self {
+            w.map(2)?;
+            w.u64(0)?;
+            w.u64(8)?;
+            w.u64(1)?;
+            w.map(1)?;
+            w.u64(0)?;
+            return project_global_id.encode(w);
+        }
         let file_code = match self {
             Self::Shx {} => Some(3),
             Self::Font {} => Some(4),
@@ -112,7 +116,8 @@ impl CborValue for IfccadExternalSourceContent {
                 base_point,
                 insertion_unit,
             } => (2, base_point, insertion_unit, None),
-            Self::Shx {}
+            Self::Ifc { .. }
+            | Self::Shx {}
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
@@ -138,11 +143,17 @@ impl CborValue for IfccadExternalSourceContent {
     fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
         let mut f = RecordFields::new(r, &[(0, "kind"), (1, "body")])?;
         let code: u64 = f.take(0, None)?;
-        if code > 7 {
+        if code > 8 {
             return Err(r.error("unknown external source format"));
         }
         let body = f.span(1)?;
         f.finish()?;
+        if code == 8 {
+            let mut fields = RecordFields::new(&body, &[(0, "project_global_id")])?;
+            let project_global_id = fields.take(0, None)?;
+            fields.finish()?;
+            return Ok(Self::Ifc { project_global_id });
+        }
         if code >= 3 {
             let mut fields = RecordFields::new(
                 &body,
@@ -201,6 +212,9 @@ impl CborValue for IfccadExternalSourceContent {
         Ok(value)
     }
     fn exact(&self, o: &Self) -> bool {
+        if matches!(self, Self::Ifc { .. }) {
+            return self == o;
+        }
         self.format() == o.format()
             && self.base_point().exact(&o.base_point())
             && self.insertion_unit() == o.insertion_unit()

@@ -4,7 +4,7 @@ The [IFCCAD candidate](ifccad/README.md) exercises the provisional JSON/IFCX
 profile through strict production native reading. The [base-CBOR candidate](ifccad-cbor/README.md)
 qualifies its separate mapping revision and production reader. [Optional native
 Zstd transport](ifccad-cbor-zstd/README.md) retains the same inner CBOR contract.
-Profile 0.14.0 and CBOR revision 14 extend XREF transforms and allow Paper/local-block owners.
+Profile 0.15.0 and CBOR revision 14 extend XREF transforms and allow Paper/local-block owners.
 They also share external-source identities and locators between drawings, SHX/font
 files, CTB/STB and table files; consumer roles remain independently typed.
 The same draft adds occurrence-owned clips on blocks and XREFs, with independent

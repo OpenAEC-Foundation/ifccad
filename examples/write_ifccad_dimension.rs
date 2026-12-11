@@ -90,6 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         label: Default::default(),
         overrides: Default::default(),
         associations: relations.clone(),
+        ifc_xref_anchors: vec![],
     };
     entity.id = SOURCE - 1;
     entity.kind = IfccadEntityKind::Dimension(Box::new(make(DimensionDefinition::Linear {

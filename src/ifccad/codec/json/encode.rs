@@ -1,5 +1,7 @@
 use super::{IfccadDocument, IfccadEntity, IfccadEntityKind, PROFILE_URI};
-use crate::ifccad::{IfccadClipFrameMode, IfccadPlotStyleMode, IfccadXrefReferenceType};
+use crate::ifccad::{
+    IfccadClipFrameMode, IfccadPlotStyleMode, IfccadXrefReferenceType, IfccadXrefTarget,
+};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 
@@ -109,6 +111,18 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         let path = format!("{prefix}/externalSource/{}", source.id.0);
         drawing_children.insert(format!("externalSource{}", source.id.0), json!(path));
     }
+    for view in &document.ifc_views {
+        drawing_children.insert(
+            format!("ifcView{}", view.id.0),
+            json!(format!("{prefix}/ifcView/{}", view.id.0)),
+        );
+    }
+    for definition in &document.ifc_xref_definitions {
+        drawing_children.insert(
+            format!("ifcXrefDefinition{}", definition.id.0),
+            json!(format!("{prefix}/ifcXrefDefinition/{}", definition.id.0)),
+        );
+    }
     for layout in &paper_layouts {
         drawing_children.insert(
             format!("paper{}", layout.id),
@@ -197,7 +211,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         path: prefix.clone(),
         children: Some(drawing_children),
         attributes: attrs(json!({"ifccad::drawing":{
-            "profileVersion":"0.14.0","lengthUnit":document.length_unit,"attributeVisibility":document.attribute_visibility,
+            "profileVersion":"0.15.0","lengthUnit":document.length_unit,"attributeVisibility":document.attribute_visibility,
             "linePatternScale":document.line_pattern_scale,
 
             "nextEntityId":document.id_counters.next_entity_id,
@@ -206,6 +220,8 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             "nextBlockId":document.id_counters.next_block_id,
             "nextLinePatternId":document.id_counters.next_line_pattern_id,
             "nextExternalSourceId":document.id_counters.next_external_source_id,
+            "nextIfcViewId":document.id_counters.next_ifc_view_id,
+            "nextIfcXrefDefinitionId":document.id_counters.next_ifc_xref_definition_id,
             "nextUcsId":document.id_counters.next_ucs_id,
             "nextModelWindowId":document.id_counters.next_model_window_id,
             "nextAnnotationScaleId":document.id_counters.next_annotation_scale_id,
@@ -425,6 +441,23 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             ),
         });
     }
+    for view in &document.ifc_views {
+        data.push(NodeOut {
+            path: format!("{prefix}/ifcView/{}", view.id.0),
+            children: None,
+            attributes: attrs(
+                json!({"ifccad::ifcView":super::ifc_xref::encode_view(view, &prefix)}),
+            ),
+        });
+    }
+    for definition in &document.ifc_xref_definitions {
+        data.push(NodeOut {
+            path: format!("{prefix}/ifcXrefDefinition/{}", definition.id.0),
+            children: None,
+            attributes: attrs(json!({"ifccad::ifcXrefDefinition":
+                super::ifc_xref::encode_definition(definition, &prefix)})),
+        });
+    }
     for layer in &document.layers {
         let mut value =
             json!({"name":layer.name,"appearance":super::wire::layer(&layer.appearance,&prefix)});
@@ -588,10 +621,19 @@ pub(super) fn encode_payload(
     super::instance_clip::encode_attrs(kind, attrs);
     match kind {
         IfccadEntityKind::Xref(x) => {
-            attrs.insert("ifccad::xref".into(),json!({"source":format!("{prefix}/externalSource/{}",x.source_id.0),"transform":super::wire::block_transform(&x.transform)}));
-            if x.reference_type != IfccadXrefReferenceType::Attach {
-                attrs.get_mut("ifccad::xref").unwrap()["referenceType"] = json!(x.reference_type);
+            let mut value = json!({"transform":super::wire::block_transform(&x.transform)});
+            match x.target {
+                IfccadXrefTarget::Drawing(id) => {
+                    value["source"] = json!(format!("{prefix}/externalSource/{}", id.0));
+                }
+                IfccadXrefTarget::IfcView(id) => {
+                    value["ifcDefinition"] = json!(format!("{prefix}/ifcXrefDefinition/{}", id.0));
+                }
             }
+            if x.reference_type != IfccadXrefReferenceType::Attach {
+                value["referenceType"] = json!(x.reference_type);
+            }
+            attrs.insert("ifccad::xref".into(), value);
         }
         IfccadEntityKind::Table(table) => {
             attrs.insert("ifccad::geom::placement".into(), json!(table.placement));

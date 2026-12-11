@@ -55,6 +55,7 @@ pub fn drawing() -> IfccadDocument {
         label: Default::default(),
         overrides: Default::default(),
         associations: vec![],
+        ifc_xref_anchors: vec![],
     }));
     d.model.entities = vec![IfccadEntity::Native(e)];
     d.id_counters.next_entity_id = DIMENSION + 1;

@@ -9,7 +9,7 @@ use serde_json::Value;
 #[test]
 fn capabilities_identify_the_selected_native_contract() {
     let caps = viewer::document_capabilities();
-    assert_eq!(caps["ifccad"]["profileVersion"], "0.14.0");
+    assert_eq!(caps["ifccad"]["profileVersion"], "0.15.0");
     assert_eq!(caps["ifccad"]["cborMappingRevision"], 14);
     let pins: Value =
         serde_json::from_str(include_str!("../../../format-explorer/ocs-source.json")).unwrap();

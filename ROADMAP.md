@@ -200,22 +200,24 @@ tested workflows.
   cuts only cycle-closing relationships for the session. Source editing,
   grip/undo/redo, automatic refresh, root-only offline save and strict physical
   CAD/native readback passed on the paired candidate. Document #32 and Studio
-  #3651 are merged with the official Document pin. Release2026.48.0 and the publicExplorer integrate those official merges;
-  the placement candidate below is a separate unpublished draft.
+  #3651 are merged with the official Document pin. Release 2026.48.0 and
+  Explorer integrated those official merges.
   See [external sources](docs/external-sources.md).
-  Slice A stages placement/ownership and slice B stages shared SHX/font, CTB/STB
-  and table-file sources in the unpublished14/14 draft. Placement-A profile13
-  was distributed by OCS v2026.48 and remains fixed. Slice C locally qualifies
+  Release 2026.50.0 combines placement and ownership, shared SHX/font, CTB/STB
+  and table-file sources, and the shared instance clip in profile 0.14.0.
+  The earlier placement contract in profile 0.13.0 was distributed by OCS
+  v2026.48 and remains fixed. The paired implementation qualifies
   shared [instance clips](docs/instance-clips.md) on XREFs and
   ordinary block instances, with explicit CAD preservation/loss rules and existing
   OCS editing, including source reload, native save and native/WASM checks.
-  The profile14/current-main development pair passed native and Document final
-  qualification; public pins and downstream application qualification remain
-  required before release/Explorer integration.
-  They share one combined release/Explorer integration after the
-  required reviews and final checks. A new full3D renderer is outside slice C.
   Native Bind, automatic CAD source conversion and complete
   reference archives remain later bounded workflows.
+- **IFC XREF compatibility.** The profile 0.15.0 / CBOR 15 development slice
+  preserves direct Model IFC references from the OCS DWG/DXF workflow,
+  including the view recipe, accepted comparison packet and supported line
+  anchors. Its exit check covers strict native and CAD readback, OCS reload,
+  and the Windows editing and undo workflow on the paired candidate.
+  Editable generated IFC views require a separate native update contract.
 - **Dynamic-block retention.** Define which dependent records must survive in a
   representative drawing and verify their retention through save and reopen
   and CAD exchange. This depends on the preservation design and codec support.

@@ -28,7 +28,7 @@ fn xref_document() -> IfccadDocument {
     entity.id = d.id_counters.allocate_entity_id().unwrap();
     entity.kind = IfccadEntityKind::Xref(IfccadXref {
         clip: None,
-        source_id: d.external_sources[0].id,
+        target: IfccadXrefTarget::Drawing(d.external_sources[0].id),
         transform: IfccadBlockTransform {
             placement: IfccadPlacement {
                 origin: [10000., 5000., 0.],

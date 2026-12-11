@@ -242,6 +242,45 @@ pub(super) fn validate_dimensions(d: &IfccadDocument) -> Result<(), IfccadReport
                 return Err(fail(&where_, "source is ineligible or in another owner"));
             }
         }
+        for (i, anchor) in v.ifc_xref_anchors.iter().enumerate() {
+            let where_ = format!("{path}/ifcXrefAnchors/{i}");
+            if *owner != IfccadScopeId::Layout(d.model.id)
+                || !matches!(
+                    v.definition.kind(),
+                    DimensionKind::Linear | DimensionKind::Aligned
+                )
+                || !matches!(
+                    anchor.role,
+                    DimensionRole::FirstPoint | DimensionRole::SecondPoint
+                )
+                || !roles.insert(anchor.role)
+                || anchor.source_line_handle == 0
+            {
+                return Err(fail(
+                    &where_,
+                    "invalid IFC XREF anchor role, owner or line handle",
+                ));
+            }
+            let definition_id = owned
+                .get(&anchor.placement_entity_id)
+                .filter(|(placement_owner, _)| placement_owner == owner)
+                .and_then(|(_, placement)| placement.as_native())
+                .and_then(|placement| match &placement.kind {
+                    IfccadEntityKind::Xref(IfccadXref {
+                        target: IfccadXrefTarget::IfcView(id),
+                        ..
+                    }) => Some(*id),
+                    _ => None,
+                });
+            if !d.ifc_xref_definitions.iter().any(|definition| {
+                Some(definition.id) == definition_id && definition.continuity.is_some()
+            }) {
+                return Err(fail(
+                    &where_,
+                    "IFC anchor requires a local tracked XREF placement",
+                ));
+            }
+        }
     }
     for root in edges.keys() {
         let mut stack = vec![(*root, vec![*root])];
