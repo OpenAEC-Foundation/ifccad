@@ -122,7 +122,7 @@ checksum = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"
 
 [[package]]
 name = "browser"
-version = "2026.50.0"
+version = "2026.51.0"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "ifccad"
-version = "2026.50.0"
+version = "2026.51.0"
 dependencies = [
  "base64",
  "fpmath",
@@ -1384,7 +1384,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "viewer"
-version = "2026.50.0"
+version = "2026.51.0"
 dependencies = [
  "base64",
  "ifccad",
