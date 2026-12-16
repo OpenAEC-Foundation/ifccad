@@ -1,6 +1,6 @@
 {
   "tag": "pr-4998",
-  "commit": "ea348f65377f432b0a7c749251c7b77de2b616c3",
+  "commit": "e284fab6cace9574654e50cf57223eb660e61c81",
   "hostPatch": "webgl-annotation-text.patch",
   "repository": "https://github.com/BjornFidder/OpenCADStudio",
   "documentCommit": "e0f0d999e5be83eac260c1e65315cb80d79f6c1f",
