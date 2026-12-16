@@ -16,6 +16,8 @@ test('viewer checkout, cache and attribution use the same fixed candidate commit
  assert.ok(workflow.includes('repository: '+new URL(pin.repository).pathname.slice(1)));
  assert.equal(pin.upstreamPullRequest,'https://github.com/HakanSeven12/OpenCADStudio/pull/4998');
  assert.ok(workflow.includes('ref: '+pin.commit));
+ const hostJob=workflow.split('  ocs:\n')[1]?.split('  checks:\n')[0];
+ assert.ok(hostJob.includes('RUSTUP_TOOLCHAIN: '+pin.hostToolchain),'the host must override the ancestor workspace toolchain pin');
  assert.ok(workflow.includes('key: ocs-web-'+pin.tag+'-'+pin.commit.slice(0,8)+'-linux-trunk'));
  assert.ok(workflow.includes("hashFiles('format-explorer/ocs-source.json', 'format-explorer/ocs-inputs/**', 'scripts/prepare_explorer_ocs.py'"));
  assert.ok(workflow.includes('--verify-build'));

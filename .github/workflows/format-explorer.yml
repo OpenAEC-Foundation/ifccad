@@ -95,6 +95,9 @@ jobs:
           retention-days: 7
 
   ocs:
+    env:
+      # The nested checkout must not inherit IFCCAD's processor toolchain.
+      RUSTUP_TOOLCHAIN: 1.100.1
     needs: [compatibility]
     if: needs.compatibility.outputs.explorer == 'true'
     runs-on: ubuntu-24.04
