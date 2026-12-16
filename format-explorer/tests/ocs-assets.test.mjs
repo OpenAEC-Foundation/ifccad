@@ -12,7 +12,8 @@ test('viewer checkout, cache and attribution use the same fixed candidate commit
  const pin=JSON.parse(await readFile(new URL('../ocs-source.json',import.meta.url),'utf8'));
  const workflow=await readFile(new URL('../../.github/workflows/format-explorer.yml',import.meta.url),'utf8');
  assert.match(pin.commit,/^[0-9a-f]{40}$/);
- assert.equal(pin.repository,'https://github.com/BjornFidder/OpenCADStudio');
+ assert.equal(pin.repository,'https://github.com/HakanSeven12/OpenCADStudio');
+ assert.equal(pin.documentRepository,'https://github.com/HakanSeven12/opencaddocument.git');
  assert.ok(workflow.includes('repository: '+new URL(pin.repository).pathname.slice(1)));
  assert.equal(pin.upstreamPullRequest,'https://github.com/HakanSeven12/OpenCADStudio/pull/4998');
  assert.ok(workflow.includes('ref: '+pin.commit));

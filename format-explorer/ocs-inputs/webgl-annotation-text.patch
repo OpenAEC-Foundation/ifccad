@@ -1,33 +1,22 @@
 diff --git a/crates/ocs_render/src/scene/view/render.rs b/crates/ocs_render/src/scene/view/render.rs
-index 310af3a47..f3e02874e 100644
 --- a/crates/ocs_render/src/scene/view/render.rs
 +++ b/crates/ocs_render/src/scene/view/render.rs
-@@ -2158,13 +2158,21 @@ retained_contributors={}",
+@@ -2293,6 +2293,18 @@
+                         pipeline.shared_overlays.retain(|_, part| part.strong_count() > 0);
+                     }
                  }
-             }
-             // The wires only this view shows over the shared base: a few
--            // hundred, uploaded when they change and drawn unculled.
--            match &base_wires {
--                Some((base, _)) if inner.overlay_id != base.overlay_id => {
--                    inner.upload_overlay_wires(
--                        device, queue, &base.overlay, &draw_depths, base.hidden.is_none(),
--                    );
--                    inner.upload_overlay_text(device, queue, &base.overlay_text, &base.overlay, &draw_depths);
-+            // hundred, uploaded when they change and drawn unculled. The text
-+            // split precedes device wire-tier selection, so the packed fallback
-+            // still needs standalone overlay glyphs.
-+            match &vp.arena_base {
-+                Some(base) if inner.overlay_id != base.overlay_id => {
-+                    let block_text_wires = if base_wires.is_some() {
-+                        inner.upload_overlay_wires(
-+                            device, queue, &base.overlay, &draw_depths, base.hidden.is_none(),
-+                        );
-+                        base.overlay.as_slice()
-+                    } else {
-+                        // Packed wires already include the block glyphs.
-+                        &[]
-+                    };
-+                    inner.upload_overlay_text(device, queue, &base.overlay_text, block_text_wires, &draw_depths);
-                     inner.overlay_id = base.overlay_id;
-                 }
++                None if inner.wire_const_bgl.is_none() => {
++                    // Text preparation separates these glyphs before the wire
++                    // tier is selected. Packed wires already carry block text;
++                    // keep only the standalone overlay glyphs beside them.
++                    let base = vp.arena_base.as_ref();
++                    let want = base.map_or(0, |base| base.overlay_id);
++                    if inner.overlay_id != want {
++                        let verts = base.map_or(&[][..], |base| base.overlay_text.as_slice());
++                        inner.upload_overlay_text(device, queue, verts, &[], &draw_depths);
++                        inner.overlay_id = want;
++                    }
++                }
                  None if inner.overlay_id != 0 => {
+                     inner.upload_overlay_wires(device, queue, &[], &draw_depths, false);
+                     inner.upload_overlay_text(device, queue, &[], &[], &draw_depths);

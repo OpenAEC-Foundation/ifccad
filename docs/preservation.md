@@ -84,10 +84,11 @@ Provider storage versions remain separate from native profile and CBOR mapping.
 Focused processor regressions verify physical DWG/DXF restoration of applicable
 vertex IDs and refusal of unsafe CAD downloads. Native IFCX/CBOR still retain the
 blocked supplement. The [profile 0.15 Explorer candidate](architecture/explorer-document-route.md#profile-015--cbor-15-explorer-candidate)
-pairs explicitly pinned public draft SDK/host commits. Its complete GitHub bundle
-passed current browser save/reopen, real-handle write-failure/recovery and strict
-production WASM readback on 16 December 2026; exact revisions and limits are
-recorded in the linked coverage document.
+now selects the official Document/Studio merges. Its preceding fork-pinned GitHub
+bundle passed browser save/reopen, real-handle write-failure/recovery and strict
+production WASM readback on 16 December 2026; the official pairing needs its own
+complete Explorer bundle and browser acceptance before publication. Exact
+revisions and limits are recorded in the linked coverage document.
 Merged SDK support and published Explorer support remain distinct.
 
 ### Joint Explorer qualification with the XREF slice

@@ -2,14 +2,21 @@
 
 ## Profile 0.15 / CBOR 15 Explorer candidate
 
-The current draft Explorer candidate pairs processor and host Document
-`e0f0d999e5be83eac260c1e65315cb80d79f6c1f` (Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41))
-with official codec `1b80f9769f5b5045d7c5c29337ebea76053aff15`. The host is Studio
-`1ab9f51d959d383415359ee336bc0059907298bb` (Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
-These public draft commits are pinned explicitly through their fork repositories;
-this is not an upstream release or deployment. Its native reader is `09cbd01e`;
-the processor uses workspace core `eba492a8`, whose model, schema and conformance
-contents are identical. Both implement profile 0.15 / CBOR 15.
+The current Explorer publication candidate uses official Document
+`702f37af49dfc73f7c89e1feaf29222bb384b861` (merged Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41)),
+codec `a250a04e55413ada173b854286eb86e6812d3a50` and Studio
+`0d174419993fa39a7f68de5d0df8387eb73c870e` (merged Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
+The official Studio combination passed all thirteen PR checks; its tested tree
+matches the maintainer merge. Explorer's own complete bundle and browser
+qualification on these official pins is still pending. Its explicit WebGL patch
+keeps standalone overlay glyphs on the packed-wire path without changing the
+native shared-overlay branch; it is tied to this exact Studio revision.
+
+The host native reader is `09cbd01e`; the processor uses workspace core
+`eba492a8`, whose model, schema and conformance contents are identical. Both
+implement the already published profile 0.15 / CBOR 15. No file contract changes
+are part of this integration. The following earlier browser results keep their
+original pins and are not silently attributed to the new official combination.
 
 Document exposes placed IFC source identities through the owning context and
 reserves classic POLYLINE children during construction of a fresh native import.
@@ -17,7 +24,7 @@ The checked allocator reserves those identities before other native families are
 constructed. Arbitrary existing-document reconstruction retains the complete
 handle census and its unsupported-carrier refusals. The codec's independent
 multiline-census repair is tracked in [#1397](https://github.com/hakanaktt/acadrust/pull/1397);
-it is not silently attributed to the selected official codec pin.
+the current official codec includes its merge. Earlier codec pins below do not.
 
 The built-in catalogue keeps XREF, IFC XREF and the classic supplement beside its
 existing entity examples, with explicit bundled source IDs. Native IFC recipes
@@ -26,7 +33,8 @@ The Studio candidate consumes explicitly selected IFC bytes from the tab-owned
 resource, without a process-global filename binding. Both save notices and the
 handle-only dimension notice group with occurrence counts; raw diagnostics remain.
 
-The repaired pairing passed [Explorer CI run 49778635786](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49778635786)
+The preceding fork pairing (Document `e0f0d999`, codec `1b80f976`, Studio
+`1ab9f51d`) passed [Explorer CI run 49778635786](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49778635786)
 on 16 December 2026: native audit/format/strict Clippy/workspace tests, processor
 WASM with physical CAD readback, matching app/worker production build and complete
 packaged-release checks. The source head is `14463134`; the tested merge and
