@@ -5,7 +5,7 @@
 The current draft Explorer candidate pairs processor and host Document
 `e0f0d999e5be83eac260c1e65315cb80d79f6c1f` (Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41))
 with official codec `1b80f9769f5b5045d7c5c29337ebea76053aff15`. The host is Studio
-`e284fab6cace9574654e50cf57223eb660e61c81` (Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
+`1ab9f51d959d383415359ee336bc0059907298bb` (Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
 These public draft commits are pinned explicitly through their fork repositories;
 this is not an upstream release or deployment. Its native reader is `09cbd01e`;
 the processor uses workspace core `eba492a8`, whose model, schema and conformance
