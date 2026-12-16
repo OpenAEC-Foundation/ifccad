@@ -84,7 +84,10 @@ Provider storage versions remain separate from native profile and CBOR mapping.
 Focused processor regressions verify physical DWG/DXF restoration of applicable
 vertex IDs and refusal of unsafe CAD downloads. Native IFCX/CBOR still retain the
 blocked supplement. The [profile 0.15 Explorer candidate](architecture/explorer-document-route.md#profile-015--cbor-15-explorer-candidate)
-pairs current official SDK/host pins; its browser qualification is pending.
+pairs explicitly pinned public draft SDK/host commits. Its complete GitHub bundle
+passed current browser save/reopen, real-handle write-failure/recovery and strict
+production WASM readback on 16 December 2026; exact revisions and limits are
+recorded in the linked coverage document.
 Merged SDK support and published Explorer support remain distinct.
 
 ### Joint Explorer qualification with the XREF slice
@@ -99,8 +102,10 @@ See [Explorer PR #38](https://github.com/OpenAEC-Foundation/ifccad/pull/38).
 The earlier case packet is retained locally under
 `.superpowers/shared-selection-verification/explorer-xref-preservation/`.
 Those results keep their original profile and dependency provenance. The next
-profile 0.15 candidate jointly qualifies IFC-XREF and Polyline2D supplements;
-a new bundle cannot inherit a browser pass solely from merged SDK support.
+profile 0.15 candidate jointly qualified IFC-XREF and Polyline2D supplements
+through its own exact GitHub-built bundle, including source-backed IFC reload and
+blocked supplement ownership in ModelSpace, two PaperSpace layouts and a nested
+block. This does not transfer a browser pass to other dependency pairings.
 Publication still requires separate authorization.
 
 ## Purpose and boundaries

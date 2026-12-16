@@ -26,17 +26,33 @@ The Studio candidate consumes explicitly selected IFC bytes from the tab-owned
 resource, without a process-global filename binding. Both save notices and the
 handle-only dimension notice group with occurrence counts; raw diagnostics remain.
 
-Final CI and browser qualification of these repaired pins remains pending in the
-draft PRs. The preceding Document `27741d2` / codec `6d02a92` / Studio `2c61a41c`
-bundle passed Polyline2D save/reopen through IFCX and CBOR in ModelSpace, two
-PaperSpace layouts and a nested block, including exact blocked supplement
-retention. A real OPFS lock failure kept the tab/context and a subsequent save
-and reopen succeeded. Its picker UI was substituted, so this is not an OS
-permission-dialog test. Its duplicate save-notice fix was also checked in the
-browser, with A restored and B retained after confirmation and fresh reopen.
-Those results retain their original source pins; they do not qualify the new
-combined catalogue or source-backed IFC reload by themselves.
-The profile 0.14 evidence below retains its original pins.
+The repaired pairing passed [Explorer CI run 49778635786](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49778635786)
+on 16 December 2026: native audit/format/strict Clippy/workspace tests, processor
+WASM with physical CAD readback, matching app/worker production build and complete
+packaged-release checks. The source head is `14463134`; the tested merge and
+browser bundle are `d008ce8a3328d6686f6ffc4f84188741603e9117`. The host uses Rust
+1.100.1 and the processor 1.98.0. Document's final platform, Clippy and WASM suites
+also passed. Studio's separate PR CI remains authoritative for its platform gates;
+its later `aab1760b` changes only an excluded test module, not this production bundle.
+
+Background-browser acceptance used that exact GitHub artifact. The catalogue has
+only its established catalogue and house menu entries; the DWG floor plan and two
+IFC walls load inside their cards. Saving and fresh reopening retains the authored
+source identities, IFC recipe/continuity packet and classic Polyline2D vertex IDs
+17/0/23 and thickness. Source-backed IFC reload retains the dimension anchors and
+coexists with supplements through IFCX and CBOR. Four owner cases cover ModelSpace,
+two PaperSpace layouts and a nested block: A restores and blocked B retains its
+exact supplement, current native data and original owner after save/reopen.
+
+A real OPFS handle and exclusive write lock exercised failed in-place saving,
+download fallback, retained tab/context, recovery and fresh reopening. A source
+edit and grip operation with undo/redo retain source IDs and current values. The
+picker UI was substituted; this is not an OS permission-dialog test. Visible save
+notices group four classic occurrences and two handle-only dimension occurrences.
+All fourteen accepted browser outputs pass strict readback through the artifact's
+production WASM reader. The development viewer now serves this verified artifact;
+no public deployment or release is implied. Earlier bundle and profile 0.14
+results below retain their original source pins.
 
 Ordinary classic Polyline2D uses native editable planar geometry plus a provider
 supplement for source form and vertex IDs. Current geometry and common properties
