@@ -34,6 +34,20 @@ class HostDependencies(unittest.TestCase):
             prepare.validate_packages(self.packages, self.pins)
 
 
+class SharedDocumentPins(unittest.TestCase):
+    def test_every_alias_is_pinned_without_changing_features(self):
+        source = ('document = { package = "opencaddocument", git = "https://old.test/doc", rev = "old", features = ["serde"] }\n'
+                  'codec = { package = "opencaddocument", git = "https://old.test/doc", rev = "old", features = ["mline-pilot"] }\n'
+                  'other = { version = "1" }\n')
+        output, count = prepare.pin_document_dependencies(source, dict(documentRepository="https://new.test/doc", documentCommit="new"))
+        self.assertEqual(count, 2)
+        self.assertEqual(output.count('git = "https://new.test/doc"'), 2)
+        self.assertEqual(output.count('rev = "new"'), 2)
+        self.assertIn('features = ["serde"]', output)
+        self.assertIn('features = ["mline-pilot"]', output)
+        self.assertIn('other = { version = "1" }', output)
+
+
 class ResourceCodecPatch(unittest.TestCase):
     def test_resource_codec_patch_is_exact_and_idempotent(self):
         pins = dict(codecRepository='https://github.com/BjornFidder/opencadcodec.git', codecCommit='4018037daf8fd3e40aa1aa6455b80232849a2756')

@@ -22,3 +22,7 @@ legacy/ocdraw/reproduction/selected-codec.patch -whitespace
 # Historical converter hashes use raw Git bytes, independent of checkout EOLs.
 legacy/ifccad-convert/** -text whitespace=cr-at-eol
 legacy/ifccad-convert/reference/patches/**/*.patch -whitespace
+
+# CI bundle provenance uses these exact frozen bytes on every checkout.
+format-explorer/ocs-inputs/Cargo.lock text eol=lf
+format-explorer/ocs-inputs/*.patch text eol=lf

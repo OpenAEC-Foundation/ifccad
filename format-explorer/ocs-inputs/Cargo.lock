@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "OpenCADStudio"
-version = "2026.49.0"
+version = "2026.51.0"
 dependencies = [
  "aes",
  "allsorts-azul",
@@ -28,7 +28,6 @@ dependencies = [
  "glam 0.34.3",
  "hayro",
  "i18n-embed",
- "i18n-embed-fl",
  "iced",
  "iced_aw",
  "iced_core",
@@ -66,6 +65,7 @@ dependencies = [
  "ocs_save",
  "ocs_session",
  "ocs_solid",
+ "ocs_survey",
  "ocs_ui",
  "open",
  "opencaddocument",
@@ -118,9 +118,9 @@ dependencies = [
 
 [[package]]
 name = "ab_glyph"
-version = "0.2.32"
+version = "0.2.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "01c0457472c38ea5bd1c3b5ada5e368271cb550be7a4ca4a0b4634e9913f6cc2"
+checksum = "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9"
 dependencies = [
  "ab_glyph_rasterizer",
  "owned_ttf_parser",
@@ -135,7 +135,7 @@ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 [[package]]
 name = "acadrust"
 version = "0.6.9"
-source = "git+https://github.com/hakanaktt/acadrust.git?rev=a5276862ad93bd522ed52679bb3f2974e3b2985b#a5276862ad93bd522ed52679bb3f2974e3b2985b"
+source = "git+https://github.com/hakanaktt/acadrust.git?rev=1b80f9769f5b5045d7c5c29337ebea76053aff15#1b80f9769f5b5045d7c5c29337ebea76053aff15"
 dependencies = [
  "anyhow",
  "bitflags 2.13.2",
@@ -744,12 +744,12 @@ dependencies = [
 [[package]]
 name = "bim-drawing"
 version = "0.1.0"
-source = "git+https://github.com/OpenAEC-Foundation/open-bim-drawing.git?rev=ebd7900cfc43a042a75a3447d309b2c12f3a895a#ebd7900cfc43a042a75a3447d309b2c12f3a895a"
+source = "git+https://github.com/OpenAEC-Foundation/open-bim-drawing.git?rev=05015504cf77388f816517fa16ec1ad46b2d586e#05015504cf77388f816517fa16ec1ad46b2d586e"
 
 [[package]]
 name = "bim-drawing-ifc"
 version = "0.1.0"
-source = "git+https://github.com/OpenAEC-Foundation/open-bim-drawing.git?rev=ebd7900cfc43a042a75a3447d309b2c12f3a895a#ebd7900cfc43a042a75a3447d309b2c12f3a895a"
+source = "git+https://github.com/OpenAEC-Foundation/open-bim-drawing.git?rev=05015504cf77388f816517fa16ec1ad46b2d586e#05015504cf77388f816517fa16ec1ad46b2d586e"
 dependencies = [
  "bim-drawing",
  "ifc-lite-core",
@@ -1022,12 +1022,13 @@ dependencies = [
 
 [[package]]
 name = "calamine"
-version = "0.38.0"
+version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f431b67cba6122a1f7d26b7adafc71bbdf07026095fe811f5efc025d8748e1d8"
+checksum = "553a225397137420dc7aac65d854e91063d61a311e642b5ab1ab65e4219418cb"
 dependencies = [
  "atoi_simd",
  "byteorder",
+ "cfb",
  "codepage",
  "encoding_rs",
  "fast-float2",
@@ -1104,6 +1105,17 @@ dependencies = [
  "jobserver",
  "libc",
  "shlex",
+]
+
+[[package]]
+name = "cfb"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e248fafff4fe4ec504973c4f6789f29f1b5d5131f2999949abba8e661275d197"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
 ]
 
 [[package]]
@@ -1607,7 +1619,7 @@ checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 [[package]]
 name = "dpi"
 version = "0.1.1"
-source = "git+https://github.com/iced-rs/winit.git?rev=05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed#05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed"
+source = "git+https://github.com/HakanSeven12/winit.git?rev=de4ce85bb064fe7aa471134a60d9375b6fd39b0c#de4ce85bb064fe7aa471134a60d9375b6fd39b0c"
 
 [[package]]
 name = "dtor"
@@ -2672,6 +2684,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e5e5f2b3de970707fc22fd956d8f44211602939d5e4588603afa919cb7b3740"
 dependencies = [
  "fearless_simd 1.2.0",
+ "image",
+ "moxcms",
 ]
 
 [[package]]
@@ -2793,27 +2807,7 @@ dependencies = [
  "sys-locale",
  "thiserror 1.0.69",
  "unic-langid",
- "walkdir",
  "web-sys",
-]
-
-[[package]]
-name = "i18n-embed-fl"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "602e6bd30c3db2749e13e38b363a3d98d9d41de1d8de7a79c31bb69e45b47cda"
-dependencies = [
- "find-crate",
- "fluent",
- "fluent-syntax",
- "i18n-config",
- "i18n-embed",
- "proc-macro-error3",
- "proc-macro2",
- "quote",
- "strsim",
- "syn 2.0.119",
- "unic-langid",
 ]
 
 [[package]]
@@ -2916,7 +2910,7 @@ checksum = "048af31de955890c62a8506fec511335a5089e91e1c516537add16f96c507d84"
 [[package]]
 name = "iced"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_core",
  "iced_debug",
@@ -2945,7 +2939,7 @@ dependencies = [
 [[package]]
 name = "iced_core"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "bitflags 2.13.2",
  "bytes",
@@ -2963,7 +2957,7 @@ dependencies = [
 [[package]]
 name = "iced_debug"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_core",
  "iced_futures",
@@ -2985,7 +2979,7 @@ dependencies = [
 [[package]]
 name = "iced_futures"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "futures",
  "iced_core",
@@ -2999,7 +2993,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -3020,7 +3014,7 @@ dependencies = [
 [[package]]
 name = "iced_program"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_graphics",
  "iced_runtime",
@@ -3029,7 +3023,7 @@ dependencies = [
 [[package]]
 name = "iced_renderer"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_graphics",
  "iced_tiny_skia",
@@ -3041,7 +3035,7 @@ dependencies = [
 [[package]]
 name = "iced_runtime"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "bytes",
  "iced_core",
@@ -3052,7 +3046,7 @@ dependencies = [
 [[package]]
 name = "iced_selector"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_core",
 ]
@@ -3060,7 +3054,7 @@ dependencies = [
 [[package]]
 name = "iced_test"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_futures",
  "iced_program",
@@ -3076,7 +3070,7 @@ dependencies = [
 [[package]]
 name = "iced_tiny_skia"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "bytemuck",
  "cosmic-text",
@@ -3093,7 +3087,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -3113,7 +3107,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "iced_renderer",
  "iced_runtime",
@@ -3128,7 +3122,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.15.0-dev"
-source = "git+https://github.com/HakanSeven12/iced.git?rev=e93fabf5630df105f1ed6a33af2d6c59ac18af4b#e93fabf5630df105f1ed6a33af2d6c59ac18af4b"
+source = "git+https://github.com/HakanSeven12/iced.git?rev=0f01b1598037c2b92c48d7f2da952728222640ce#0f01b1598037c2b92c48d7f2da952728222640ce"
 dependencies = [
  "arboard",
  "iced_debug",
@@ -3310,8 +3304,8 @@ dependencies = [
 
 [[package]]
 name = "ifccad"
-version = "2026.48.0"
-source = "git+https://github.com/OpenAEC-Foundation/ifccad.git?rev=d9bc5b2da2d48d587d351cdb2575fdb71ba28610#d9bc5b2da2d48d587d351cdb2575fdb71ba28610"
+version = "2026.50.0"
+source = "git+https://github.com/OpenAEC-Foundation/ifccad.git?rev=09cbd01eda99254665c714afe252366483751b2d#09cbd01eda99254665c714afe252366483751b2d"
 dependencies = [
  "base64 0.22.1",
  "fpmath",
@@ -4871,7 +4865,6 @@ dependencies = [
  "fluent-syntax",
  "fontdb",
  "i18n-embed",
- "i18n-embed-fl",
  "iced",
  "js-sys",
  "jsonschema 0.63.1",
@@ -4897,6 +4890,7 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "windows-sys 0.61.2",
+ "wl-clipboard-rs",
  "x11rb 0.14.0",
 ]
 
@@ -4910,7 +4904,6 @@ dependencies = [
  "fontdb",
  "glam 0.34.3",
  "hayro",
- "i18n-embed-fl",
  "iced",
  "image",
  "inventory",
@@ -4926,6 +4919,7 @@ dependencies = [
  "ocs_save",
  "ocs_session",
  "ocs_solid",
+ "ocs_tin",
  "open",
  "opencaddocument",
  "opencadgraph",
@@ -4966,12 +4960,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "ocs_ifc"
+version = "0.1.0"
+dependencies = [
+ "bim-drawing",
+ "bim-drawing-ifc",
+ "getrandom 0.4.3",
+ "log",
+ "opencaddocument",
+ "serde_json",
+ "sha2 0.11.1",
+]
+
+[[package]]
 name = "ocs_io"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "bim-drawing",
- "bim-drawing-ifc",
  "bincode",
  "dwg-thumbnailer",
  "encoding_rs",
@@ -4980,12 +4986,12 @@ dependencies = [
  "getrandom 0.4.3",
  "glam 0.34.3",
  "hayro",
- "i18n-embed-fl",
  "iced_core",
  "iced_runtime",
  "image",
  "js-sys",
  "kurbo 0.13.1",
+ "libc",
  "log",
  "lopdf",
  "objc2 0.5.3",
@@ -4993,6 +4999,7 @@ dependencies = [
  "objc2-foundation 0.2.2",
  "ocs_base",
  "ocs_geom",
+ "ocs_ifc",
  "ocs_model",
  "ocs_plugin_api",
  "ocs_save",
@@ -5033,6 +5040,7 @@ dependencies = [
  "ocs_commands",
  "ocs_io",
  "ocs_model",
+ "ocs_plugin_api",
  "ocs_render",
  "serde",
  "serde_json",
@@ -5056,7 +5064,7 @@ dependencies = [
  "getrandom 0.4.3",
  "glam 0.34.3",
  "hayro",
- "i18n-embed-fl",
+ "hayro-jpeg2000",
  "iced_core",
  "image",
  "inventory",
@@ -5071,6 +5079,7 @@ dependencies = [
  "ocs_geom",
  "ocs_plugin_api",
  "ocs_solid",
+ "ocs_tin",
  "opencaddocument",
  "proj4rs",
  "proj4wkt",
@@ -5082,6 +5091,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "skrifa 0.50.0",
+ "tiff",
  "tiny-skia",
  "ttf-parser",
  "unicode-bidi",
@@ -5142,7 +5152,6 @@ dependencies = [
  "getrandom 0.4.3",
  "glam 0.34.3",
  "hayro",
- "i18n-embed-fl",
  "iced",
  "image",
  "inventory",
@@ -5159,6 +5168,7 @@ dependencies = [
  "ocs_model",
  "ocs_session",
  "ocs_solid",
+ "ocs_tin",
  "opencaddocument",
  "opencadgraph",
  "parry2d-f64",
@@ -5218,6 +5228,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ocs_survey"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "roxmltree 0.21.2",
+]
+
+[[package]]
+name = "ocs_tin"
+version = "0.1.0"
+dependencies = [
+ "foldhash 0.2.0",
+]
+
+[[package]]
 name = "ocs_ui"
 version = "0.1.0"
 dependencies = [
@@ -5225,7 +5250,6 @@ dependencies = [
  "block2 0.5.1",
  "dwg-thumbnailer",
  "glam 0.34.3",
- "i18n-embed-fl",
  "iced",
  "iced_aw",
  "iced_core",
@@ -5311,7 +5335,7 @@ dependencies = [
 [[package]]
 name = "opencaddocument"
 version = "0.1.0"
-source = "git+https://github.com/HakanSeven12/opencaddocument.git?rev=2b9c8db176d2c5145f3eebc1358a75ab90df0cd1#2b9c8db176d2c5145f3eebc1358a75ab90df0cd1"
+source = "git+https://github.com/BjornFidder/opencaddocument.git?rev=e0f0d999e5be83eac260c1e65315cb80d79f6c1f#e0f0d999e5be83eac260c1e65315cb80d79f6c1f"
 dependencies = [
  "acadrust",
  "ifccad",
@@ -5320,6 +5344,8 @@ dependencies = [
  "rmp-serde",
  "serde",
  "serde_ignored",
+ "serde_json",
+ "sha2 0.11.1",
  "web-time",
 ]
 
@@ -5408,9 +5434,9 @@ checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
 name = "owned_ttf_parser"
-version = "0.25.1"
+version = "0.25.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
+checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
 dependencies = [
  "ttf-parser",
 ]
@@ -5656,15 +5682,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
-
-[[package]]
-name = "pin-utils"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13bee6c73da26345c729282832b60b0363cf3dd9f4bfd81d8551b7a1c889a113"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "piper"
@@ -5828,28 +5848,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
 dependencies = [
  "toml_edit",
-]
-
-[[package]]
-name = "proc-macro-error-attr3"
-version = "3.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e564d14133360e1ae169ffde5da25881b5fa47261665b8e5713c212c27799da"
-dependencies = [
- "proc-macro2",
- "quote",
-]
-
-[[package]]
-name = "proc-macro-error3"
-version = "3.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f0d4471b3436c22106b21913b1dda531558918ae9b7ec55d58aa84b43552233"
-dependencies = [
- "proc-macro-error-attr3",
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -6847,9 +6845,9 @@ dependencies = [
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -6881,18 +6879,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -6911,9 +6909,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -8202,14 +8200,14 @@ dependencies = [
 
 [[package]]
 name = "wasmtimer"
-version = "0.4.3"
+version = "0.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c598d6b99ea013e35844697fc4670d08339d5cda15588f193c6beedd12f644b"
+checksum = "c62b7f338e4397a45d054c15a2b36a93d57cccdda7be11a7d7b045d47b5e70ce"
 dependencies = [
  "futures",
  "js-sys",
  "parking_lot",
- "pin-utils",
+ "pin-project-lite",
  "slab",
  "wasm-bindgen",
 ]
@@ -8800,7 +8798,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.8"
-source = "git+https://github.com/iced-rs/winit.git?rev=05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed#05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed"
+source = "git+https://github.com/HakanSeven12/winit.git?rev=de4ce85bb064fe7aa471134a60d9375b6fd39b0c#de4ce85bb064fe7aa471134a60d9375b6fd39b0c"
 dependencies = [
  "ahash 0.8.13",
  "android-activity",

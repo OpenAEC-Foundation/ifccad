@@ -1,5 +1,63 @@
 # Explorer Document migration coverage
 
+## Profile 0.15 / CBOR 15 Explorer candidate
+
+The current draft Explorer candidate pairs processor and host Document
+`e0f0d999e5be83eac260c1e65315cb80d79f6c1f` (Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41))
+with official codec `1b80f9769f5b5045d7c5c29337ebea76053aff15`. The host is Studio
+`ea348f65377f432b0a7c749251c7b77de2b616c3` (Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
+These public draft commits are pinned explicitly through their fork repositories;
+this is not an upstream release or deployment. Its native reader is `09cbd01e`;
+the processor uses workspace core `eba492a8`, whose model, schema and conformance
+contents are identical. Both implement profile 0.15 / CBOR 15.
+
+Document exposes placed IFC source identities through the owning context and
+reserves classic POLYLINE children during construction of a fresh native import.
+The checked allocator reserves those identities before other native families are
+constructed. Arbitrary existing-document reconstruction retains the complete
+handle census and its unsupported-carrier refusals. The codec's independent
+multiline-census repair is tracked in [#1397](https://github.com/hakanaktt/acadrust/pull/1397);
+it is not silently attributed to the selected official codec pin.
+
+The built-in catalogue keeps XREF, IFC XREF and the classic supplement beside its
+existing entity examples, with explicit bundled source IDs. Native IFC recipes
+and packets are retained offline; actual visible projection requires its source.
+The Studio candidate consumes explicitly selected IFC bytes from the tab-owned
+resource, without a process-global filename binding. Both save notices and the
+handle-only dimension notice group with occurrence counts; raw diagnostics remain.
+
+Final CI and browser qualification of these repaired pins remains pending in the
+draft PRs. The preceding Document `27741d2` / codec `6d02a92` / Studio `2c61a41c`
+bundle passed Polyline2D save/reopen through IFCX and CBOR in ModelSpace, two
+PaperSpace layouts and a nested block, including exact blocked supplement
+retention. A real OPFS lock failure kept the tab/context and a subsequent save
+and reopen succeeded. Its picker UI was substituted, so this is not an OS
+permission-dialog test. Its duplicate save-notice fix was also checked in the
+browser, with A restored and B retained after confirmation and fresh reopen.
+Those results retain their original source pins; they do not qualify the new
+combined catalogue or source-backed IFC reload by themselves.
+The profile 0.14 evidence below retains its original pins.
+
+Ordinary classic Polyline2D uses native editable planar geometry plus a provider
+supplement for source form and vertex IDs. Current geometry and common properties
+remain authoritative. A failed edit-safety condition blocks replay and retains
+the supplement on its original owner. The stateless CAD download refuses such
+blocked supplements; the preserving host session retains them across native saves.
+
+IFC-XREF inspection links a placement to its definition, view and STEP source.
+Its source picker accepts `.ifc`; source selection binds session bytes without
+rewriting the authored location. An offline native file carries its saved view
+and continuity packet. Source reconstruction, reload, dimension continuity and
+preservation coexistence require the actual host tests; inspector navigation
+alone does not qualify those flows.
+
+The selected codec audit found no carrier-field changes for LINE, MLINE,
+Polyline2D or LWPolyline. The INSERT change is an API refactor. The newly exposed
+current plot-style handle is not mapped as a drawing default; physical MTEXT
+frame-record layout and retained paragraph codes do not expand semantic coverage.
+New proxy/civil APIs are outside this contribution. This bounded audit is not a
+claim that every public codec field is represented in IFCCAD.
+
 ## IFC XREF development pair for profile 0.15.0 / CBOR 15
 
 The native draft stores a shared STEP-IFC source, a downward plan recipe and

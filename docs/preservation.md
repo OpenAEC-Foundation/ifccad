@@ -13,9 +13,9 @@ plus the explicit Dimension text-position repair; viewport repairs are upstream.
 The [current audit](geometry/opencadcodec-update-2026-10-16.md) supersedes dated
 pin/transport limitations below, including paper grid and DXF ShadePlot gates.
 
-The deployed Explorer route uses bounded LINE/MLINE selection and MLINE
-preservation in ModelSpace, PaperSpace and existing local block definitions,
-including nested definitions. Document PRs [#19](https://github.com/HakanSeven12/opencaddocument/pull/19)
+The profile 0.14 Explorer route qualifies MLINE and the bounded RAY/XLINE
+preservation families. Its owner scopes include ModelSpace, PaperSpace and
+existing local block definitions, including nested definitions. Document PRs [#19](https://github.com/HakanSeven12/opencaddocument/pull/19)
 and [#27](https://github.com/HakanSeven12/opencaddocument/pull/27), and
 Studio [#2957](https://github.com/HakanSeven12/OpenCADStudio/pull/2957), are merged.
 The typed-spline pilots below describe the archived routes. Further entity
@@ -30,8 +30,7 @@ The generic typed-selection foundation is merged in Document
 RAY/XLINE adapter follow-up is merged as
 [#36](https://github.com/HakanSeven12/opencaddocument/pull/36). It uses the
 existing IFCCAD preservation contract; it does not add native RAY/XLINE entities.
-That contribution and its qualification do not change the deployed Explorer
-coverage stated above.
+See the joint Explorer qualification below for its profile 0.14 integration.
 
 The agreed expansion direction is to reuse the existing typed entity data and
 centralize dependency handling. Capture, durable storage and reconstruction
@@ -52,31 +51,57 @@ copying, associative graphs, XDATA/dictionaries, dynamic blocks, raw records and
 private/shared codec storage need separate coverage. Source-byte exclusions
 already reported by typed capture remain explicit. Expanding DocumentSelection
 does not automatically enable new IFCCAD preservation families or qualify a new
-Explorer build. Deployed Explorer coverage remains the bounded route above;
-merged Document support and its pending Explorer qualification are distinct.
+Explorer build. Each family needs evidence from the exact integration that ships it.
+
+### Classic POLYLINE selection and supplements
+
+The current native-import repair is proposed in Document
+[#41](https://github.com/HakanSeven12/opencaddocument/pull/41). It reserves required
+classic child handles with the checked allocator while the CAD document is still
+constructor-owned, before native entity/resource construction. Later construction
+uses the same monotonic allocator, so these child IDs cannot be reissued. The
+private reservation is consumed once by guarded restoration; this does not waive
+the handle census for reconstruction in arbitrary existing CAD documents.
+Final integration evidence belongs to the exact candidate in the coverage document.
+
+
+The ordinary classic 2D POLYLINE selection and adapter contributions are merged,
+including Document [#40](https://github.com/HakanSeven12/opencaddocument/pull/40)
+and the Studio consumer [#4910](https://github.com/HakanSeven12/OpenCADStudio/pull/4910).
+Selection handles VERTEX/SEQEND identities explicitly. The adapter retains source
+form and vertex IDs beside the existing editable native PlanarPolyline. Fitted
+and mesh polylines, raw records and unavailable original width-default presence
+remain outside this contribution.
+
+The existing envelope's Supplement role carries an inline provider payload with
+a soft binding to the native entity. Current geometry and common properties stay
+authoritative. The provider replays source form and IDs only when the explicit
+edit-safety condition permits it. Otherwise it retains the supplement without
+replay, including in PaperSpace and existing local block definitions. No native
+entity kind or file-contract revision was added for this adapter contribution.
+Provider storage versions remain separate from native profile and CBOR mapping.
+
+Focused processor regressions verify physical DWG/DXF restoration of applicable
+vertex IDs and refusal of unsafe CAD downloads. Native IFCX/CBOR still retain the
+blocked supplement. The [profile 0.15 Explorer candidate](architecture/explorer-document-route.md#profile-015--cbor-15-explorer-candidate)
+pairs current official SDK/host pins; its browser qualification is pending.
+Merged SDK support and published Explorer support remain distinct.
 
 ### Joint Explorer qualification with the XREF slice
 
-Decision, 3 December 2026: integrate and qualify the merged RAY/XLINE
-preservation contribution in the same final Explorer step as XREF placement,
-shared sources and XCLIP. Their individual review statuses remain distinct;
-joint qualification does not reopen merged contributions. Hakan is expected to
-handle Studio's normal Document pin update;
-do not open a duplicate pin-only Studio PR from this preservation task.
+The profile 0.14 Explorer contribution paired RAY/XLINE preservation with XREF
+placement, shared sources and XCLIP. Its combined browser fixture loaded two
+nested XREF sources and eight clip filters. Grip editing, undo, redo and
+save/reopen retained all eight blocked roots, their owners, records and backings.
+Source registration and the three instance transforms matched the input.
+See [Explorer PR #38](https://github.com/OpenAEC-Foundation/ifccad/pull/38).
 
-Prepare the cases now. Once the XREF slice and official downstream pins are ready,
-freeze one compatible native/Document/codec/Studio/Explorer combination and qualify
-the processor and embedded host together. Keep preservation, XREF and their
-coexistence assertions separately identifiable in that candidate. Reuse valid
-Document evidence when all relevant inputs match; old host/browser results do
-not qualify a changed pair. A standalone preservation Explorer build or deployment
-is not planned before this joint step. Publication still needs separate authority.
-
-The local case packet is
-`.superpowers/shared-selection-verification/explorer-xref-preservation/README.md`;
-the execution recipe is
-`docs/superpowers/plans/2026-12-03-explorer-xref-preservation-qualification.md`.
-Prepared inputs and packet checks are not executed integration evidence.
+The earlier case packet is retained locally under
+`.superpowers/shared-selection-verification/explorer-xref-preservation/`.
+Those results keep their original profile and dependency provenance. The next
+profile 0.15 candidate jointly qualifies IFC-XREF and Polyline2D supplements;
+a new bundle cannot inherit a browser pass solely from merged SDK support.
+Publication still requires separate authorization.
 
 ## Purpose and boundaries
 

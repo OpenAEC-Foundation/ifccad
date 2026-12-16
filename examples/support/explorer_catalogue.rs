@@ -6,6 +6,8 @@ use std::f64::consts::{FRAC_PI_2, PI};
 mod annotations;
 #[path = "explorer_leaders.rs"]
 mod leaders;
+#[path = "explorer_references.rs"]
+mod references;
 
 pub struct Sample {
     pub title: &'static str,
@@ -74,7 +76,7 @@ pub const SAMPLES: &[Sample] = &[
     },
     Sample {
         title: "Planar polyline",
-        note: "Open, closed, bulged / Z=0 / thickness 15",
+        note: "Native + classic POLYLINE supplement / thickness 15",
         draw: |d, x, y| {
             d.poly(
                 MODEL,
@@ -331,6 +333,16 @@ pub const SAMPLES: &[Sample] = &[
                 });
             }
         },
+    },
+    Sample {
+        title: "XREF",
+        note: "Small floor plan / DWG source",
+        draw: references::drawing,
+    },
+    Sample {
+        title: "IFC XREF",
+        note: "Two walls / saved plan / 1:125",
+        draw: references::ifc,
     },
 ];
 
@@ -747,6 +759,7 @@ pub fn build_with_samples(samples: &[Sample]) -> Result<Vec<u8>> {
     let bytes = d.finish("explorer-entity-catalogue")?;
     let mut document = ifccad::load_ifccad_bytes(&bytes, Default::default())?.into_document();
     leaders::append(&mut document, &leader_samples)?;
+    references::classic_polyline(&mut document)?;
     let encoded = ifccad::encode_ifccad_document(&document)?;
     super::consistency::normalize(&serde_json::from_slice(encoded.bytes())?)
 }

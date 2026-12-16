@@ -222,3 +222,46 @@ test('CBOR and Zstd files use the native IFCCAD route',async()=>{
   assert.equal(requests.at(-1).kind,'ifccad');assert.equal(requests.at(-1).name,name);
  }
 });
+
+
+test('curated catalogue binds only its explicitly supplied DWG source to the opened drawing',async()=>{
+ const elements=new Map(),loaded=[],statuses=[],curated=[];
+ const element=id=>{if(!elements.has(id))elements.set(id,{hidePopover(){},disabled:false,textContent:'',hidden:true,value:'',files:[],append(){}});return elements.get(id);};
+ const preview={clear(){},setSource(){},updateSource(){},cancel(){},show(){},hide(){},select:async()=>{},async loadExternalSource(id,file){loaded.push({id,name:file.name,bytes:Array.from(new Uint8Array(await file.arrayBuffer()))});return {sourceStatus:'Loaded'};}};
+ const code=(await readFile(new URL('../src/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'').replace('client=createFileClient()', 'client=withNativeSnapshot(createFileClient())');
+ const context=vm.createContext({nativeExportRequest,withNativeSnapshot,initializeWorkspace:()=>({...initializeWorkspace(),state:{tab:'overview'},setExternalSourceStatus(id,status){statuses.push({id,status});}}),conversionOptions,examples:curated,ifccadEncoding,...cadFormats,...hatchExport,document:{getElementById:element,createElement:()=>({})},createFileClient:()=>({async open(){return {validation:{strictAvailable:true}};}}),initializeCadPreview:()=>preview,AbortController,fetch:async path=>({ok:true,arrayBuffer:async()=>Uint8Array.from(path.endsWith('.dwg')?[65,67,49,48,51,50]:[1,2]).buffer})});
+ vm.runInContext(code,context);
+ curated.push({format:'IFCCAD',name:'Entity catalogue',path:'examples/ifccad/entities.ifccad',sources:[{sourceId:'2',path:'examples/ifccad/catalogue-source.dwg'}]});
+ await vm.runInContext('openExample("examples/ifccad/entities.ifccad")',context);
+ assert.deepEqual(loaded,[{id:'2',name:'catalogue-source.dwg',bytes:[65,67,49,48,51,50]}]);
+ assert.equal(statuses.at(-1)?.status.status,'Loaded');
+});
+
+
+test('a late bundled catalogue source cannot bind to a newer drawing',async()=>{
+ const elements=new Map(),loaded=[],curated=[];
+ const element=id=>{if(!elements.has(id))elements.set(id,{hidePopover(){},disabled:false,textContent:'',hidden:true,value:'',files:[],append(){}});return elements.get(id);};
+ let sourceRequested,replySource;const requested=new Promise(resolve=>{sourceRequested=resolve;});
+ const preview={clear(){},setSource(){},updateSource(){},cancel(){},show(){},hide(){},select:async()=>{},async loadExternalSource(...args){loaded.push(args);return {sourceStatus:'Loaded'};}};
+ const code=(await readFile(new URL('../src/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'').replace('client=createFileClient()', 'client=withNativeSnapshot(createFileClient())');
+ const context=vm.createContext({nativeExportRequest,withNativeSnapshot,initializeWorkspace:()=>({...initializeWorkspace(),state:{tab:'overview'},setExternalSourceStatus(){}}),conversionOptions,examples:curated,ifccadEncoding,...cadFormats,...hatchExport,document:{getElementById:element,createElement:()=>({})},createFileClient:()=>({async open(){return {validation:{strictAvailable:true}};}}),initializeCadPreview:()=>preview,AbortController,fetch:async path=>{if(path.endsWith('.dwg')){sourceRequested();return new Promise(resolve=>{replySource=resolve;});}return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};}});
+ vm.runInContext(code,context);
+ curated.push({format:'IFCCAD',path:'examples/ifccad/entities.ifccad',sources:[{sourceId:'2',path:'examples/ifccad/catalogue-source.dwg'}]});
+ const pending=vm.runInContext('openExample("examples/ifccad/entities.ifccad")',context);
+ await requested;
+ context.nextFile={name:'my-drawing.ifccad',size:1,arrayBuffer:async()=>new ArrayBuffer(1)};
+ await vm.runInContext('openFile(nextFile)',context);
+ replySource({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)});await pending;
+ assert.deepEqual(loaded,[],'old example bytes must never be supplied to the current user drawing');
+});
+
+
+test('curated reference assets keep both drawing and IFC source IDs explicit',async()=>{
+ const {examples:catalogueExamples}=await import('../src/examples.mjs');
+ const catalogue=catalogueExamples.find(example=>example.name==='Entity catalogue');
+ assert.deepEqual(catalogue.sources,[
+  {sourceId:'2',path:'examples/ifccad/catalogue-source.dwg'},
+  {sourceId:'3',path:'examples/ifccad/building.ifc'},
+ ]);
+ for(const source of catalogue.sources)assert.ok(catalogue.assets.includes(source.path));
+});

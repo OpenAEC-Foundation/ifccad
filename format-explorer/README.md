@@ -16,9 +16,9 @@ DXF/DWG export. Changing CAD output format/version does not repeat CAD import.
 
 Document structure, authored draw order, composed storage nodes, source
 contributions, stored values, relationships and full-width string identities
-remain available. The three curated examples are documented in
+remain available. The two curated examples are documented in
 [examples](../examples/README.md). Explorer serves them as `entities.ifccad`,
-`house.ifccad` and `xrefs.ifccad` with the original IFCX JSON contents. The Studio tab uses
+`house.ifccad` with the original IFCX JSON contents. The Studio tab uses
 the same example filename. Dutch/English,
 pane navigation, bounded lists, search, layer filters and settings remain local
 application state.
@@ -55,13 +55,32 @@ Dirty Studio original/generated tabs survive source/preview replacement. Camera
 and session survive pane navigation. Restarting the viewer is an explicit action.
 Cancellation and source changes invalidate late results and selection observations.
 
-External drawing sources appear as a separate inspector collection. The XREF
-example has DWG, DXF and IFCCAD roots, plus a native nested Attach/Overlay detail.
-Choose source files explicitly; nested choices carry their owning resource and
-source ID. A supplied resource can be reused explicitly, including the current
-drawing. Equal filenames do not bind unrelated sources. Cycle diagnostics and
-loaded geometry belong to the viewer session; authored locations stay unchanged.
-Typed non-DWG sources refuse CAD delivery until converted externally to DWG.
+External sources remain inspectable as drawing-local resources. The entity
+catalogue includes one simple DWG-XREF card and an IFC-XREF card with a two-wall
+saved plan. Its existing planar-polyline card pairs ordinary native geometry with
+one classic Polyline2D supplement. The house remains the second chooser entry;
+advanced mixed-owner XREF/preservation fixtures stay outside the public menu.
+
+The built-in catalogue explicitly supplies its bundled DWG and IFC to their declared
+source IDs. Manual choices and nested choices keep their owning resource and source ID;
+equal filenames never bind unrelated user sources. A late bundled-source response
+cannot attach to a newer drawing. Authored source locations stay unchanged.
+
+IFC placements link to the saved definition, view recipe and STEP source. The
+candidate exposes IFC source identities and uses the selected tab-owned bytes for
+projection/reload. A saved continuity packet alone does not populate the visible
+CAD block offline; the actual IFC source must be supplied. The paired draft PRs
+and final browser qualification are recorded in the coverage document.
+DXF and IFCCAD drawing references still require conversion to DWG for CAD delivery;
+IFC plans use their separate saved-recipe/snapshot mapping. Blocked supplements
+also refuse CAD downloads. See the [coverage document](../docs/architecture/explorer-document-route.md#profile-015--cbor-15-explorer-candidate).
+
+The local candidate's explicit composite host patch includes the accepted WebGL
+annotation fallback and the generic save-warning grouping. Identical diagnostics,
+including those differing only by their structured owner handle, share one line
+with an occurrence count. Distinct causes/values/referenced handles stay separate;
+raw writer diagnostics remain complete. This local patch is tied to the recorded
+OCS base and does not stand for an upstream merge or a deployment.
 
 ## Downloads and conversion boundary
 
@@ -104,9 +123,10 @@ Native core validation, composed source inspection and binary codecs remain acti
 
 ## Development and verification
 
-Explorer and its embedded Studio host use IFCCAD profile 0.12.0 and CBOR
-revision 12. Both use the official Document and acadrust revisions recorded in
-`ocs-source.json`. The entity catalogue includes a parts-list table with a
+The current unpublished candidate pairs Explorer and its embedded Studio host on
+IFCCAD profile 0.15.0 / CBOR 15. Published profile 0.14 qualification retains its
+original pins until a separately authorized deployment. Both candidate processors
+use the official Document and acadrust revisions in `ocs-source.json`. The entity catalogue includes a parts-list table with a
 merged title, text cells and integer quantities. Studio includes the merged host fixes at the recorded revision.
 
 The inspector lists authored family/CAD/Big Font/SHX names separately from
@@ -135,12 +155,28 @@ the development server; the build rejects stale host assets.
 
 ```text
 python scripts/check_explorer_dependencies.py
-wasm-pack build crates/browser --target web --out-dir ../../format-explorer/wasm-build --release
+wasm-pack build crates/browser --target web --out-dir ../../format-explorer/wasm-build --release -- --locked
 node format-explorer/tests/wasm-smoke.mjs
 npm --prefix format-explorer test
 npm --prefix format-explorer run build
 npm --prefix format-explorer start
 ```
+
+The processor uses the repository's Rust 1.98.0 pin and wasm-pack 0.15.0. Its
+command-local `RUSTFLAGS` selects `--cfg getrandom_backend="wasm_js"`, as in CI.
+The host uses Rust 1.100.1, Trunk 0.22.1 and the wasm-bindgen version from its own
+frozen lock; it is a separate build context. On Windows, resolve the worker
+shell's Python command before a long build: a WindowsApps `python3` Store alias
+can pass command discovery and then fail the final CSP step. Select a real Python
+in that command's environment; global alias changes are unnecessary.
+
+The existing pull-request workflow produces processor, host and complete Explorer
+artefacts without deploying. With the required repository authorization, an early
+concept PR can supply these for local runtime qualification. Upstream Studio's
+`web-check.yml` only type-checks app/worker WASM; its Pages workflow publishes a
+website and is not an artifact-only test route. Compare source, lock, patch,
+toolchain, target, features and profile before reusing a cache or artifact. An
+existing target directory alone does not establish a warm build.
 
 The browser enables core Zstd and requires a WebAssembly-capable C compiler.
 Use `PORT` for a separate loopback development port and `OCS_ROOT` for a pinned
@@ -178,7 +214,7 @@ The host kernel pin 3a77b22 aligns its codec with Document. Compared with
 faf2ee7, it also includes the upstream periodic-rim seam fix in B-rep meshing;
 this dependency adoption does not claim additional native CAD coverage.
 
-## Current upstream rendering fix
+## Historical upstream rendering integration
 
 OCS source 3d2c1bf4 contains 4a637fdbe, the fix for circle/arc thickness
 wires staying on the regular wire path instead of the base-only analytical GPU
@@ -203,21 +239,21 @@ MText requests are included in the inspector inventory. Native validation and
 source preservation do not certify complete host glyph or annotation editing
 fidelity. The2026.45.1 Explorer update is delivered through the checked production workflow.
 
-## Frozen web timer dependency
+## Web timer continuity
 
-The official Studio source is built with the frozen `wasmtimer` 0.4.3 registry
-package and its `pin-utils` dependency. The upstream 0.4.5 lock selection stops
-both short intervals in a minimal browser-only continuity regression, without
-a drawing or renderer. The identical 0.4.3 probe continues. This integration
-therefore retains the previously working timer version explicitly in the frozen
-lockfile.
-The official Document, native contract and codec revisions are unchanged. The
-new host/worker assets must be rebuilt and qualified against this exact lock.
+The earlier Explorer bundle pinned `wasmtimer` 0.4.3 and `pin-utils`: its 0.4.5
+standalone probe stopped both short intervals without a drawing or renderer.
+That historical result does not qualify a changed application context.
+
+The current stock host lock selects 0.4.5. Studio includes the `2c61a41c` fix that explicitly routes its
+web subscriptions through independent browser `setInterval` streams in
+`src/app/view/mod.rs`, bypassing the shared wasmtimer driver for the control poll,
+embed bridge and drop-open path (upstream #1775/#3882). The native subscription
+path remains separate. Current browser qualification must demonstrate sustained
+control/open/save behavior; this is not a claim that the 0.4.5 library bug itself
+was repaired.
 
 The bundle record includes `frozenLockSha256`. Assembly checks it against the
-selected frozen lock as well as the main pins and asset hashes, so an old bundle
-with unchanged Document/Studio pins cannot conceal a different timer dependency.
-
-The local XREF-placement candidate is explicitly marked development13/13; it
-uses signed XYZ block transforms and Model/Paper/local-block XREF owners.
-Public Explorer remains12 pending the combined A+B release.
+selected lock, pins and asset hashes; changing attribution cannot qualify old
+binaries. The exact current pairing and remaining qualification are described in
+the [coverage document](../docs/architecture/explorer-document-route.md).

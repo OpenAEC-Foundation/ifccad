@@ -37,6 +37,12 @@ def prepare_codec_patch(text, pins):
     return text
 
 
+def pin_document_dependencies(text, pins):
+    """Repin SDK aliases without changing features or introducing another model."""
+    pattern = r'((?:codec|document)\s*=\s*\{[^\n]*package\s*=\s*"opencaddocument"[^\n]*git\s*=\s*")[^"]+("[^\n]*rev\s*=\s*")[^"]+("[^\n]*\})'
+    return re.subn(pattern, lambda m: m[1] + pins["documentRepository"] + m[2] + pins["documentCommit"] + m[3], text)
+
+
 def apply_host_patch(checkout, patch):
     """Apply a frozen patch once; refuse a different, partially applied source."""
     def check(*flags):
@@ -147,17 +153,22 @@ def main():
             text = module.read_text(encoding='utf-8')
             if 'mod leaders_smoke;' not in text:
                 module.write_text(text + '\n#[cfg(test)]\nmod leaders_smoke;\n', encoding='utf-8')
-    solid_manifest = "crates/ocs_solid/Cargo.toml" if (checkout / "crates/ocs_solid/Cargo.toml").is_file() else "crates/ocs_acis/Cargo.toml"
-    manifests = ["Cargo.toml", "crates/ocs_save/Cargo.toml", "crates/ocs_web_worker/Cargo.toml", "crates/ocs_plugin_api/Cargo.toml", solid_manifest]
+    # The current workspace has more SDK consumers than the original five
+    # manifests. Inspect tracked manifests only: never scan generated targets.
+    manifests = subprocess.check_output(
+        ["git", "-C", str(checkout), "ls-files", "-z", "*Cargo.toml"]
+    ).decode("utf-8").split("\0")
+    declarations = 0
     for name in manifests:
+        if not name:
+            continue
         path = checkout / name
-        text = path.read_text()
-        pattern = r'((?:codec|document)\s*=\s*\{[^\n]*package\s*=\s*"opencaddocument"[^\n]*git\s*=\s*")[^"]+("[^\n]*rev\s*=\s*")[^"]+("[^\n]*\})'
-        text, count = re.subn(pattern, lambda m: m[1] + pins["documentRepository"] + m[2] + pins["documentCommit"] + m[3], text)
-        expected = 2 if name == "crates/ocs_plugin_api/Cargo.toml" else 1
-        if count != expected:
-            raise SystemExit(f"Expected {expected} Document dependencies in {name}")
-        path.write_text(text)
+        text, count = pin_document_dependencies(path.read_text(encoding="utf-8"), pins)
+        if count:
+            path.write_text(text, encoding="utf-8")
+            declarations += count
+    if declarations < 6:
+        raise SystemExit("Expected at least the six inspected host Document declarations")
     path = checkout / "Cargo.toml"
     path.write_text(prepare_codec_patch(path.read_text(), pins))
     # Explicit local development pairs do not masquerade as unmodified Git revisions.

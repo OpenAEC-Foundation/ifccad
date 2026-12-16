@@ -182,8 +182,7 @@ fn adding_catalogue_samples_grows_the_grid_and_saved_views() {
 fn catalogue_family(kind: &ifccad::IfccadEntityKind) -> Option<&'static str> {
     use ifccad::IfccadEntityKind::*;
     Some(match kind {
-        // External sources have a separate grouped gallery and DWG asset.
-        Xref(_) => return None,
+        Xref(_) => "xref",
         Leader(_) => "leader",
         MultiLeader(_) => "multiLeader",
         Tolerance(_) => "tolerance",
@@ -276,6 +275,7 @@ fn catalogue_covers_published_families_and_all_nine_dimension_kinds() {
     assert_eq!(
         actual,
         BTreeSet::from([
+            "xref",
             "leader",
             "multiLeader",
             "tolerance",
@@ -850,4 +850,89 @@ fn catalogue_marker_instances_own_distinct_text_and_mtext_attributes() {
     }
     assert_eq!(count, 3);
     assert_eq!(codes.len(), 3);
+}
+
+#[test]
+fn catalogue_groups_both_reference_types_and_a_classic_polyline_supplement() {
+    use ifccad::*;
+    let loaded = load_ifccad_bytes(&catalogue::build().unwrap(), Default::default()).unwrap();
+    let document = loaded.document();
+    let refs: Vec<_> = document
+        .model
+        .entities
+        .iter()
+        .filter_map(IfccadEntity::as_native)
+        .filter_map(|e| {
+            if let IfccadEntityKind::Xref(x) = &e.kind {
+                Some(x)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(
+        refs.len(),
+        2,
+        "one simple drawing XREF and one IFC XREF in the catalogue"
+    );
+    assert!(refs
+        .iter()
+        .any(|x| matches!(x.target, IfccadXrefTarget::Drawing(_))));
+    assert!(refs
+        .iter()
+        .any(|x| matches!(x.target, IfccadXrefTarget::IfcView(_))));
+    assert_eq!(document.ifc_views.len(), 1);
+    assert_eq!(document.ifc_xref_definitions.len(), 1);
+    let seed = load_ifccad_bytes(
+        include_bytes!("../examples/support/fixtures/ifc-xref-two-walls.ifcx"),
+        Default::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        document.ifc_xref_definitions[0].continuity,
+        seed.document().ifc_xref_definitions[0].continuity,
+        "producer snapshot remains verbatim"
+    );
+    let preservation = document
+        .preservation
+        .as_ref()
+        .expect("classic polyline source form");
+    assert_eq!(preservation.records.len(), 1);
+    let record = &preservation.records[0];
+    assert_eq!(record.role, IfccadPreservationRole::Supplement);
+    let IfccadPreservationTarget::Entity(id) = record.bindings[0].target else {
+        panic!()
+    };
+    let native = document
+        .model
+        .entities
+        .iter()
+        .find(|e| e.id() == id)
+        .unwrap()
+        .as_native()
+        .unwrap();
+    let IfccadEntityKind::PlanarPolyline {
+        vertices,
+        thickness,
+        ..
+    } = &native.kind
+    else {
+        panic!()
+    };
+    assert_eq!(vertices.len(), 3);
+    assert_eq!(*thickness, 15.);
+    let seed = load_ifccad_bytes(
+        include_bytes!("../examples/support/fixtures/polyline2d-supplement.ifcx"),
+        Default::default(),
+    )
+    .unwrap();
+    let original = &seed.document().preservation.as_ref().unwrap().records[0];
+    assert_eq!(
+        record.payload, original.payload,
+        "native catalogue does not rewrite provider bytes"
+    );
+    assert_eq!(
+        record.conditions[0].baseline,
+        original.conditions[0].baseline
+    );
 }

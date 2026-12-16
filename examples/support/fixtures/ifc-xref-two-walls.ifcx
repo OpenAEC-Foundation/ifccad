@@ -1,0 +1,159 @@
+{
+  "header": {
+    "id": "opencad-drawing",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "0.1.0",
+    "author": "OpenCAD",
+    "timestamp": "2026-12-15T11:34:09Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:example:ifccad:0.15.0"
+    }
+  ],
+  "schemas": {},
+  "data": [
+    {
+      "path": "/cad/d1",
+      "children": {
+        "model": "/cad/d1/layout/1",
+        "layer1": "/cad/d1/layer/1",
+        "continuous": "/cad/d1/linePattern/0",
+        "source": "/cad/d1/externalSource/1",
+        "ifcView1": "/cad/d1/ifcView/1",
+        "ifcXrefDefinition1": "/cad/d1/ifcXrefDefinition/1"
+      },
+      "attributes": {
+        "ifccad::drawing": {
+          "profileVersion": "0.15.0",
+          "lengthUnit": "m",
+          "nextEntityId": 2,
+          "nextLayerId": 2,
+          "nextLayoutId": 2,
+          "nextBlockId": 1,
+          "nextLinePatternId": 1,
+          "nextTextStyleId": 1,
+          "nextDimensionStyleId": 1,
+          "nextExternalSourceId": 2,
+          "nextIfcViewId": 2,
+          "nextIfcXrefDefinitionId": 2,
+          "nextUcsId": 1,
+          "nextModelWindowId": 1,
+          "nextAnnotationScaleId": 1
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layout/1",
+      "children": {
+        "0": "/cad/d1/e1"
+      },
+      "attributes": {
+        "ifccad::layout": {
+          "kind": "Model",
+          "tabIndex": 0
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layer/1",
+      "attributes": {
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "kind": "Foreground"
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.25
+          },
+          "name": "0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/linePattern/0",
+      "attributes": {
+        "ifccad::linePattern": {
+          "description": "Solid line",
+          "name": "Continuous",
+          "pattern": []
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/1",
+      "attributes": {
+        "ifccad::externalSource": {
+          "cadPathSpelling": "building.ifc",
+          "location": {
+            "fileName": "building.ifc",
+            "kind": "searchFileName"
+          },
+          "name": "IFC",
+          "source": {
+            "format": "ifc",
+            "projectGlobalId": "0000000000000000000001"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/ifcView/1",
+      "attributes": {
+        "ifccad::ifcView": {
+          "cutOffsetM": 1.2,
+          "depthM": 1.5,
+          "kind": "downwardPlan",
+          "source": "/cad/d1/externalSource/1",
+          "storeyGlobalId": "0000000000000000000003"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/ifcXrefDefinition/1",
+      "attributes": {
+        "ifccad::ifcXrefDefinition": {
+          "continuity": {
+            "bytes": "eyJkaWFnbm9zdGljcyI6eyJhZmZlY3RlZF9zdGVwX2lkcyI6W10sImdlb21ldHJ5X3dhcm5pbmciOmZhbHNlLCJtZXNzYWdlcyI6W10sInRydW5jYXRlZCI6ZmFsc2UsInVubG9jYWxpemVkIjpmYWxzZX0sImZlYXR1cmVzIjp7Im9iamVjdHMiOlt7ImJvdW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wLDAuMF0sWzAuMTAwMDAwMDAxNDkwMTE2MTIsMi4wLDMuMF1dLCJjbGFzcyI6ImJveC1vdXQiLCJkaWdlc3QiOls5LDQsNjQsNDIsMjE1LDEyMywyNCwxNDQsMTcyLDM2LDIyOCw3MCw5Myw0OCw5NCw3MywxNDMsMTQ4LDExOSwyNDYsODksMjQ5LDI0MywzOSwyMzAsMjcsMTUxLDI0NywyMiwyNTQsMTM4LDk2XSwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sIm9yaWVudGF0aW9uIjpbWzEuMCwwLjAsMC4wXSxbMC4wLDEuMCwwLjBdLFswLjAsMC4wLDEuMF1dfSx7ImJvdW5kcyI6W1s1LjkwMDAwMDA5NTM2NzQzMiwtMi4wLDAuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMCwzLjBdXSwiY2xhc3MiOiJib3gtb3V0IiwiZGlnZXN0IjpbOSw0LDY0LDQyLDIxNSwxMjMsMjQsMTQ0LDE3MiwzNiwyMjgsNzAsOTMsNDgsOTQsNzMsMTQzLDE0OCwxMTksMjQ2LDg5LDI0OSwyNDMsMzksMjMwLDI3LDE1MSwyNDcsMjIsMjU0LDEzOCw5Nl0sIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNyJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJvcmllbnRhdGlvbiI6W1sxLjAsMC4wLDAuMF0sWzAuMCwxLjAsMC4wXSxbMC4wLDAuMCwxLjBdXX1dLCJwcm9kdWNlciI6eyJpZGVudGl0eSI6eyJzY2hlbWUiOiJiaW0tZHJhd2luZy5mZWF0dXJlLWV2aWRlbmNlIiwidmFsdWUiOiJldmFsdWF0ZWQtdHJpYW5nbGVzLW1pY3JvbWV0cmUifSwicmV2aXNpb24iOiIxIn0sInJlc3VsdCI6eyJzY2hlbWUiOiJvY3MuaWZjLnByb2plY3Rpb24ucmVzdWx0IiwidmFsdWUiOiI2OGIzNjI1NDA4MGFhNjE1YjQ0NTA3OGQxYzg1ZDAwZCJ9LCJ2ZXJzaW9uIjoxfSwiaXNzdWVkX2hhbmRsZXMiOlsiMTAyQUEzNDdBRUQ3M0YiLCIxMzA5REU2ODhBQjlBQiIsIjEzMjZGRTU4NzVCMjYwIiwiMTY1OTIxQkRFNTFGNTEiLCIxNjhDREM5NjJCNThFNCIsIjE3MTI2REU2OUMxRkIyIiwiMUZFOTM2NzczMjlCMDYiLCIxRkZERjQzOTE3NzZBQSJdLCJwb2xpY3kiOnsiaWRlbnRpdHkiOnsic2NoZW1lIjoiYmltLWRyYXdpbmcuY29tcGFyaXNvbiIsInZhbHVlIjoic291cmNlLWZlYXR1cmVzIn0sInJldmlzaW9uIjoiMSJ9LCJzY2hlbWEiOjMsInNvdXJjZV9kaWdlc3QiOiIxNDY1NTNhZGJhZTU3ZjczMmQzOTk3YmVlODFhOTYzZDQwOTAyMDY5M2ZjNzFjNzRlMTU0NDExNmNmYWM2MTUyIiwic291cmNlX2hhbmRsZXMiOlsiMTY1OTIxQkRFNTFGNTEiLCIxMDJBQTM0N0FFRDczRiIsIjFGRkRGNDM5MTc3NkFBIiwiMUZFOTM2NzczMjlCMDYiLCIxMzA5REU2ODhBQjlBQiIsIjEzMjZGRTU4NzVCMjYwIiwiMTcxMjZERTY5QzFGQjIiLCIxNjhDREM5NjJCNThFNCJdLCJ0b2tlbiI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIiwidmlldyI6eyJjb21wbGV0aW9uIjoiY29tcGxldGUiLCJjb250ZXh0Ijp7ImNvb3JkaW5hdGVfc3lzdGVtIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5mcmFtZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifSwiZ2VuZXJhdGlvbiI6eyJpbXBsZW1lbnRhdGlvbiI6eyJpZGVudGl0eSI6eyJzY2hlbWUiOiJjcmF0ZSIsInZhbHVlIjoiYmltLWRyYXdpbmcifSwicmV2aXNpb24iOiIwLjEuMC1iNDkxMzBjMmIzMzJhODQ1In0sIm91dHB1dF9jb250cmFjdF92ZXJzaW9uIjoxLCJzZW1hbnRpY3MiOnsiaWRlbnRpdHkiOnsic2NoZW1lIjoiYmltLWRyYXdpbmciLCJ2YWx1ZSI6ImRvd253YXJkLXBsYW4ifSwicmV2aXNpb24iOiIzIn19LCJtYXRlcmlhbGl6YXRpb24iOnsiY29uZmlndXJhdGlvbiI6Im1pbGxpbWV0cmVzO3JvdW5kZWQtdXYta2V5PTAuMDAwMDAxbTtjdXQtZmlyc3Q7c2l0ZS10ZXJyYWluLWxheWVyO2Z1bGwtY29udHJpYnV0b3JzIiwiaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy5jb21wYXJpc29uIiwidmFsdWUiOiJjYWQtbGluZXMifSwicmV2aXNpb24iOiIxIn0sInByZXBhcmF0aW9uIjp7ImNvbmZpZ3VyYXRpb24iOiJvY3MtY29tcGF0aWJsZS12MTtDU0c9d2FybjtpZGVudGl0eT1hbGxvdy1zbmFwc2hvdC1sb2NhbDtzaW5nbGUtc291cmNlIiwiaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy5jb21wYXJpc29uIiwidmFsdWUiOiJwcmVwYXJlZC1pZmNsaXRlMzAtZjMyIn0sInJldmlzaW9uIjoiMSJ9LCJwcmVwYXJhdGlvbl9yZXZpc2lvbiI6IjA3Zjk0MWRiZmI1MGUzMTEwZjliMzFiMmMyNDhlNDg3ZWIwMDgyMjJmYTNiYzdhOTg5MDAwMGI0N2E5Y2E2YTMiLCJwcm9qZWN0aW9uX2NvbmZpZ3VyYXRpb24iOiJ2MXxpZGVudGl0eT1BbGxvd1NuYXBzaG90TG9jYWxPYmplY3RzfHNuYXA9M2YxYTM2ZTJlYjFjNDMyZHxtaW5pbXVtPTNmMWEzNmUyZWIxYzQzMmR8Y3JlYXNlPTNmZDY1NzE4NGFlNzQ0ODd8cGl4ZWxzPTIwNDh8bWluX3BpeGVsPTNmMWEzNmUyZWIxYzQzMmR8YWJzb2x1dGVfYmlhcz0zZjk0N2FlMTQ3YWUxNDdifHBpeGVsX2JpYXM9NDAxMDAwMDAwMDAwMDAwMCIsInJlY2lwZSI6eyJjb25maWd1cmF0aW9uIjoiT0NTLWJhc2VsaW5lPWViOTdhZjE5ODtJRkNsaXRlPTMwLjAuMDtwcmVwYXJlZC1mMzI7cHJvamVjdGlvbj1iaW0tZHJhd2luZzpkb3dud2FyZC1wbGFuIC8zO0NBRC1YREFUQS12MSIsImlkZW50aXR5Ijp7InNjaGVtZSI6Im9jcy5pZmMuY29tcGFyaXNvbiIsInZhbHVlIjoib2NzLWlmYy1nZW5lcmF0aW9uIn0sInJldmlzaW9uIjoiMSJ9LCJzY2VuZV9yZXZpc2lvbiI6IjE0NjU1M2FkYmFlNTdmNzMyZDM5OTdiZWU4MWE5NjNkNDA5MDIwNjkzZmM3MWM3NGUxNTQ0MTE2Y2ZhYzYxNTIiLCJzZWxlY3Rpb24iOnsiY29uZmlndXJhdGlvbiI6ImRlcHRoLXJhbmdlO2JvdW5kYXJ5LW1hcmdpbj0wLjAwMDEiLCJpZGVudGl0eSI6eyJzY2hlbWUiOiJvY3MuaWZjLmNvbXBhcmlzb24iLCJ2YWx1ZSI6ImRlcHRoLXNlbGVjdGlvbiJ9LCJyZXZpc2lvbiI6IjEifSwidmlldyI6eyJjcm9wIjpudWxsLCJkZXB0aCI6MS41LCJmb3J3YXJkIjpbMC4wLDAuMCwtMS4wXSwib3JpZ2luIjpbMC4wLDAuMCwxLjJdLCJyaWdodCI6WzEuMCwwLjAsMC4wXSwidXAiOlswLjAsMS4wLDAuMF19fSwibGluZXMiOlt7ImNvbnRyaWJ1dG9ycyI6W3sia2luZCI6ImN1dCIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19LHsia2luZCI6ImNyZWFzZSIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19XSwiZWxpZ2liaWxpdHkiOm51bGwsImVuZHMiOltbNi4wOTk5OTk5MDQ2MzI1NjgsLTIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWzUuOTAwMDAwMDk1MzY3NDMyLC0yLjBdLFs1LjkwMDAwMDA5NTM2NzQzMiwyLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1swLjEwMDAwMDAwMTQ5MDExNjEyLC0yLjBdLFswLjEwMDAwMDAwMTQ5MDExNjEyLDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWy0wLjEwMDAwMDAwMTQ5MDExNjEyLC0yLjBdLFstMC4xMDAwMDAwMDE0OTAxMTYxMiwyLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wXSxbMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wXV0sInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6IklGQy1DVVQiLCJ0b25lIjoibm9ybWFsIn0sInJvbGUiOiJjdXQifSx7ImNvbnRyaWJ1dG9ycyI6W3sia2luZCI6ImN1dCIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19LHsia2luZCI6ImNyZWFzZSIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19XSwiZWxpZ2liaWxpdHkiOm51bGwsImVuZHMiOltbNS45MDAwMDAwOTUzNjc0MzIsLTIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LC0yLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwyLjBdLFswLjEwMDAwMDAwMTQ5MDExNjEyLDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWzUuOTAwMDAwMDk1MzY3NDMyLDIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In1dLCJvYmplY3RzIjpbeyJjdXQiOiJjb21wbGV0ZSIsImVsaWdpYmlsaXR5IjpudWxsLCJrZXkiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDYifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwib2NjbHVzaW9uIjoiY29tcGxldGUiLCJwcm9qZWN0aW9uIjoiY29tcGxldGUifSx7ImN1dCI6ImNvbXBsZXRlIiwiZWxpZ2liaWxpdHkiOm51bGwsImtleSI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNyJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJvY2NsdXNpb24iOiJjb21wbGV0ZSIsInByb2plY3Rpb24iOiJjb21wbGV0ZSJ9XSwicHJlcGFyYXRpb24iOiJxdWFsaWZpZWQiLCJyZXN1bHRfaWQiOnsic2NoZW1lIjoib2NzLmlmYy5wcm9qZWN0aW9uLnJlc3VsdCIsInZhbHVlIjoiNjhiMzYyNTQwODBhYTYxNWI0NDUwNzhkMWM4NWQwMGQifSwic25hcHNob3RfY29udHJhY3RfdmVyc2lvbiI6MSwic291cmNlcyI6W3siaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifSwicmV2aXNpb24iOiIxNDY1NTNhZGJhZTU3ZjczMmQzOTk3YmVlODFhOTYzZDQwOTAyMDY5M2ZjNzFjNzRlMTU0NDExNmNmYWM2MTUyIn1dfX0=",
+            "format": "ocs",
+            "generation": 3,
+            "token": "013dd6e09d5d7cf66db54db8e53c4820"
+          },
+          "method": "tracked",
+          "reloadChoice": "current",
+          "view": "/cad/d1/ifcView/1"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e1",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/1"
+        },
+        "ifccad::xref": {
+          "ifcDefinition": "/cad/d1/ifcXrefDefinition/1",
+          "transform": {
+            "placement": {
+              "origin": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xAxis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "yAxis": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
