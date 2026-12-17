@@ -22,6 +22,10 @@
         "block2": "/cad/d1/block/2",
         "dimensionStyle0": "/cad/d1/dimensionStyle/0",
         "externalSource1": "/cad/d1/externalSource/1",
+        "externalSource2": "/cad/d1/externalSource/2",
+        "externalSource3": "/cad/d1/externalSource/3",
+        "ifcView1": "/cad/d1/ifcView/1",
+        "ifcXrefDefinition1": "/cad/d1/ifcXrefDefinition/1",
         "layer0": "/cad/d1/layer/0",
         "layer1": "/cad/d1/layer/1",
         "layer2": "/cad/d1/layer/2",
@@ -35,6 +39,7 @@
         "modelWindow1": "/cad/d1/modelWindow/1",
         "multiLeaderStyle1": "/cad/d1/multiLeaderStyle/1",
         "paper2": "/cad/d1/layout/2",
+        "preservation": "/cad/d1/preservation",
         "textStyle0": "/cad/d1/textStyle/0"
       },
       "attributes": {
@@ -47,15 +52,16 @@
           "nextAnnotationScaleId": 3,
           "nextBlockId": 3,
           "nextDimensionStyleId": 1,
-          "nextEntityId": 176,
-          "nextExternalSourceId": 2,
-          "nextIfcViewId": 1,
-          "nextIfcXrefDefinitionId": 1,
+          "nextEntityId": 184,
+          "nextExternalSourceId": 4,
+          "nextIfcViewId": 2,
+          "nextIfcXrefDefinitionId": 2,
           "nextLayerId": 5,
           "nextLayoutId": 3,
           "nextLinePatternId": 4,
           "nextModelWindowId": 2,
           "nextMultiLeaderStyleId": 2,
+          "nextPreservationRecordId": 2,
           "nextTextStyleId": 1,
           "nextUcsId": 1,
           "profileVersion": "0.15.0"
@@ -340,6 +346,65 @@
       }
     },
     {
+      "path": "/cad/d1/preservation",
+      "children": {
+        "r1": "/cad/d1/preservation/r1"
+      },
+      "attributes": {
+        "ifccad::preservation": {
+          "sources": [
+            {
+              "id": "polyline-supplement-1-1",
+              "origin": "cadDocument",
+              "provider": "opencaddocument",
+              "providerRevision": "polyline2d-supplement-1"
+            }
+          ],
+          "version": 2
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/preservation/r1",
+      "attributes": {
+        "ifccad::preservationRecord": {
+          "bindings": [
+            {
+              "slot": "native-polyline",
+              "sourceKey": "polyline-supplement-1-1/entity/50",
+              "target": {
+                "path": "/cad/d1/e33",
+                "role": "entity"
+              }
+            }
+          ],
+          "category": "entity",
+          "conditions": [
+            {
+              "baseline": "iKh2ZXJ0aWNlc5OSAACSz0AsAAAAAAAAz0A9AAAAAAAAks9AOgAAAAAAAM9ACAAAAAAAAKZidWxnZXOTAAAApndpZHRoc5OSAACSAACSAACmY2xvc2VkwqhwbGluZWdlbsKpZWxldmF0aW9uAKl0aGlja25lc3PPQC4AAAAAAACmbm9ybWFskwAAzz/wAAAAAAAA",
+              "predicate": "opencaddocument.polyline2d-correspondence",
+              "target": {
+                "path": "/cad/d1/e33",
+                "role": "entity"
+              },
+              "version": 1
+            }
+          ],
+          "dependencyCoverage": "qualified",
+          "payload": {
+            "bytes": "T0NBRFNFTAAABQEAAAZnh6xtb2RlbF9zY2hlbWG1YWNhZHJ1c3QtcG9seWxpbmUyZC0xqW5hbWVzcGFjZbdwb2x5bGluZS1zdXBwbGVtZW50LTEtMaVyb290c5GCpGtpbmSmZW50aXR5pmhhbmRsZTKncmVjb3Jkc5GCo2tleYKka2luZKZlbnRpdHmmaGFuZGxlMqdwYXlsb2FkkqZlbnRpdHmBqlBvbHlsaW5lMkSKpmNvbW1vbt4AGqZoYW5kbGUypWxheWVyoTCsbGF5ZXJfaGFuZGxlwKVjb2xvcqdCeUxheWVyq2xpbmVfd2VpZ2h0p0J5TGF5ZXKobGluZXR5cGWgr2xpbmV0eXBlX2hhbmRsZcCubGluZXR5cGVfc2NhbGXLP/AAAAAAAACsdHJhbnNwYXJlbmN5qGJ5X2xheWVyqmNvbG9yX25hbWXAqWludmlzaWJsZcKtZXh0ZW5kZWRfZGF0YYGncmVjb3Jkc5CocmVhY3RvcnOQsnhkaWN0aW9uYXJ5X2hhbmRsZcCsb3duZXJfaGFuZGxlFbFjb2xvcl9ib29rX2hhbmRsZcC4ZnVsbF92aXN1YWxfc3R5bGVfaGFuZGxlwLhmYWNlX3Zpc3VhbF9zdHlsZV9oYW5kbGXAuGVkZ2VfdmlzdWFsX3N0eWxlX2hhbmRsZcCubWF0ZXJpYWxfZmxhZ3MAr21hdGVyaWFsX2hhbmRsZcCsc2hhZG93X2ZsYWdzAK9wbG90c3R5bGVfZmxhZ3MAsHBsb3RzdHlsZV9oYW5kbGXAq2VudGl0eV9tb2RlwKxyMTJfbWV0YWRhdGHApWZsYWdzgaRiaXRzAK5zbW9vdGhfc3VyZmFjZaROb25lq3N0YXJ0X3dpZHRoywAAAAAAAAAAqWVuZF93aWR0aMsAAAAAAAAAAKl0aGlja25lc3PLQC4AAAAAAACpZWxldmF0aW9uywAAAAAAAAAApm5vcm1hbIOheMsAAAAAAAAAAKF5ywAAAAAAAAAAoXrLP/AAAAAAAACodmVydGljZXOTiKhsb2NhdGlvboOheMsAAAAAAAAAAKF5ywAAAAAAAAAAoXrLAAAAAAAAAAClZmxhZ3OBpGJpdHMAq3N0YXJ0X3dpZHRoywAAAAAAAAAAqWVuZF93aWR0aMsAAAAAAAAAAKVidWxnZcsAAAAAAAAAAK1jdXJ2ZV90YW5nZW50ywAAAAAAAAAAomlkEaZoYW5kbGUAiKhsb2NhdGlvboOheMtALAAAAAAAAKF5y0A9AAAAAAAAoXrLAAAAAAAAAAClZmxhZ3OBpGJpdHMAq3N0YXJ0X3dpZHRoywAAAAAAAAAAqWVuZF93aWR0aMsAAAAAAAAAAKVidWxnZcsAAAAAAAAAAK1jdXJ2ZV90YW5nZW50ywAAAAAAAAAAomlkAKZoYW5kbGUAiKhsb2NhdGlvboOheMtAOgAAAAAAAKF5y0AIAAAAAAAAoXrLAAAAAAAAAAClZmxhZ3OBpGJpdHMAq3N0YXJ0X3dpZHRoywAAAAAAAAAAqWVuZF93aWR0aMsAAAAAAAAAAKVidWxnZcsAAAAAAAAAAK1jdXJ2ZV90YW5nZW50ywAAAAAAAAAAomlkF6ZoYW5kbGUArXNlcWVuZF9oYW5kbGXArHJlcXVpcmVtZW50c5OFpnNvdXJjZYKka2luZKZlbnRpdHmmaGFuZGxlMqRzbG90kaVvd25lcq1zb3VyY2VfaGFuZGxlFatzb3VyY2VfbmFtZawqTW9kZWxfU3BhY2WrZGlzcG9zaXRpb26Sp2NvbnRleHSrbW9kZWxfc3BhY2WFpnNvdXJjZYKka2luZKZlbnRpdHmmaGFuZGxlMqRzbG90kaVsYXllcq1zb3VyY2VfaGFuZGxlwKtzb3VyY2VfbmFtZaEwq2Rpc3Bvc2l0aW9ukqhleHRlcm5hbIKka2luZKVsYXllcqZoYW5kbGUQhaZzb3VyY2WCpGtpbmSmZW50aXR5pmhhbmRsZTKkc2xvdJGobGluZXR5cGWtc291cmNlX2hhbmRsZcCrc291cmNlX25hbWWgq2Rpc3Bvc2l0aW9ukqdjb250ZXh0qGJ5X2xheWVypnJlcG9ydJCnY29udGV4dIOvaW5zZXJ0aW9uX3VuaXRzBK5saW5ldHlwZV9zY2FsZc8/8AAAAAAAAK1wb2ludF9kaXNwbGF5wA==",
+            "kind": "adapterSnapshot",
+            "schema": "opencaddocument.polyline2d-supplement",
+            "version": 1
+          },
+          "representation": "codecTyped",
+          "role": "supplement",
+          "sourceId": "polyline-supplement-1-1",
+          "sourceKey": "polyline-supplement-1-1/entity/50"
+        }
+      }
+    },
+    {
       "path": "/cad/d1/modelWindow/1",
       "attributes": {
         "ifccad::modelWindow": {
@@ -388,7 +453,7 @@
             },
             "center": [
               194.0,
-              397.0
+              436.0
             ],
             "direction": [
               0.0,
@@ -398,7 +463,7 @@
             "frontClip": {
               "mode": "Disabled"
             },
-            "height": 954.0,
+            "height": 1032.0,
             "projection": "Orthographic",
             "target": [
               0.0,
@@ -472,6 +537,14 @@
         "149": "/cad/d1/e156",
         "15": "/cad/d1/e16",
         "150": "/cad/d1/e157",
+        "151": "/cad/d1/e158",
+        "152": "/cad/d1/e159",
+        "153": "/cad/d1/e160",
+        "154": "/cad/d1/e161",
+        "155": "/cad/d1/e162",
+        "156": "/cad/d1/e163",
+        "157": "/cad/d1/e164",
+        "158": "/cad/d1/e165",
         "16": "/cad/d1/e17",
         "17": "/cad/d1/e18",
         "18": "/cad/d1/e19",
@@ -579,10 +652,10 @@
     {
       "path": "/cad/d1/layout/2",
       "children": {
-        "0": "/cad/d1/e158",
-        "1": "/cad/d1/e159",
-        "2": "/cad/d1/e160",
-        "3": "/cad/d1/e161"
+        "0": "/cad/d1/e166",
+        "1": "/cad/d1/e167",
+        "2": "/cad/d1/e168",
+        "3": "/cad/d1/e169"
       },
       "attributes": {
         "ifccad::layout": {
@@ -792,6 +865,73 @@
       }
     },
     {
+      "path": "/cad/d1/externalSource/2",
+      "attributes": {
+        "ifccad::externalSource": {
+          "location": {
+            "fileName": "catalogue-source.dwg",
+            "kind": "searchFileName"
+          },
+          "name": "Catalogue floor plan",
+          "source": {
+            "basePoint": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fingerprintGuid": "ddbd4278-9b9d-41cc-bf2c-860e45b157e0",
+            "format": "dwg",
+            "insertionUnit": "mm"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/3",
+      "attributes": {
+        "ifccad::externalSource": {
+          "cadPathSpelling": "building.ifc",
+          "location": {
+            "fileName": "building.ifc",
+            "kind": "searchFileName"
+          },
+          "name": "Two IFC walls",
+          "source": {
+            "format": "ifc",
+            "projectGlobalId": "0000000000000000000001"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/ifcView/1",
+      "attributes": {
+        "ifccad::ifcView": {
+          "cutOffsetM": 1.2,
+          "depthM": 1.5,
+          "kind": "downwardPlan",
+          "source": "/cad/d1/externalSource/3",
+          "storeyGlobalId": "0000000000000000000003"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/ifcXrefDefinition/1",
+      "attributes": {
+        "ifccad::ifcXrefDefinition": {
+          "continuity": {
+            "bytes": "eyJkaWFnbm9zdGljcyI6eyJhZmZlY3RlZF9zdGVwX2lkcyI6W10sImdlb21ldHJ5X3dhcm5pbmciOmZhbHNlLCJtZXNzYWdlcyI6W10sInRydW5jYXRlZCI6ZmFsc2UsInVubG9jYWxpemVkIjpmYWxzZX0sImZlYXR1cmVzIjp7Im9iamVjdHMiOlt7ImJvdW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wLDAuMF0sWzAuMTAwMDAwMDAxNDkwMTE2MTIsMi4wLDMuMF1dLCJjbGFzcyI6ImJveC1vdXQiLCJkaWdlc3QiOls5LDQsNjQsNDIsMjE1LDEyMywyNCwxNDQsMTcyLDM2LDIyOCw3MCw5Myw0OCw5NCw3MywxNDMsMTQ4LDExOSwyNDYsODksMjQ5LDI0MywzOSwyMzAsMjcsMTUxLDI0NywyMiwyNTQsMTM4LDk2XSwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sIm9yaWVudGF0aW9uIjpbWzEuMCwwLjAsMC4wXSxbMC4wLDEuMCwwLjBdLFswLjAsMC4wLDEuMF1dfSx7ImJvdW5kcyI6W1s1LjkwMDAwMDA5NTM2NzQzMiwtMi4wLDAuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMCwzLjBdXSwiY2xhc3MiOiJib3gtb3V0IiwiZGlnZXN0IjpbOSw0LDY0LDQyLDIxNSwxMjMsMjQsMTQ0LDE3MiwzNiwyMjgsNzAsOTMsNDgsOTQsNzMsMTQzLDE0OCwxMTksMjQ2LDg5LDI0OSwyNDMsMzksMjMwLDI3LDE1MSwyNDcsMjIsMjU0LDEzOCw5Nl0sIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNyJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJvcmllbnRhdGlvbiI6W1sxLjAsMC4wLDAuMF0sWzAuMCwxLjAsMC4wXSxbMC4wLDAuMCwxLjBdXX1dLCJwcm9kdWNlciI6eyJpZGVudGl0eSI6eyJzY2hlbWUiOiJiaW0tZHJhd2luZy5mZWF0dXJlLWV2aWRlbmNlIiwidmFsdWUiOiJldmFsdWF0ZWQtdHJpYW5nbGVzLW1pY3JvbWV0cmUifSwicmV2aXNpb24iOiIxIn0sInJlc3VsdCI6eyJzY2hlbWUiOiJvY3MuaWZjLnByb2plY3Rpb24ucmVzdWx0IiwidmFsdWUiOiI2OGIzNjI1NDA4MGFhNjE1YjQ0NTA3OGQxYzg1ZDAwZCJ9LCJ2ZXJzaW9uIjoxfSwiaXNzdWVkX2hhbmRsZXMiOlsiMTAyQUEzNDdBRUQ3M0YiLCIxMzA5REU2ODhBQjlBQiIsIjEzMjZGRTU4NzVCMjYwIiwiMTY1OTIxQkRFNTFGNTEiLCIxNjhDREM5NjJCNThFNCIsIjE3MTI2REU2OUMxRkIyIiwiMUZFOTM2NzczMjlCMDYiLCIxRkZERjQzOTE3NzZBQSJdLCJwb2xpY3kiOnsiaWRlbnRpdHkiOnsic2NoZW1lIjoiYmltLWRyYXdpbmcuY29tcGFyaXNvbiIsInZhbHVlIjoic291cmNlLWZlYXR1cmVzIn0sInJldmlzaW9uIjoiMSJ9LCJzY2hlbWEiOjMsInNvdXJjZV9kaWdlc3QiOiIxNDY1NTNhZGJhZTU3ZjczMmQzOTk3YmVlODFhOTYzZDQwOTAyMDY5M2ZjNzFjNzRlMTU0NDExNmNmYWM2MTUyIiwic291cmNlX2hhbmRsZXMiOlsiMTY1OTIxQkRFNTFGNTEiLCIxMDJBQTM0N0FFRDczRiIsIjFGRkRGNDM5MTc3NkFBIiwiMUZFOTM2NzczMjlCMDYiLCIxMzA5REU2ODhBQjlBQiIsIjEzMjZGRTU4NzVCMjYwIiwiMTcxMjZERTY5QzFGQjIiLCIxNjhDREM5NjJCNThFNCJdLCJ0b2tlbiI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIiwidmlldyI6eyJjb21wbGV0aW9uIjoiY29tcGxldGUiLCJjb250ZXh0Ijp7ImNvb3JkaW5hdGVfc3lzdGVtIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5mcmFtZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifSwiZ2VuZXJhdGlvbiI6eyJpbXBsZW1lbnRhdGlvbiI6eyJpZGVudGl0eSI6eyJzY2hlbWUiOiJjcmF0ZSIsInZhbHVlIjoiYmltLWRyYXdpbmcifSwicmV2aXNpb24iOiIwLjEuMC1iNDkxMzBjMmIzMzJhODQ1In0sIm91dHB1dF9jb250cmFjdF92ZXJzaW9uIjoxLCJzZW1hbnRpY3MiOnsiaWRlbnRpdHkiOnsic2NoZW1lIjoiYmltLWRyYXdpbmciLCJ2YWx1ZSI6ImRvd253YXJkLXBsYW4ifSwicmV2aXNpb24iOiIzIn19LCJtYXRlcmlhbGl6YXRpb24iOnsiY29uZmlndXJhdGlvbiI6Im1pbGxpbWV0cmVzO3JvdW5kZWQtdXYta2V5PTAuMDAwMDAxbTtjdXQtZmlyc3Q7c2l0ZS10ZXJyYWluLWxheWVyO2Z1bGwtY29udHJpYnV0b3JzIiwiaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy5jb21wYXJpc29uIiwidmFsdWUiOiJjYWQtbGluZXMifSwicmV2aXNpb24iOiIxIn0sInByZXBhcmF0aW9uIjp7ImNvbmZpZ3VyYXRpb24iOiJvY3MtY29tcGF0aWJsZS12MTtDU0c9d2FybjtpZGVudGl0eT1hbGxvdy1zbmFwc2hvdC1sb2NhbDtzaW5nbGUtc291cmNlIiwiaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy5jb21wYXJpc29uIiwidmFsdWUiOiJwcmVwYXJlZC1pZmNsaXRlMzAtZjMyIn0sInJldmlzaW9uIjoiMSJ9LCJwcmVwYXJhdGlvbl9yZXZpc2lvbiI6IjA3Zjk0MWRiZmI1MGUzMTEwZjliMzFiMmMyNDhlNDg3ZWIwMDgyMjJmYTNiYzdhOTg5MDAwMGI0N2E5Y2E2YTMiLCJwcm9qZWN0aW9uX2NvbmZpZ3VyYXRpb24iOiJ2MXxpZGVudGl0eT1BbGxvd1NuYXBzaG90TG9jYWxPYmplY3RzfHNuYXA9M2YxYTM2ZTJlYjFjNDMyZHxtaW5pbXVtPTNmMWEzNmUyZWIxYzQzMmR8Y3JlYXNlPTNmZDY1NzE4NGFlNzQ0ODd8cGl4ZWxzPTIwNDh8bWluX3BpeGVsPTNmMWEzNmUyZWIxYzQzMmR8YWJzb2x1dGVfYmlhcz0zZjk0N2FlMTQ3YWUxNDdifHBpeGVsX2JpYXM9NDAxMDAwMDAwMDAwMDAwMCIsInJlY2lwZSI6eyJjb25maWd1cmF0aW9uIjoiT0NTLWJhc2VsaW5lPWViOTdhZjE5ODtJRkNsaXRlPTMwLjAuMDtwcmVwYXJlZC1mMzI7cHJvamVjdGlvbj1iaW0tZHJhd2luZzpkb3dud2FyZC1wbGFuIC8zO0NBRC1YREFUQS12MSIsImlkZW50aXR5Ijp7InNjaGVtZSI6Im9jcy5pZmMuY29tcGFyaXNvbiIsInZhbHVlIjoib2NzLWlmYy1nZW5lcmF0aW9uIn0sInJldmlzaW9uIjoiMSJ9LCJzY2VuZV9yZXZpc2lvbiI6IjE0NjU1M2FkYmFlNTdmNzMyZDM5OTdiZWU4MWE5NjNkNDA5MDIwNjkzZmM3MWM3NGUxNTQ0MTE2Y2ZhYzYxNTIiLCJzZWxlY3Rpb24iOnsiY29uZmlndXJhdGlvbiI6ImRlcHRoLXJhbmdlO2JvdW5kYXJ5LW1hcmdpbj0wLjAwMDEiLCJpZGVudGl0eSI6eyJzY2hlbWUiOiJvY3MuaWZjLmNvbXBhcmlzb24iLCJ2YWx1ZSI6ImRlcHRoLXNlbGVjdGlvbiJ9LCJyZXZpc2lvbiI6IjEifSwidmlldyI6eyJjcm9wIjpudWxsLCJkZXB0aCI6MS41LCJmb3J3YXJkIjpbMC4wLDAuMCwtMS4wXSwib3JpZ2luIjpbMC4wLDAuMCwxLjJdLCJyaWdodCI6WzEuMCwwLjAsMC4wXSwidXAiOlswLjAsMS4wLDAuMF19fSwibGluZXMiOlt7ImNvbnRyaWJ1dG9ycyI6W3sia2luZCI6ImN1dCIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19LHsia2luZCI6ImNyZWFzZSIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19XSwiZWxpZ2liaWxpdHkiOm51bGwsImVuZHMiOltbNi4wOTk5OTk5MDQ2MzI1NjgsLTIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWzUuOTAwMDAwMDk1MzY3NDMyLC0yLjBdLFs1LjkwMDAwMDA5NTM2NzQzMiwyLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1swLjEwMDAwMDAwMTQ5MDExNjEyLC0yLjBdLFswLjEwMDAwMDAwMTQ5MDExNjEyLDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA2In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWy0wLjEwMDAwMDAwMTQ5MDExNjEyLC0yLjBdLFstMC4xMDAwMDAwMDE0OTAxMTYxMiwyLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wXSxbMC4xMDAwMDAwMDE0OTAxMTYxMiwtMi4wXV0sInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6IklGQy1DVVQiLCJ0b25lIjoibm9ybWFsIn0sInJvbGUiOiJjdXQifSx7ImNvbnRyaWJ1dG9ycyI6W3sia2luZCI6ImN1dCIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19LHsia2luZCI6ImNyZWFzZSIsIm1hdGVyaWFsIjpudWxsLCJvYmplY3QiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDcifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwicGFydCI6bnVsbCwicHJlc2VudGF0aW9uIjp7InN0eWxlIjpudWxsLCJ0b25lIjoibm9ybWFsIn19XSwiZWxpZ2liaWxpdHkiOm51bGwsImVuZHMiOltbNS45MDAwMDAwOTUzNjc0MzIsLTIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LC0yLjBdXSwicHJlc2VudGF0aW9uIjp7InN0eWxlIjoiSUZDLUNVVCIsInRvbmUiOiJub3JtYWwifSwicm9sZSI6ImN1dCJ9LHsiY29udHJpYnV0b3JzIjpbeyJraW5kIjoiY3V0IiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX0seyJraW5kIjoiY3JlYXNlIiwibWF0ZXJpYWwiOm51bGwsIm9iamVjdCI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJwYXJ0IjpudWxsLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOm51bGwsInRvbmUiOiJub3JtYWwifX1dLCJlbGlnaWJpbGl0eSI6bnVsbCwiZW5kcyI6W1stMC4xMDAwMDAwMDE0OTAxMTYxMiwyLjBdLFswLjEwMDAwMDAwMTQ5MDExNjEyLDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In0seyJjb250cmlidXRvcnMiOlt7ImtpbmQiOiJjdXQiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fSx7ImtpbmQiOiJjcmVhc2UiLCJtYXRlcmlhbCI6bnVsbCwib2JqZWN0Ijp7ImlkZW50aXR5Ijp7InBlcnNpc3RlbnQiOnsic2NoZW1lIjoiaWZjLmdsb2JhbGlkIiwidmFsdWUiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDA3In19LCJzb3VyY2UiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifX0sInBhcnQiOm51bGwsInByZXNlbnRhdGlvbiI6eyJzdHlsZSI6bnVsbCwidG9uZSI6Im5vcm1hbCJ9fV0sImVsaWdpYmlsaXR5IjpudWxsLCJlbmRzIjpbWzUuOTAwMDAwMDk1MzY3NDMyLDIuMF0sWzYuMDk5OTk5OTA0NjMyNTY4LDIuMF1dLCJwcmVzZW50YXRpb24iOnsic3R5bGUiOiJJRkMtQ1VUIiwidG9uZSI6Im5vcm1hbCJ9LCJyb2xlIjoiY3V0In1dLCJvYmplY3RzIjpbeyJjdXQiOiJjb21wbGV0ZSIsImVsaWdpYmlsaXR5IjpudWxsLCJrZXkiOnsiaWRlbnRpdHkiOnsicGVyc2lzdGVudCI6eyJzY2hlbWUiOiJpZmMuZ2xvYmFsaWQiLCJ2YWx1ZSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDYifX0sInNvdXJjZSI6eyJzY2hlbWUiOiJvY3MuaWZjLnhyZWYuc291cmNlIiwidmFsdWUiOiIwMTNkZDZlMDlkNWQ3Y2Y2NmRiNTRkYjhlNTNjNDgyMCJ9fSwib2NjbHVzaW9uIjoiY29tcGxldGUiLCJwcm9qZWN0aW9uIjoiY29tcGxldGUifSx7ImN1dCI6ImNvbXBsZXRlIiwiZWxpZ2liaWxpdHkiOm51bGwsImtleSI6eyJpZGVudGl0eSI6eyJwZXJzaXN0ZW50Ijp7InNjaGVtZSI6ImlmYy5nbG9iYWxpZCIsInZhbHVlIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwNyJ9fSwic291cmNlIjp7InNjaGVtZSI6Im9jcy5pZmMueHJlZi5zb3VyY2UiLCJ2YWx1ZSI6IjAxM2RkNmUwOWQ1ZDdjZjY2ZGI1NGRiOGU1M2M0ODIwIn19LCJvY2NsdXNpb24iOiJjb21wbGV0ZSIsInByb2plY3Rpb24iOiJjb21wbGV0ZSJ9XSwicHJlcGFyYXRpb24iOiJxdWFsaWZpZWQiLCJyZXN1bHRfaWQiOnsic2NoZW1lIjoib2NzLmlmYy5wcm9qZWN0aW9uLnJlc3VsdCIsInZhbHVlIjoiNjhiMzYyNTQwODBhYTYxNWI0NDUwNzhkMWM4NWQwMGQifSwic25hcHNob3RfY29udHJhY3RfdmVyc2lvbiI6MSwic291cmNlcyI6W3siaWRlbnRpdHkiOnsic2NoZW1lIjoib2NzLmlmYy54cmVmLnNvdXJjZSIsInZhbHVlIjoiMDEzZGQ2ZTA5ZDVkN2NmNjZkYjU0ZGI4ZTUzYzQ4MjAifSwicmV2aXNpb24iOiIxNDY1NTNhZGJhZTU3ZjczMmQzOTk3YmVlODFhOTYzZDQwOTAyMDY5M2ZjNzFjNzRlMTU0NDExNmNmYWM2MTUyIn1dfX0=",
+            "format": "ocs",
+            "generation": 3,
+            "token": "013dd6e09d5d7cf66db54db8e53c4820"
+          },
+          "method": "tracked",
+          "reloadChoice": "current",
+          "view": "/cad/d1/ifcView/1"
+        }
+      }
+    },
+    {
       "path": "/cad/d1/layer/0",
       "attributes": {
         "ifccad::layer": {
@@ -881,10 +1021,10 @@
     {
       "path": "/cad/d1/block/1",
       "children": {
-        "0": "/cad/d1/e162",
-        "1": "/cad/d1/e163",
-        "2": "/cad/d1/e164",
-        "3": "/cad/d1/e165"
+        "0": "/cad/d1/e170",
+        "1": "/cad/d1/e171",
+        "2": "/cad/d1/e172",
+        "3": "/cad/d1/e173"
       },
       "attributes": {
         "ifccad::blockDefinition": {
@@ -905,16 +1045,16 @@
     {
       "path": "/cad/d1/block/2",
       "children": {
-        "0": "/cad/d1/e166",
-        "1": "/cad/d1/e167",
-        "2": "/cad/d1/e168",
-        "3": "/cad/d1/e169",
-        "4": "/cad/d1/e170",
-        "5": "/cad/d1/e171",
-        "6": "/cad/d1/e172",
-        "7": "/cad/d1/e173",
-        "8": "/cad/d1/e174",
-        "9": "/cad/d1/e175"
+        "0": "/cad/d1/e174",
+        "1": "/cad/d1/e175",
+        "2": "/cad/d1/e176",
+        "3": "/cad/d1/e177",
+        "4": "/cad/d1/e178",
+        "5": "/cad/d1/e179",
+        "6": "/cad/d1/e180",
+        "7": "/cad/d1/e181",
+        "8": "/cad/d1/e182",
+        "9": "/cad/d1/e183"
       },
       "attributes": {
         "ifccad::blockDefinition": {
@@ -941,7 +1081,7 @@
         "ifccad::geom::placement": {
           "origin": [
             0.0,
-            794.0,
+            872.0,
             0.0
           ],
           "xAxis": [
@@ -984,7 +1124,7 @@
         "ifccad::geom::placement": {
           "origin": [
             0.0,
-            782.0,
+            860.0,
             0.0
           ],
           "xAxis": [
@@ -1046,19 +1186,19 @@
           "vertices": [
             [
               0.0,
-              686.0
+              764.0
             ],
             [
               94.0,
-              686.0
+              764.0
             ],
             [
               94.0,
-              760.0
+              838.0
             ],
             [
               0.0,
-              760.0
+              838.0
             ]
           ]
         }
@@ -1073,7 +1213,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            749.0,
+            827.0,
             0.0
           ],
           "xAxis": [
@@ -1116,7 +1256,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            740.0,
+            818.0,
             0.0
           ],
           "xAxis": [
@@ -1159,7 +1299,7 @@
         "ifccad::geom::placement": {
           "origin": [
             45.0,
-            711.0,
+            789.0,
             0.0
           ],
           "xAxis": [
@@ -1187,11 +1327,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             50.0,
-            711.0
+            789.0
           ],
           "start": [
             40.0,
-            711.0
+            789.0
           ]
         }
       }
@@ -1205,11 +1345,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             45.0,
-            716.0
+            794.0
           ],
           "start": [
             45.0,
-            706.0
+            784.0
           ]
         }
       }
@@ -1242,19 +1382,19 @@
           "vertices": [
             [
               98.0,
-              686.0
+              764.0
             ],
             [
               192.0,
-              686.0
+              764.0
             ],
             [
               192.0,
-              760.0
+              838.0
             ],
             [
               98.0,
-              760.0
+              838.0
             ]
           ]
         }
@@ -1269,7 +1409,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            749.0,
+            827.0,
             0.0
           ],
           "xAxis": [
@@ -1312,7 +1452,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            740.0,
+            818.0,
             0.0
           ],
           "xAxis": [
@@ -1355,11 +1495,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             175.0,
-            723.0
+            801.0
           ],
           "start": [
             113.0,
-            699.0
+            777.0
           ],
           "thickness": 15.0
         }
@@ -1393,19 +1533,19 @@
           "vertices": [
             [
               196.0,
-              686.0
+              764.0
             ],
             [
               290.0,
-              686.0
+              764.0
             ],
             [
               290.0,
-              760.0
+              838.0
             ],
             [
               196.0,
-              760.0
+              838.0
             ]
           ]
         }
@@ -1420,7 +1560,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            749.0,
+            827.0,
             0.0
           ],
           "xAxis": [
@@ -1463,7 +1603,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            740.0,
+            818.0,
             0.0
           ],
           "xAxis": [
@@ -1510,7 +1650,7 @@
         "ifccad::geom::placement": {
           "origin": [
             242.0,
-            712.0,
+            790.0,
             0.0
           ],
           "xAxis": [
@@ -1554,19 +1694,19 @@
           "vertices": [
             [
               294.0,
-              686.0
+              764.0
             ],
             [
               388.0,
-              686.0
+              764.0
             ],
             [
               388.0,
-              760.0
+              838.0
             ],
             [
               294.0,
-              760.0
+              838.0
             ]
           ]
         }
@@ -1581,7 +1721,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            749.0,
+            827.0,
             0.0
           ],
           "xAxis": [
@@ -1624,7 +1764,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            740.0,
+            818.0,
             0.0
           ],
           "xAxis": [
@@ -1673,7 +1813,7 @@
         "ifccad::geom::placement": {
           "origin": [
             321.0,
-            711.0,
+            789.0,
             0.0
           ],
           "xAxis": [
@@ -1704,7 +1844,7 @@
         "ifccad::geom::placement": {
           "origin": [
             361.0,
-            711.0,
+            789.0,
             0.0
           ],
           "xAxis": [
@@ -1748,19 +1888,19 @@
           "vertices": [
             [
               0.0,
-              608.0
+              686.0
             ],
             [
               94.0,
-              608.0
+              686.0
             ],
             [
               94.0,
-              682.0
+              760.0
             ],
             [
               0.0,
-              682.0
+              760.0
             ]
           ]
         }
@@ -1775,7 +1915,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            671.0,
+            749.0,
             0.0
           ],
           "xAxis": [
@@ -1818,7 +1958,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            662.0,
+            740.0,
             0.0
           ],
           "xAxis": [
@@ -1865,7 +2005,7 @@
         "ifccad::geom::placement": {
           "origin": [
             46.0,
-            634.0,
+            712.0,
             0.0
           ],
           "xAxis": [
@@ -1909,19 +2049,19 @@
           "vertices": [
             [
               98.0,
-              608.0
+              686.0
             ],
             [
               192.0,
-              608.0
+              686.0
             ],
             [
               192.0,
-              682.0
+              760.0
             ],
             [
               98.0,
-              682.0
+              760.0
             ]
           ]
         }
@@ -1936,7 +2076,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            671.0,
+            749.0,
             0.0
           ],
           "xAxis": [
@@ -1979,7 +2119,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            662.0,
+            740.0,
             0.0
           ],
           "xAxis": [
@@ -2028,7 +2168,7 @@
         "ifccad::geom::placement": {
           "origin": [
             144.0,
-            634.0,
+            712.0,
             0.0
           ],
           "xAxis": [
@@ -2072,19 +2212,19 @@
           "vertices": [
             [
               196.0,
-              608.0
+              686.0
             ],
             [
               290.0,
-              608.0
+              686.0
             ],
             [
               290.0,
-              682.0
+              760.0
             ],
             [
               196.0,
-              682.0
+              760.0
             ]
           ]
         }
@@ -2099,7 +2239,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            671.0,
+            749.0,
             0.0
           ],
           "xAxis": [
@@ -2142,7 +2282,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            662.0,
+            740.0,
             0.0
           ],
           "xAxis": [
@@ -2161,7 +2301,7 @@
             {
               "overline": false,
               "strikeThrough": false,
-              "text": "Open, closed, bulged / Z=0 / thickness 15",
+              "text": "Native + classic POLYLINE supplement / thickness 15",
               "underline": false
             }
           ],
@@ -2204,15 +2344,15 @@
           "vertices": [
             [
               205.0,
-              618.0
+              696.0
             ],
             [
               219.0,
-              647.0
+              725.0
             ],
             [
               231.0,
-              621.0
+              699.0
             ]
           ]
         }
@@ -2227,7 +2367,7 @@
         "ifccad::geom::placement": {
           "origin": [
             248.0,
-            620.0,
+            698.0,
             0.0
           ],
           "xAxis": [
@@ -2299,19 +2439,19 @@
           "vertices": [
             [
               294.0,
-              608.0
+              686.0
             ],
             [
               388.0,
-              608.0
+              686.0
             ],
             [
               388.0,
-              682.0
+              760.0
             ],
             [
               294.0,
-              682.0
+              760.0
             ]
           ]
         }
@@ -2326,7 +2466,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            671.0,
+            749.0,
             0.0
           ],
           "xAxis": [
@@ -2369,7 +2509,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            662.0,
+            740.0,
             0.0
           ],
           "xAxis": [
@@ -2413,22 +2553,22 @@
           "vertices": [
             [
               304.0,
-              618.0,
+              696.0,
               0.0
             ],
             [
               324.0,
-              643.0,
+              721.0,
               10.0
             ],
             [
               349.0,
-              623.0,
+              701.0,
               25.0
             ],
             [
               374.0,
-              648.0,
+              726.0,
               15.0
             ]
           ]
@@ -2463,19 +2603,19 @@
           "vertices": [
             [
               0.0,
-              530.0
+              608.0
             ],
             [
               94.0,
-              530.0
+              608.0
             ],
             [
               94.0,
-              604.0
+              682.0
             ],
             [
               0.0,
-              604.0
+              682.0
             ]
           ]
         }
@@ -2490,7 +2630,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            593.0,
+            671.0,
             0.0
           ],
           "xAxis": [
@@ -2533,7 +2673,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            584.0,
+            662.0,
             0.0
           ],
           "xAxis": [
@@ -2619,7 +2759,7 @@
         "ifccad::geom::placement": {
           "origin": [
             10.0,
-            562.0,
+            640.0,
             0.0
           ],
           "xAxis": [
@@ -2705,7 +2845,7 @@
         "ifccad::geom::placement": {
           "origin": [
             10.0,
-            545.0,
+            623.0,
             0.0
           ],
           "xAxis": [
@@ -2767,19 +2907,19 @@
           "vertices": [
             [
               98.0,
-              530.0
+              608.0
             ],
             [
               192.0,
-              530.0
+              608.0
             ],
             [
               192.0,
-              604.0
+              682.0
             ],
             [
               98.0,
-              604.0
+              682.0
             ]
           ]
         }
@@ -2794,7 +2934,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            593.0,
+            671.0,
             0.0
           ],
           "xAxis": [
@@ -2837,7 +2977,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            584.0,
+            662.0,
             0.0
           ],
           "xAxis": [
@@ -2929,7 +3069,7 @@
         "ifccad::geom::placement": {
           "origin": [
             108.0,
-            572.0,
+            650.0,
             0.0
           ],
           "xAxis": [
@@ -3006,19 +3146,19 @@
           "vertices": [
             [
               196.0,
-              530.0
+              608.0
             ],
             [
               290.0,
-              530.0
+              608.0
             ],
             [
               290.0,
-              604.0
+              682.0
             ],
             [
               196.0,
-              604.0
+              682.0
             ]
           ]
         }
@@ -3033,7 +3173,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            593.0,
+            671.0,
             0.0
           ],
           "xAxis": [
@@ -3076,7 +3216,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            584.0,
+            662.0,
             0.0
           ],
           "xAxis": [
@@ -3277,19 +3417,19 @@
                 "vertices": [
                   [
                     209.0,
-                    540.0
+                    618.0
                   ],
                   [
                     275.0,
-                    540.0
+                    618.0
                   ],
                   [
                     275.0,
-                    572.0
+                    650.0
                   ],
                   [
                     209.0,
-                    572.0
+                    650.0
                   ]
                 ]
               }
@@ -3298,7 +3438,7 @@
               "boundary": {
                 "center": [
                   242.0,
-                  556.0
+                  634.0
                 ],
                 "kind": "circle",
                 "radius": 10.0
@@ -3336,19 +3476,19 @@
           "vertices": [
             [
               294.0,
-              530.0
+              608.0
             ],
             [
               388.0,
-              530.0
+              608.0
             ],
             [
               388.0,
-              604.0
+              682.0
             ],
             [
               294.0,
-              604.0
+              682.0
             ]
           ]
         }
@@ -3363,7 +3503,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            593.0,
+            671.0,
             0.0
           ],
           "xAxis": [
@@ -3406,7 +3546,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            584.0,
+            662.0,
             0.0
           ],
           "xAxis": [
@@ -3609,19 +3749,19 @@
                 "vertices": [
                   [
                     307.0,
-                    540.0
+                    618.0
                   ],
                   [
                     373.0,
-                    540.0
+                    618.0
                   ],
                   [
                     373.0,
-                    572.0
+                    650.0
                   ],
                   [
                     307.0,
-                    572.0
+                    650.0
                   ]
                 ]
               }
@@ -3658,19 +3798,19 @@
           "vertices": [
             [
               0.0,
-              452.0
+              530.0
             ],
             [
               94.0,
-              452.0
+              530.0
             ],
             [
               94.0,
-              526.0
+              604.0
             ],
             [
               0.0,
-              526.0
+              604.0
             ]
           ]
         }
@@ -3685,7 +3825,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            515.0,
+            593.0,
             0.0
           ],
           "xAxis": [
@@ -3728,7 +3868,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            506.0,
+            584.0,
             0.0
           ],
           "xAxis": [
@@ -3912,19 +4052,19 @@
                 "vertices": [
                   [
                     13.0,
-                    462.0
+                    540.0
                   ],
                   [
                     79.0,
-                    462.0
+                    540.0
                   ],
                   [
                     79.0,
-                    494.0
+                    572.0
                   ],
                   [
                     13.0,
-                    494.0
+                    572.0
                   ]
                 ]
               }
@@ -3961,19 +4101,19 @@
           "vertices": [
             [
               98.0,
-              452.0
+              530.0
             ],
             [
               192.0,
-              452.0
+              530.0
             ],
             [
               192.0,
-              526.0
+              604.0
             ],
             [
               98.0,
-              526.0
+              604.0
             ]
           ]
         }
@@ -3988,7 +4128,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            515.0,
+            593.0,
             0.0
           ],
           "xAxis": [
@@ -4031,7 +4171,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            506.0,
+            584.0,
             0.0
           ],
           "xAxis": [
@@ -4069,7 +4209,7 @@
       "path": "/cad/d1/e64",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e164",
+          "definition": "/cad/d1/e172",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4104,7 +4244,7 @@
         "ifccad::geom::placement": {
           "origin": [
             107.0,
-            490.0,
+            568.0,
             0.0
           ],
           "xAxis": [
@@ -4124,7 +4264,7 @@
       "path": "/cad/d1/e65",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e165",
+          "definition": "/cad/d1/e173",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4139,7 +4279,7 @@
             "placement": {
               "origin": [
                 107.0,
-                464.0,
+                542.0,
                 0.0
               ],
               "xAxis": [
@@ -4214,7 +4354,7 @@
         "ifccad::geom::placement": {
           "origin": [
             107.0,
-            464.0,
+            542.0,
             0.0
           ],
           "xAxis": [
@@ -4248,7 +4388,7 @@
                   "placement": {
                     "origin": [
                       115.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4280,7 +4420,7 @@
                   "placement": {
                     "origin": [
                       115.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4316,7 +4456,7 @@
             "placement": {
               "origin": [
                 115.0,
-                469.0,
+                547.0,
                 0.0
               ],
               "xAxis": [
@@ -4341,7 +4481,7 @@
       "path": "/cad/d1/e67",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e164",
+          "definition": "/cad/d1/e172",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4376,7 +4516,7 @@
         "ifccad::geom::placement": {
           "origin": [
             138.0,
-            490.0,
+            568.0,
             0.0
           ],
           "xAxis": [
@@ -4396,7 +4536,7 @@
       "path": "/cad/d1/e68",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e165",
+          "definition": "/cad/d1/e173",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4411,7 +4551,7 @@
             "placement": {
               "origin": [
                 138.0,
-                464.0,
+                542.0,
                 0.0
               ],
               "xAxis": [
@@ -4486,7 +4626,7 @@
         "ifccad::geom::placement": {
           "origin": [
             138.0,
-            464.0,
+            542.0,
             0.0
           ],
           "xAxis": [
@@ -4520,7 +4660,7 @@
                   "placement": {
                     "origin": [
                       146.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4552,7 +4692,7 @@
                   "placement": {
                     "origin": [
                       146.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4588,7 +4728,7 @@
             "placement": {
               "origin": [
                 146.0,
-                469.0,
+                547.0,
                 0.0
               ],
               "xAxis": [
@@ -4619,7 +4759,7 @@
       "path": "/cad/d1/e70",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e164",
+          "definition": "/cad/d1/e172",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4654,7 +4794,7 @@
         "ifccad::geom::placement": {
           "origin": [
             169.0,
-            490.0,
+            568.0,
             0.0
           ],
           "xAxis": [
@@ -4674,7 +4814,7 @@
       "path": "/cad/d1/e71",
       "attributes": {
         "ifccad::blockAttribute": {
-          "definition": "/cad/d1/e165",
+          "definition": "/cad/d1/e173",
           "fieldLength": 0,
           "flags": {
             "constant": false,
@@ -4689,7 +4829,7 @@
             "placement": {
               "origin": [
                 169.0,
-                464.0,
+                542.0,
                 0.0
               ],
               "xAxis": [
@@ -4764,7 +4904,7 @@
         "ifccad::geom::placement": {
           "origin": [
             169.0,
-            464.0,
+            542.0,
             0.0
           ],
           "xAxis": [
@@ -4798,7 +4938,7 @@
                   "placement": {
                     "origin": [
                       177.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4830,7 +4970,7 @@
                   "placement": {
                     "origin": [
                       177.0,
-                      469.0,
+                      547.0,
                       0.0
                     ],
                     "xAxis": [
@@ -4866,7 +5006,7 @@
             "placement": {
               "origin": [
                 177.0,
-                469.0,
+                547.0,
                 0.0
               ],
               "xAxis": [
@@ -4920,19 +5060,19 @@
           "vertices": [
             [
               196.0,
-              452.0
+              530.0
             ],
             [
               290.0,
-              452.0
+              530.0
             ],
             [
               290.0,
-              526.0
+              604.0
             ],
             [
               196.0,
-              526.0
+              604.0
             ]
           ]
         }
@@ -4947,7 +5087,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            515.0,
+            593.0,
             0.0
           ],
           "xAxis": [
@@ -4990,7 +5130,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            506.0,
+            584.0,
             0.0
           ],
           "xAxis": [
@@ -5033,11 +5173,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             278.0,
-            496.0
+            574.0
           ],
           "start": [
             206.0,
-            496.0
+            574.0
           ]
         }
       }
@@ -5057,11 +5197,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             278.0,
-            485.0
+            563.0
           ],
           "start": [
             206.0,
-            485.0
+            563.0
           ]
         }
       }
@@ -5081,11 +5221,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             278.0,
-            474.0
+            552.0
           ],
           "start": [
             206.0,
-            474.0
+            552.0
           ]
         }
       }
@@ -5105,11 +5245,11 @@
         "ifccad::geom::lineSegment": {
           "end": [
             278.0,
-            463.0
+            541.0
           ],
           "start": [
             206.0,
-            463.0
+            541.0
           ]
         }
       }
@@ -5142,19 +5282,19 @@
           "vertices": [
             [
               294.0,
-              452.0
+              530.0
             ],
             [
               388.0,
-              452.0
+              530.0
             ],
             [
               388.0,
-              526.0
+              604.0
             ],
             [
               294.0,
-              526.0
+              604.0
             ]
           ]
         }
@@ -5169,7 +5309,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            515.0,
+            593.0,
             0.0
           ],
           "xAxis": [
@@ -5212,7 +5352,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            506.0,
+            584.0,
             0.0
           ],
           "xAxis": [
@@ -5274,19 +5414,19 @@
           "vertices": [
             [
               307.0,
-              465.0
+              543.0
             ],
             [
               325.0,
-              465.0
+              543.0
             ],
             [
               325.0,
-              491.0
+              569.0
             ],
             [
               307.0,
-              491.0
+              569.0
             ]
           ]
         }
@@ -5320,19 +5460,19 @@
           "vertices": [
             [
               331.0,
-              465.0
+              543.0
             ],
             [
               349.0,
-              465.0
+              543.0
             ],
             [
               349.0,
-              491.0
+              569.0
             ],
             [
               331.0,
-              491.0
+              569.0
             ]
           ]
         }
@@ -5366,19 +5506,19 @@
           "vertices": [
             [
               355.0,
-              465.0
+              543.0
             ],
             [
               373.0,
-              465.0
+              543.0
             ],
             [
               373.0,
-              491.0
+              569.0
             ],
             [
               355.0,
-              491.0
+              569.0
             ]
           ]
         }
@@ -5412,19 +5552,19 @@
           "vertices": [
             [
               0.0,
-              374.0
+              452.0
             ],
             [
               94.0,
-              374.0
+              452.0
             ],
             [
               94.0,
-              448.0
+              526.0
             ],
             [
               0.0,
-              448.0
+              526.0
             ]
           ]
         }
@@ -5439,7 +5579,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            437.0,
+            515.0,
             0.0
           ],
           "xAxis": [
@@ -5482,7 +5622,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            428.0,
+            506.0,
             0.0
           ],
           "xAxis": [
@@ -5544,19 +5684,19 @@
           "vertices": [
             [
               17.0,
-              382.0
+              460.0
             ],
             [
               75.0,
-              382.0
+              460.0
             ],
             [
               75.0,
-              420.0
+              498.0
             ],
             [
               17.0,
-              420.0
+              498.0
             ]
           ]
         }
@@ -5590,19 +5730,19 @@
           "vertices": [
             [
               22.0,
-              391.0
+              469.0
             ],
             [
               70.0,
-              391.0
+              469.0
             ],
             [
               70.0,
-              415.0
+              493.0
             ],
             [
               22.0,
-              415.0
+              493.0
             ]
           ]
         }
@@ -5617,7 +5757,7 @@
         "ifccad::geom::placement": {
           "origin": [
             24.0,
-            384.0,
+            462.0,
             0.0
           ],
           "xAxis": [
@@ -5679,19 +5819,19 @@
           "vertices": [
             [
               98.0,
-              374.0
+              452.0
             ],
             [
               192.0,
-              374.0
+              452.0
             ],
             [
               192.0,
-              448.0
+              526.0
             ],
             [
               98.0,
-              448.0
+              526.0
             ]
           ]
         }
@@ -5706,7 +5846,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            437.0,
+            515.0,
             0.0
           ],
           "xAxis": [
@@ -5749,7 +5889,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            428.0,
+            506.0,
             0.0
           ],
           "xAxis": [
@@ -5792,7 +5932,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            379.0,
+            457.0,
             0.0
           ],
           "xAxis": [
@@ -5837,7 +5977,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            379.0,
+            457.0,
             0.0
           ],
           "xAxis": [
@@ -5901,19 +6041,19 @@
           "vertices": [
             [
               196.0,
-              374.0
+              452.0
             ],
             [
               290.0,
-              374.0
+              452.0
             ],
             [
               290.0,
-              448.0
+              526.0
             ],
             [
               196.0,
-              448.0
+              526.0
             ]
           ]
         }
@@ -5928,7 +6068,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            437.0,
+            515.0,
             0.0
           ],
           "xAxis": [
@@ -5971,7 +6111,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            428.0,
+            506.0,
             0.0
           ],
           "xAxis": [
@@ -6014,7 +6154,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            379.0,
+            457.0,
             0.0
           ],
           "xAxis": [
@@ -6059,7 +6199,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            379.0,
+            457.0,
             0.0
           ],
           "xAxis": [
@@ -6104,7 +6244,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            379.0,
+            457.0,
             0.0
           ],
           "xAxis": [
@@ -6168,19 +6308,19 @@
           "vertices": [
             [
               294.0,
-              374.0
+              452.0
             ],
             [
               388.0,
-              374.0
+              452.0
             ],
             [
               388.0,
-              448.0
+              526.0
             ],
             [
               294.0,
-              448.0
+              526.0
             ]
           ]
         }
@@ -6195,7 +6335,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            437.0,
+            515.0,
             0.0
           ],
           "xAxis": [
@@ -6238,7 +6378,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            428.0,
+            506.0,
             0.0
           ],
           "xAxis": [
@@ -6300,19 +6440,19 @@
           "vertices": [
             [
               0.0,
-              296.0
+              374.0
             ],
             [
               94.0,
-              296.0
+              374.0
             ],
             [
               94.0,
-              370.0
+              448.0
             ],
             [
               0.0,
-              370.0
+              448.0
             ]
           ]
         }
@@ -6327,7 +6467,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            359.0,
+            437.0,
             0.0
           ],
           "xAxis": [
@@ -6370,7 +6510,7 @@
         "ifccad::geom::placement": {
           "origin": [
             5.0,
-            350.0,
+            428.0,
             0.0
           ],
           "xAxis": [
@@ -6432,19 +6572,19 @@
           "vertices": [
             [
               98.0,
-              296.0
+              374.0
             ],
             [
               192.0,
-              296.0
+              374.0
             ],
             [
               192.0,
-              370.0
+              448.0
             ],
             [
               98.0,
-              370.0
+              448.0
             ]
           ]
         }
@@ -6459,7 +6599,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            359.0,
+            437.0,
             0.0
           ],
           "xAxis": [
@@ -6502,7 +6642,7 @@
         "ifccad::geom::placement": {
           "origin": [
             103.0,
-            350.0,
+            428.0,
             0.0
           ],
           "xAxis": [
@@ -6560,19 +6700,19 @@
               "points": [
                 [
                   110.0,
-                  310.0
+                  388.0
                 ],
                 [
                   121.0,
-                  347.0
+                  425.0
                 ],
                 [
                   158.0,
-                  302.0
+                  380.0
                 ],
                 [
                   178.0,
-                  331.0
+                  409.0
                 ]
               ]
             },
@@ -6610,19 +6750,19 @@
           "vertices": [
             [
               196.0,
-              296.0
+              374.0
             ],
             [
               290.0,
-              296.0
+              374.0
             ],
             [
               290.0,
-              370.0
+              448.0
             ],
             [
               196.0,
-              370.0
+              448.0
             ]
           ]
         }
@@ -6637,7 +6777,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            359.0,
+            437.0,
             0.0
           ],
           "xAxis": [
@@ -6680,7 +6820,7 @@
         "ifccad::geom::placement": {
           "origin": [
             201.0,
-            350.0,
+            428.0,
             0.0
           ],
           "xAxis": [
@@ -6723,7 +6863,7 @@
         "ifccad::geom::placement": {
           "origin": [
             207.0,
-            340.0,
+            418.0,
             0.0
           ],
           "xAxis": [
@@ -6900,19 +7040,19 @@
           "vertices": [
             [
               294.0,
-              296.0
+              374.0
             ],
             [
               388.0,
-              296.0
+              374.0
             ],
             [
               388.0,
-              370.0
+              448.0
             ],
             [
               294.0,
-              370.0
+              448.0
             ]
           ]
         }
@@ -6927,7 +7067,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            359.0,
+            437.0,
             0.0
           ],
           "xAxis": [
@@ -6970,7 +7110,7 @@
         "ifccad::geom::placement": {
           "origin": [
             299.0,
-            350.0,
+            428.0,
             0.0
           ],
           "xAxis": [
@@ -7014,7 +7154,7 @@
             "placement": {
               "origin": [
                 307.0,
-                311.0,
+                389.0,
                 0.0
               ],
               "xAxis": [
@@ -7083,7 +7223,7 @@
             "placement": {
               "origin": [
                 345.0,
-                311.0,
+                389.0,
                 0.0
               ],
               "xAxis": [
@@ -7186,6 +7326,335 @@
           "vertices": [
             [
               0.0,
+              296.0
+            ],
+            [
+              94.0,
+              296.0
+            ],
+            [
+              94.0,
+              370.0
+            ],
+            [
+              0.0,
+              370.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e122",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            5.0,
+            359.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::text": {
+          "content": [
+            {
+              "overline": false,
+              "strikeThrough": false,
+              "text": "25  XREF",
+              "underline": false
+            }
+          ],
+          "layout": {
+            "height": 4.0,
+            "horizontal": "left",
+            "kind": "anchored",
+            "vertical": "baseline",
+            "widthFactor": 1.0
+          },
+          "style": "/cad/d1/textStyle/0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e123",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            5.0,
+            350.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::text": {
+          "content": [
+            {
+              "overline": false,
+              "strikeThrough": false,
+              "text": "Small floor plan / DWG source",
+              "underline": false
+            }
+          ],
+          "layout": {
+            "height": 2.6,
+            "horizontal": "left",
+            "kind": "anchored",
+            "vertical": "baseline",
+            "widthFactor": 1.0
+          },
+          "style": "/cad/d1/textStyle/0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e124",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/1"
+        },
+        "ifccad::xref": {
+          "source": "/cad/d1/externalSource/2",
+          "transform": {
+            "placement": {
+              "origin": [
+                16.0,
+                307.0,
+                0.0
+              ],
+              "xAxis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "yAxis": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e125",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              98.0,
+              296.0
+            ],
+            [
+              192.0,
+              296.0
+            ],
+            [
+              192.0,
+              370.0
+            ],
+            [
+              98.0,
+              370.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e126",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            103.0,
+            359.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::text": {
+          "content": [
+            {
+              "overline": false,
+              "strikeThrough": false,
+              "text": "26  IFC XREF",
+              "underline": false
+            }
+          ],
+          "layout": {
+            "height": 4.0,
+            "horizontal": "left",
+            "kind": "anchored",
+            "vertical": "baseline",
+            "widthFactor": 1.0
+          },
+          "style": "/cad/d1/textStyle/0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e127",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            103.0,
+            350.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::text": {
+          "content": [
+            {
+              "overline": false,
+              "strikeThrough": false,
+              "text": "Two walls / saved plan / 1:125",
+              "underline": false
+            }
+          ],
+          "layout": {
+            "height": 2.6,
+            "horizontal": "left",
+            "kind": "anchored",
+            "vertical": "baseline",
+            "widthFactor": 1.0
+          },
+          "style": "/cad/d1/textStyle/0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e128",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/1"
+        },
+        "ifccad::xref": {
+          "ifcDefinition": "/cad/d1/ifcXrefDefinition/1",
+          "transform": {
+            "placement": {
+              "origin": [
+                119.0,
+                322.0,
+                0.0
+              ],
+              "xAxis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "yAxis": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "scale": [
+              0.008,
+              0.008,
+              0.008
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e129",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::placement": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
               0.0
             ],
             [
@@ -7205,7 +7674,7 @@
       }
     },
     {
-      "path": "/cad/d1/e122",
+      "path": "/cad/d1/e130",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -7248,7 +7717,7 @@
       }
     },
     {
-      "path": "/cad/d1/e123",
+      "path": "/cad/d1/e131",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -7291,14 +7760,14 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics",
+      "path": "/cad/d1/e132/graphics",
       "children": {
-        "0": "/cad/d1/e124/graphics/p0",
-        "1": "/cad/d1/e124/graphics/p1",
-        "2": "/cad/d1/e124/graphics/p2",
-        "3": "/cad/d1/e124/graphics/p3",
-        "4": "/cad/d1/e124/graphics/p4",
-        "5": "/cad/d1/e124/graphics/p5"
+        "0": "/cad/d1/e132/graphics/p0",
+        "1": "/cad/d1/e132/graphics/p1",
+        "2": "/cad/d1/e132/graphics/p2",
+        "3": "/cad/d1/e132/graphics/p3",
+        "4": "/cad/d1/e132/graphics/p4",
+        "5": "/cad/d1/e132/graphics/p5"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -7307,7 +7776,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p0",
+      "path": "/cad/d1/e132/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7323,7 +7792,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p1",
+      "path": "/cad/d1/e132/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7339,7 +7808,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p2",
+      "path": "/cad/d1/e132/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7355,7 +7824,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p3",
+      "path": "/cad/d1/e132/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7398,7 +7867,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p4",
+      "path": "/cad/d1/e132/graphics/p4",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7441,7 +7910,7 @@
       }
     },
     {
-      "path": "/cad/d1/e124/graphics/p5",
+      "path": "/cad/d1/e132/graphics/p5",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7482,9 +7951,9 @@
       }
     },
     {
-      "path": "/cad/d1/e124",
+      "path": "/cad/d1/e132",
       "children": {
-        "graphics": "/cad/d1/e124/graphics"
+        "graphics": "/cad/d1/e132/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -7513,14 +7982,14 @@
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e125"
+              "source": "/cad/d1/e133"
             },
             {
               "role": "secondPoint",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e125"
+              "source": "/cad/d1/e133"
             }
           ],
           "definition": {
@@ -7597,7 +8066,7 @@
       }
     },
     {
-      "path": "/cad/d1/e125",
+      "path": "/cad/d1/e133",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -7615,7 +8084,7 @@
       }
     },
     {
-      "path": "/cad/d1/e126",
+      "path": "/cad/d1/e134",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -7658,14 +8127,14 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics",
+      "path": "/cad/d1/e135/graphics",
       "children": {
-        "0": "/cad/d1/e127/graphics/p0",
-        "1": "/cad/d1/e127/graphics/p1",
-        "2": "/cad/d1/e127/graphics/p2",
-        "3": "/cad/d1/e127/graphics/p3",
-        "4": "/cad/d1/e127/graphics/p4",
-        "5": "/cad/d1/e127/graphics/p5"
+        "0": "/cad/d1/e135/graphics/p0",
+        "1": "/cad/d1/e135/graphics/p1",
+        "2": "/cad/d1/e135/graphics/p2",
+        "3": "/cad/d1/e135/graphics/p3",
+        "4": "/cad/d1/e135/graphics/p4",
+        "5": "/cad/d1/e135/graphics/p5"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -7674,7 +8143,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p0",
+      "path": "/cad/d1/e135/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7690,7 +8159,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p1",
+      "path": "/cad/d1/e135/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7706,7 +8175,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p2",
+      "path": "/cad/d1/e135/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -7722,7 +8191,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p3",
+      "path": "/cad/d1/e135/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7765,7 +8234,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p4",
+      "path": "/cad/d1/e135/graphics/p4",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7808,7 +8277,7 @@
       }
     },
     {
-      "path": "/cad/d1/e127/graphics/p5",
+      "path": "/cad/d1/e135/graphics/p5",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -7849,9 +8318,9 @@
       }
     },
     {
-      "path": "/cad/d1/e127",
+      "path": "/cad/d1/e135",
       "children": {
-        "graphics": "/cad/d1/e127/graphics"
+        "graphics": "/cad/d1/e135/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -7880,14 +8349,14 @@
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e128"
+              "source": "/cad/d1/e136"
             },
             {
               "role": "secondPoint",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e128"
+              "source": "/cad/d1/e136"
             }
           ],
           "definition": {
@@ -7963,7 +8432,7 @@
       }
     },
     {
-      "path": "/cad/d1/e128",
+      "path": "/cad/d1/e136",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -7981,7 +8450,7 @@
       }
     },
     {
-      "path": "/cad/d1/e129",
+      "path": "/cad/d1/e137",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -8024,11 +8493,11 @@
       }
     },
     {
-      "path": "/cad/d1/e130/graphics",
+      "path": "/cad/d1/e138/graphics",
       "children": {
-        "0": "/cad/d1/e130/graphics/p0",
-        "1": "/cad/d1/e130/graphics/p1",
-        "2": "/cad/d1/e130/graphics/p2"
+        "0": "/cad/d1/e138/graphics/p0",
+        "1": "/cad/d1/e138/graphics/p1",
+        "2": "/cad/d1/e138/graphics/p2"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -8037,7 +8506,7 @@
       }
     },
     {
-      "path": "/cad/d1/e130/graphics/p0",
+      "path": "/cad/d1/e138/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -8053,7 +8522,7 @@
       }
     },
     {
-      "path": "/cad/d1/e130/graphics/p1",
+      "path": "/cad/d1/e138/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8096,7 +8565,7 @@
       }
     },
     {
-      "path": "/cad/d1/e130/graphics/p2",
+      "path": "/cad/d1/e138/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8137,9 +8606,9 @@
       }
     },
     {
-      "path": "/cad/d1/e130",
+      "path": "/cad/d1/e138",
       "children": {
-        "graphics": "/cad/d1/e130/graphics"
+        "graphics": "/cad/d1/e138/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -8168,7 +8637,7 @@
               "selector": {
                 "kind": "center"
               },
-              "source": "/cad/d1/e131"
+              "source": "/cad/d1/e139"
             },
             {
               "role": "curvePoint",
@@ -8176,7 +8645,7 @@
                 "angle": 0.9272952180016122,
                 "kind": "circlePoint"
               },
-              "source": "/cad/d1/e131"
+              "source": "/cad/d1/e139"
             }
           ],
           "definition": {
@@ -8249,7 +8718,7 @@
       }
     },
     {
-      "path": "/cad/d1/e131",
+      "path": "/cad/d1/e139",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -8277,7 +8746,7 @@
       }
     },
     {
-      "path": "/cad/d1/e132",
+      "path": "/cad/d1/e140",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -8320,12 +8789,12 @@
       }
     },
     {
-      "path": "/cad/d1/e133/graphics",
+      "path": "/cad/d1/e141/graphics",
       "children": {
-        "0": "/cad/d1/e133/graphics/p0",
-        "1": "/cad/d1/e133/graphics/p1",
-        "2": "/cad/d1/e133/graphics/p2",
-        "3": "/cad/d1/e133/graphics/p3"
+        "0": "/cad/d1/e141/graphics/p0",
+        "1": "/cad/d1/e141/graphics/p1",
+        "2": "/cad/d1/e141/graphics/p2",
+        "3": "/cad/d1/e141/graphics/p3"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -8334,7 +8803,7 @@
       }
     },
     {
-      "path": "/cad/d1/e133/graphics/p0",
+      "path": "/cad/d1/e141/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -8350,7 +8819,7 @@
       }
     },
     {
-      "path": "/cad/d1/e133/graphics/p1",
+      "path": "/cad/d1/e141/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8393,7 +8862,7 @@
       }
     },
     {
-      "path": "/cad/d1/e133/graphics/p2",
+      "path": "/cad/d1/e141/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8436,7 +8905,7 @@
       }
     },
     {
-      "path": "/cad/d1/e133/graphics/p3",
+      "path": "/cad/d1/e141/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8477,9 +8946,9 @@
       }
     },
     {
-      "path": "/cad/d1/e133",
+      "path": "/cad/d1/e141",
       "children": {
-        "graphics": "/cad/d1/e133/graphics"
+        "graphics": "/cad/d1/e141/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -8509,7 +8978,7 @@
                 "angle": -2.214297435588181,
                 "kind": "circlePoint"
               },
-              "source": "/cad/d1/e134"
+              "source": "/cad/d1/e142"
             },
             {
               "role": "secondDiameterPoint",
@@ -8517,7 +8986,7 @@
                 "angle": 0.9272952180016122,
                 "kind": "circlePoint"
               },
-              "source": "/cad/d1/e134"
+              "source": "/cad/d1/e142"
             }
           ],
           "definition": {
@@ -8590,7 +9059,7 @@
       }
     },
     {
-      "path": "/cad/d1/e134",
+      "path": "/cad/d1/e142",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -8618,7 +9087,7 @@
       }
     },
     {
-      "path": "/cad/d1/e135",
+      "path": "/cad/d1/e143",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -8661,12 +9130,12 @@
       }
     },
     {
-      "path": "/cad/d1/e136/graphics",
+      "path": "/cad/d1/e144/graphics",
       "children": {
-        "0": "/cad/d1/e136/graphics/p0",
-        "1": "/cad/d1/e136/graphics/p1",
-        "2": "/cad/d1/e136/graphics/p2",
-        "3": "/cad/d1/e136/graphics/p3"
+        "0": "/cad/d1/e144/graphics/p0",
+        "1": "/cad/d1/e144/graphics/p1",
+        "2": "/cad/d1/e144/graphics/p2",
+        "3": "/cad/d1/e144/graphics/p3"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -8675,7 +9144,7 @@
       }
     },
     {
-      "path": "/cad/d1/e136/graphics/p0",
+      "path": "/cad/d1/e144/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::arc": {
@@ -8703,7 +9172,7 @@
       }
     },
     {
-      "path": "/cad/d1/e136/graphics/p1",
+      "path": "/cad/d1/e144/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8746,7 +9215,7 @@
       }
     },
     {
-      "path": "/cad/d1/e136/graphics/p2",
+      "path": "/cad/d1/e144/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8789,7 +9258,7 @@
       }
     },
     {
-      "path": "/cad/d1/e136/graphics/p3",
+      "path": "/cad/d1/e144/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -8830,9 +9299,9 @@
       }
     },
     {
-      "path": "/cad/d1/e136",
+      "path": "/cad/d1/e144",
       "children": {
-        "graphics": "/cad/d1/e136/graphics"
+        "graphics": "/cad/d1/e144/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -8861,28 +9330,28 @@
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e137"
+              "source": "/cad/d1/e145"
             },
             {
               "role": "line1End",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e137"
+              "source": "/cad/d1/e145"
             },
             {
               "role": "line2Start",
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e138"
+              "source": "/cad/d1/e146"
             },
             {
               "role": "line2End",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e138"
+              "source": "/cad/d1/e146"
             }
           ],
           "definition": {
@@ -8971,7 +9440,7 @@
       }
     },
     {
-      "path": "/cad/d1/e137",
+      "path": "/cad/d1/e145",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -8989,7 +9458,7 @@
       }
     },
     {
-      "path": "/cad/d1/e138",
+      "path": "/cad/d1/e146",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -9007,7 +9476,7 @@
       }
     },
     {
-      "path": "/cad/d1/e139",
+      "path": "/cad/d1/e147",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -9050,12 +9519,12 @@
       }
     },
     {
-      "path": "/cad/d1/e140/graphics",
+      "path": "/cad/d1/e148/graphics",
       "children": {
-        "0": "/cad/d1/e140/graphics/p0",
-        "1": "/cad/d1/e140/graphics/p1",
-        "2": "/cad/d1/e140/graphics/p2",
-        "3": "/cad/d1/e140/graphics/p3"
+        "0": "/cad/d1/e148/graphics/p0",
+        "1": "/cad/d1/e148/graphics/p1",
+        "2": "/cad/d1/e148/graphics/p2",
+        "3": "/cad/d1/e148/graphics/p3"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -9064,7 +9533,7 @@
       }
     },
     {
-      "path": "/cad/d1/e140/graphics/p0",
+      "path": "/cad/d1/e148/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::arc": {
@@ -9092,7 +9561,7 @@
       }
     },
     {
-      "path": "/cad/d1/e140/graphics/p1",
+      "path": "/cad/d1/e148/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9135,7 +9604,7 @@
       }
     },
     {
-      "path": "/cad/d1/e140/graphics/p2",
+      "path": "/cad/d1/e148/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9178,7 +9647,7 @@
       }
     },
     {
-      "path": "/cad/d1/e140/graphics/p3",
+      "path": "/cad/d1/e148/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9219,9 +9688,9 @@
       }
     },
     {
-      "path": "/cad/d1/e140",
+      "path": "/cad/d1/e148",
       "children": {
-        "graphics": "/cad/d1/e140/graphics"
+        "graphics": "/cad/d1/e148/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -9250,21 +9719,21 @@
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e141"
+              "source": "/cad/d1/e149"
             },
             {
               "role": "firstLegPoint",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e141"
+              "source": "/cad/d1/e149"
             },
             {
               "role": "secondLegPoint",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e142"
+              "source": "/cad/d1/e150"
             }
           ],
           "definition": {
@@ -9346,7 +9815,7 @@
       }
     },
     {
-      "path": "/cad/d1/e141",
+      "path": "/cad/d1/e149",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -9364,7 +9833,7 @@
       }
     },
     {
-      "path": "/cad/d1/e142",
+      "path": "/cad/d1/e150",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -9382,7 +9851,7 @@
       }
     },
     {
-      "path": "/cad/d1/e143",
+      "path": "/cad/d1/e151",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -9425,11 +9894,11 @@
       }
     },
     {
-      "path": "/cad/d1/e144/graphics",
+      "path": "/cad/d1/e152/graphics",
       "children": {
-        "0": "/cad/d1/e144/graphics/p0",
-        "1": "/cad/d1/e144/graphics/p1",
-        "2": "/cad/d1/e144/graphics/p2"
+        "0": "/cad/d1/e152/graphics/p0",
+        "1": "/cad/d1/e152/graphics/p1",
+        "2": "/cad/d1/e152/graphics/p2"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -9438,7 +9907,7 @@
       }
     },
     {
-      "path": "/cad/d1/e144/graphics/p0",
+      "path": "/cad/d1/e152/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -9454,7 +9923,7 @@
       }
     },
     {
-      "path": "/cad/d1/e144/graphics/p1",
+      "path": "/cad/d1/e152/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -9470,7 +9939,7 @@
       }
     },
     {
-      "path": "/cad/d1/e144/graphics/p2",
+      "path": "/cad/d1/e152/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9511,9 +9980,9 @@
       }
     },
     {
-      "path": "/cad/d1/e144",
+      "path": "/cad/d1/e152",
       "children": {
-        "graphics": "/cad/d1/e144/graphics"
+        "graphics": "/cad/d1/e152/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -9542,14 +10011,14 @@
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e145"
+              "source": "/cad/d1/e153"
             },
             {
               "role": "featurePoint",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e145"
+              "source": "/cad/d1/e153"
             }
           ],
           "definition": {
@@ -9627,7 +10096,7 @@
       }
     },
     {
-      "path": "/cad/d1/e145",
+      "path": "/cad/d1/e153",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -9645,7 +10114,7 @@
       }
     },
     {
-      "path": "/cad/d1/e146",
+      "path": "/cad/d1/e154",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -9688,14 +10157,14 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics",
+      "path": "/cad/d1/e155/graphics",
       "children": {
-        "0": "/cad/d1/e147/graphics/p0",
-        "1": "/cad/d1/e147/graphics/p1",
-        "2": "/cad/d1/e147/graphics/p2",
-        "3": "/cad/d1/e147/graphics/p3",
-        "4": "/cad/d1/e147/graphics/p4",
-        "5": "/cad/d1/e147/graphics/p5"
+        "0": "/cad/d1/e155/graphics/p0",
+        "1": "/cad/d1/e155/graphics/p1",
+        "2": "/cad/d1/e155/graphics/p2",
+        "3": "/cad/d1/e155/graphics/p3",
+        "4": "/cad/d1/e155/graphics/p4",
+        "5": "/cad/d1/e155/graphics/p5"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -9704,7 +10173,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p0",
+      "path": "/cad/d1/e155/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::arc": {
@@ -9732,7 +10201,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p1",
+      "path": "/cad/d1/e155/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -9748,7 +10217,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p2",
+      "path": "/cad/d1/e155/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -9764,7 +10233,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p3",
+      "path": "/cad/d1/e155/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9807,7 +10276,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p4",
+      "path": "/cad/d1/e155/graphics/p4",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9850,7 +10319,7 @@
       }
     },
     {
-      "path": "/cad/d1/e147/graphics/p5",
+      "path": "/cad/d1/e155/graphics/p5",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -9891,9 +10360,9 @@
       }
     },
     {
-      "path": "/cad/d1/e147",
+      "path": "/cad/d1/e155",
       "children": {
-        "graphics": "/cad/d1/e147/graphics"
+        "graphics": "/cad/d1/e155/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -9922,21 +10391,21 @@
               "selector": {
                 "kind": "center"
               },
-              "source": "/cad/d1/e148"
+              "source": "/cad/d1/e156"
             },
             {
               "role": "arcStart",
               "selector": {
                 "kind": "start"
               },
-              "source": "/cad/d1/e148"
+              "source": "/cad/d1/e156"
             },
             {
               "role": "arcEnd",
               "selector": {
                 "kind": "end"
               },
-              "source": "/cad/d1/e148"
+              "source": "/cad/d1/e156"
             }
           ],
           "definition": {
@@ -10013,7 +10482,7 @@
       }
     },
     {
-      "path": "/cad/d1/e148",
+      "path": "/cad/d1/e156",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -10043,7 +10512,7 @@
       }
     },
     {
-      "path": "/cad/d1/e149",
+      "path": "/cad/d1/e157",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -10086,13 +10555,13 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics",
+      "path": "/cad/d1/e158/graphics",
       "children": {
-        "0": "/cad/d1/e150/graphics/p0",
-        "1": "/cad/d1/e150/graphics/p1",
-        "2": "/cad/d1/e150/graphics/p2",
-        "3": "/cad/d1/e150/graphics/p3",
-        "4": "/cad/d1/e150/graphics/p4"
+        "0": "/cad/d1/e158/graphics/p0",
+        "1": "/cad/d1/e158/graphics/p1",
+        "2": "/cad/d1/e158/graphics/p2",
+        "3": "/cad/d1/e158/graphics/p3",
+        "4": "/cad/d1/e158/graphics/p4"
       },
       "attributes": {
         "ifccad::dimensionGraphics": {
@@ -10101,7 +10570,7 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics/p0",
+      "path": "/cad/d1/e158/graphics/p0",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -10117,7 +10586,7 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics/p1",
+      "path": "/cad/d1/e158/graphics/p1",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -10133,7 +10602,7 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics/p2",
+      "path": "/cad/d1/e158/graphics/p2",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::lineSegment": {
@@ -10149,7 +10618,7 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics/p3",
+      "path": "/cad/d1/e158/graphics/p3",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -10192,7 +10661,7 @@
       }
     },
     {
-      "path": "/cad/d1/e150/graphics/p4",
+      "path": "/cad/d1/e158/graphics/p4",
       "attributes": {
         "ifccad::dimensionGraphicsPart": {},
         "ifccad::geom::placement": {
@@ -10233,9 +10702,9 @@
       }
     },
     {
-      "path": "/cad/d1/e150",
+      "path": "/cad/d1/e158",
       "children": {
-        "graphics": "/cad/d1/e150/graphics"
+        "graphics": "/cad/d1/e158/graphics"
       },
       "attributes": {
         "ifccad::annotation": {
@@ -10264,7 +10733,7 @@
               "selector": {
                 "kind": "center"
               },
-              "source": "/cad/d1/e151"
+              "source": "/cad/d1/e159"
             },
             {
               "role": "curvePoint",
@@ -10272,7 +10741,7 @@
                 "angle": 0.9272952180016122,
                 "kind": "circlePoint"
               },
-              "source": "/cad/d1/e151"
+              "source": "/cad/d1/e159"
             }
           ],
           "definition": {
@@ -10353,7 +10822,7 @@
       }
     },
     {
-      "path": "/cad/d1/e151",
+      "path": "/cad/d1/e159",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -10381,7 +10850,7 @@
       }
     },
     {
-      "path": "/cad/d1/e152",
+      "path": "/cad/d1/e160",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -10424,7 +10893,7 @@
       }
     },
     {
-      "path": "/cad/d1/e153",
+      "path": "/cad/d1/e161",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -10467,7 +10936,7 @@
       }
     },
     {
-      "path": "/cad/d1/e154",
+      "path": "/cad/d1/e162",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -10475,7 +10944,7 @@
         "ifccad::geom::placement": {
           "origin": [
             341.0,
-            399.0,
+            477.0,
             0.0
           ],
           "xAxis": [
@@ -10522,7 +10991,7 @@
       }
     },
     {
-      "path": "/cad/d1/e155",
+      "path": "/cad/d1/e163",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -10549,7 +11018,7 @@
             0.0,
             0.0
           ],
-          "annotationEntity": "/cad/d1/e154",
+          "annotationEntity": "/cad/d1/e162",
           "annotationKind": "tolerance",
           "annotationOffset": [
             0.0,
@@ -10602,12 +11071,12 @@
               "vertices": [
                 [
                   302.0,
-                  384.0,
+                  462.0,
                   0.0
                 ],
                 [
                   332.0,
-                  399.0,
+                  477.0,
                   0.0
                 ]
               ]
@@ -10617,7 +11086,7 @@
       }
     },
     {
-      "path": "/cad/d1/e156",
+      "path": "/cad/d1/e164",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/1"
@@ -10644,7 +11113,7 @@
             0.0,
             0.0
           ],
-          "annotationEntity": "/cad/d1/e154",
+          "annotationEntity": "/cad/d1/e162",
           "annotationKind": "tolerance",
           "annotationOffset": [
             0.0,
@@ -10697,12 +11166,12 @@
               "vertices": [
                 [
                   302.0,
-                  414.0,
+                  492.0,
                   0.0
                 ],
                 [
                   332.0,
-                  399.0,
+                  477.0,
                   0.0
                 ]
               ]
@@ -10712,7 +11181,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/leaders/r1/l2",
+      "path": "/cad/d1/e165/leaders/r1/l2",
       "attributes": {
         "ifccad::multiLeaderLine": {
           "breaks": [],
@@ -10752,7 +11221,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/leaders/r1/l3",
+      "path": "/cad/d1/e165/leaders/r1/l3",
       "attributes": {
         "ifccad::multiLeaderLine": {
           "breaks": [],
@@ -10792,10 +11261,10 @@
       }
     },
     {
-      "path": "/cad/d1/e157/leaders/r1",
+      "path": "/cad/d1/e165/leaders/r1",
       "children": {
-        "0": "/cad/d1/e157/leaders/r1/l2",
-        "1": "/cad/d1/e157/leaders/r1/l3"
+        "0": "/cad/d1/e165/leaders/r1/l2",
+        "1": "/cad/d1/e165/leaders/r1/l3"
       },
       "attributes": {
         "ifccad::multiLeaderBranch": {
@@ -10820,16 +11289,16 @@
       }
     },
     {
-      "path": "/cad/d1/e157/leaders",
+      "path": "/cad/d1/e165/leaders",
       "children": {
-        "0": "/cad/d1/e157/leaders/r1"
+        "0": "/cad/d1/e165/leaders/r1"
       },
       "attributes": {
         "ifccad::multiLeaderBranches": {}
       }
     },
     {
-      "path": "/cad/d1/e157/content/mText",
+      "path": "/cad/d1/e165/content/mText",
       "attributes": {
         "ifccad::multiLeaderText": {
           "state": {
@@ -10904,16 +11373,16 @@
       }
     },
     {
-      "path": "/cad/d1/e157/content",
+      "path": "/cad/d1/e165/content",
       "children": {
-        "mText": "/cad/d1/e157/content/mText"
+        "mText": "/cad/d1/e165/content/mText"
       },
       "attributes": {
         "ifccad::multiLeaderContent": {}
       }
     },
     {
-      "path": "/cad/d1/e157/graphics/op0",
+      "path": "/cad/d1/e165/graphics/op0",
       "attributes": {
         "ifccad::leaderGraphicsCommand": {
           "kind": "setLayer",
@@ -10924,7 +11393,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/graphics/op1",
+      "path": "/cad/d1/e165/graphics/op1",
       "attributes": {
         "ifccad::leaderGraphicsCommand": {
           "kind": "setColor",
@@ -10937,7 +11406,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/graphics/op2",
+      "path": "/cad/d1/e165/graphics/op2",
       "attributes": {
         "ifccad::leaderGraphicsCommand": {
           "kind": "draw",
@@ -10948,17 +11417,17 @@
                 "vertices": [
                   [
                     5.0,
-                    306.0,
+                    384.0,
                     0.0
                   ],
                   [
                     30.0,
-                    321.0,
+                    399.0,
                     0.0
                   ],
                   [
                     40.0,
-                    321.0,
+                    399.0,
                     0.0
                   ]
                 ]
@@ -10969,7 +11438,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/graphics/op3",
+      "path": "/cad/d1/e165/graphics/op3",
       "attributes": {
         "ifccad::leaderGraphicsCommand": {
           "kind": "draw",
@@ -10980,12 +11449,12 @@
                 "vertices": [
                   [
                     5.0,
-                    336.0,
+                    414.0,
                     0.0
                   ],
                   [
                     30.0,
-                    321.0,
+                    399.0,
                     0.0
                   ]
                 ]
@@ -10996,7 +11465,7 @@
       }
     },
     {
-      "path": "/cad/d1/e157/graphics/op4",
+      "path": "/cad/d1/e165/graphics/op4",
       "attributes": {
         "ifccad::leaderGraphicsCommand": {
           "kind": "draw",
@@ -11021,7 +11490,7 @@
                   "overline": false,
                   "position": [
                     40.0,
-                    321.0,
+                    399.0,
                     0.0
                   ],
                   "processing": "interpreted",
@@ -11039,13 +11508,13 @@
       }
     },
     {
-      "path": "/cad/d1/e157/graphics",
+      "path": "/cad/d1/e165/graphics",
       "children": {
-        "0": "/cad/d1/e157/graphics/op0",
-        "1": "/cad/d1/e157/graphics/op1",
-        "2": "/cad/d1/e157/graphics/op2",
-        "3": "/cad/d1/e157/graphics/op3",
-        "4": "/cad/d1/e157/graphics/op4"
+        "0": "/cad/d1/e165/graphics/op0",
+        "1": "/cad/d1/e165/graphics/op1",
+        "2": "/cad/d1/e165/graphics/op2",
+        "3": "/cad/d1/e165/graphics/op3",
+        "4": "/cad/d1/e165/graphics/op4"
       },
       "attributes": {
         "ifccad::leaderGraphics": {
@@ -11071,11 +11540,11 @@
       }
     },
     {
-      "path": "/cad/d1/e157",
+      "path": "/cad/d1/e165",
       "children": {
-        "content": "/cad/d1/e157/content",
-        "graphics": "/cad/d1/e157/graphics",
-        "leaders": "/cad/d1/e157/leaders"
+        "content": "/cad/d1/e165/content",
+        "graphics": "/cad/d1/e165/graphics",
+        "leaders": "/cad/d1/e165/leaders"
       },
       "attributes": {
         "ifccad::entity": {
@@ -11098,7 +11567,7 @@
             "plane": {
               "origin": [
                 5.0,
-                301.0,
+                379.0,
                 0.0
               ],
               "xAxis": [
@@ -11177,7 +11646,7 @@
       }
     },
     {
-      "path": "/cad/d1/e158",
+      "path": "/cad/d1/e166",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11213,12 +11682,12 @@
             "frontClip": {
               "mode": "Disabled"
             },
-            "height": 834.0,
+            "height": 912.0,
             "lensLengthMm": 50.0,
             "projection": "Orthographic",
             "target": [
               194.0,
-              392.0,
+              431.0,
               0.0
             ],
             "twist": 0.0
@@ -11229,7 +11698,7 @@
       }
     },
     {
-      "path": "/cad/d1/e159",
+      "path": "/cad/d1/e167",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11275,7 +11744,7 @@
       }
     },
     {
-      "path": "/cad/d1/e160",
+      "path": "/cad/d1/e168",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11318,7 +11787,7 @@
       }
     },
     {
-      "path": "/cad/d1/e161",
+      "path": "/cad/d1/e169",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11361,7 +11830,7 @@
       }
     },
     {
-      "path": "/cad/d1/e162",
+      "path": "/cad/d1/e170",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11406,7 +11875,7 @@
       }
     },
     {
-      "path": "/cad/d1/e163",
+      "path": "/cad/d1/e171",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"
@@ -11434,7 +11903,7 @@
       }
     },
     {
-      "path": "/cad/d1/e164",
+      "path": "/cad/d1/e172",
       "attributes": {
         "ifccad::attributeDefinition": {
           "fieldLength": 0,
@@ -11489,7 +11958,7 @@
       }
     },
     {
-      "path": "/cad/d1/e165",
+      "path": "/cad/d1/e173",
       "attributes": {
         "ifccad::attributeDefinition": {
           "fieldLength": 0,
@@ -11599,150 +12068,6 @@
       }
     },
     {
-      "path": "/cad/d1/e166",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            0.0,
-            20.0
-          ],
-          "start": [
-            0.0,
-            0.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e167",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            20.0,
-            0.0
-          ],
-          "start": [
-            0.0,
-            0.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e168",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            5.0,
-            20.0
-          ],
-          "start": [
-            5.0,
-            0.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e169",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            20.0,
-            5.0
-          ],
-          "start": [
-            0.0,
-            5.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e170",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            10.0,
-            20.0
-          ],
-          "start": [
-            10.0,
-            0.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e171",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            20.0,
-            10.0
-          ],
-          "start": [
-            0.0,
-            10.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e172",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            15.0,
-            20.0
-          ],
-          "start": [
-            15.0,
-            0.0
-          ]
-        }
-      }
-    },
-    {
-      "path": "/cad/d1/e173",
-      "attributes": {
-        "ifccad::entity": {
-          "layer": "/cad/d1/layer/0"
-        },
-        "ifccad::geom::lineSegment": {
-          "end": [
-            20.0,
-            15.0
-          ],
-          "start": [
-            0.0,
-            15.0
-          ]
-        }
-      }
-    },
-    {
       "path": "/cad/d1/e174",
       "attributes": {
         "ifccad::entity": {
@@ -11750,6 +12075,150 @@
         },
         "ifccad::geom::lineSegment": {
           "end": [
+            0.0,
+            20.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e175",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            20.0,
+            0.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e176",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            5.0,
+            20.0
+          ],
+          "start": [
+            5.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e177",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            20.0,
+            5.0
+          ],
+          "start": [
+            0.0,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e178",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            10.0,
+            20.0
+          ],
+          "start": [
+            10.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e179",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            20.0,
+            10.0
+          ],
+          "start": [
+            0.0,
+            10.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e180",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            15.0,
+            20.0
+          ],
+          "start": [
+            15.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e181",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            20.0,
+            15.0
+          ],
+          "start": [
+            0.0,
+            15.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e182",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
             20.0,
             20.0
           ],
@@ -11761,7 +12230,7 @@
       }
     },
     {
-      "path": "/cad/d1/e175",
+      "path": "/cad/d1/e183",
       "attributes": {
         "ifccad::entity": {
           "layer": "/cad/d1/layer/0"

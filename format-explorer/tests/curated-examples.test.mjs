@@ -6,11 +6,19 @@ import path from 'node:path';
 import {examples} from '../src/examples.mjs';
 import {build} from '../scripts/build.mjs';
 
-test('the curated set includes the entity catalogue, house and XREF placement and sources',async()=>{
- assert.equal(examples.length,3);
+test('the curated set keeps references and preservation inside the entity catalogue',async()=>{
+ assert.equal(examples.length,2);
+ const catalogue=examples[0],graph=JSON.parse(await readFile(new URL('../../'+catalogue.sourcePath,import.meta.url),'utf8'));
+ for(const binding of catalogue.sources){
+  assert.ok(catalogue.assets.includes(binding.path),'only a declared built-in asset may be supplied');
+  const source=graph.data.find(n=>n.path==='/cad/d1/externalSource/'+binding.sourceId)?.attributes?.['ifccad::externalSource'];
+  assert.equal(source?.source.format,path.extname(binding.path).slice(1));
+  assert.equal(source?.location.fileName,path.basename(binding.path),'binding selects the exact authored source');
+ }
+
  for(const format of ['IFCCAD']){
   const selected=examples.filter(example=>example.format===format);
-  assert.deepEqual(selected.map(example=>example.name),['Entity catalogue','House floor plan','XREF placement and sources']);
+  assert.deepEqual(selected.map(example=>example.name),['Entity catalogue','House floor plan']);
   const files=(await readdir(new URL('../../examples/'+format.toLowerCase()+'/',import.meta.url))).filter(file=>/\.(ifcx|json)$/.test(file)).sort();
   for(const example of selected){
    assert.match(example.path,/\.ifccad$/);
@@ -36,7 +44,7 @@ test('site assembly removes retired example files while keeping the curated set'
   await assert.rejects(access(path.join(root,'examples/ifccad/attributes.ifcx')),{code:'ENOENT'});
   await assert.rejects(access(path.join(root,'examples/ifccad/splines.ifcx')),{code:'ENOENT'});
   await assert.rejects(access(path.join(root,'examples/hello-line-patterns.ifcx')),{code:'ENOENT'});
-  assert.deepEqual((await readdir(path.join(root,'examples/ifccad'))).sort(),['entities.ifccad','house.ifccad','xref-detail.ifccad','xref-source.dwg','xref-source.dxf','xref-source.ifccad','xrefs.ifccad']);
+  assert.deepEqual((await readdir(path.join(root,'examples/ifccad'))).sort(),['building.ifc','catalogue-source.dwg','entities.ifccad','house.ifccad']);
   for(const example of examples){
    assert.deepEqual(await readFile(path.join(root,example.path)),await readFile(new URL('../../'+example.sourcePath,import.meta.url)));
   }

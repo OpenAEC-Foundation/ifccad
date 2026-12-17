@@ -86,6 +86,13 @@ for(const example of [...examples,...regressionDrawings]){
   assert.deepEqual(Buffer.from(bytesOf(saved)),bytes);
  }
  if(example.name==='Entity catalogue'){catalogueAutomaticText(opened);catalogueLeaders(opened);catalogueSymbolPattern(opened);catalogueTable(opened);}
+ if(example.name==='Entity catalogue'){
+  const graph=opened.presentation.graph.data;
+  assert.equal(graph.filter(n=>n.attributes?.['ifccad::xref']).length,2);
+  assert.equal(graph.filter(n=>n.attributes?.['ifccad::ifcXrefDefinition']).length,1);
+  assert.equal(graph.filter(n=>n.attributes?.['ifccad::preservationRecord']).length,1);
+ }
+
  assert.deepEqual(Buffer.from(opened.nativeFile.base64,'base64'),bytes,'preview retains actual source bytes');
  assert.ok(opened.nativeFile.fileName.endsWith('.ifcx'));
  assert.equal(opened.preview.rendering,'unassessed');
@@ -98,9 +105,8 @@ for(const example of [...examples,...regressionDrawings]){
   'Entity catalogue':['18','21.63','15','30','90','90','9','23.56','15'],
   'Block attributes':[],
   'Native splines':[],
-  'XREF placement and sources':[],
- }[example.name].sort();
- assert.deepEqual(opened.presentation.dimensions.map(d=>d.geometry.label.primary).sort(),labels);
+ }[example.name];
+ assert.deepEqual(opened.presentation.dimensions.map(d=>d.geometry.label.primary).sort(),labels.sort());
  if(example.name==='Block attributes'){
   const attributes=opened.presentation.blockAttributes;
   assert.equal(attributes.definitions.length,9);
@@ -137,18 +143,16 @@ for(const example of [...examples,...regressionDrawings]){
   assert.deepEqual(decoded.presentation.dimensions,opened.presentation.dimensions);
   assert.deepEqual(decoded.presentation.blockAttributes,opened.presentation.blockAttributes);
   assert.deepEqual(decoded.presentation.leaders,opened.presentation.leaders);
+  if(example.name==='Entity catalogue'){
+   const retained=g=>g.data.filter(n=>['ifccad::preservation','ifccad::preservationRecord','ifccad::ifcView','ifccad::ifcXrefDefinition','ifccad::externalSource'].some(k=>n.attributes?.[k])).sort((a,b)=>a.path.localeCompare(b.path));
+   assert.deepEqual(retained(decoded.presentation.graph),retained(opened.presentation.graph),'IFC snapshot/recipe and supplements survive both binary transports');
+  }
   const same=checked(nativeExportRequest(binary,decoded,{format:'ifccad',encoding})).export.download;
   assert.deepEqual(bytesOf(same),bytesOf(saved),'same binary encoding retains validated source bytes');
   const projected=checked(nativeExportRequest(binary,decoded,{format:'ifccad'})).export.download;
   checked(request(projected.fileName,bytesOf(projected)));
  }
  for(const format of ['dxf','dwg']){
-  if(example.name==='XREF placement and sources'){
-   const blocked=processBrowserRequest(nativeExportRequest(source,opened,{format,version:'AC1032'}),wasm);
-   assert.equal(Boolean(blocked.export?.download),false,'typed non-DWG source content must block CAD export');
-   assert.match(blocked.failure.message,/convert the external source to DWG/);
-   continue;
-  }
   const exported=checked(nativeExportRequest(source,opened,{format,version:'AC1032'}));
   assert.equal(exported.export.fileCheck.cadReadback,true);assert.equal(exported.export.fileCheck.versionMatched,true);
   assert.equal(exported.export.fileCheck.strictNativeReadback,true);

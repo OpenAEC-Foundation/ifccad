@@ -109,8 +109,8 @@ export function renderInspection(model,state){
  }
  const help=t('help.'+node.type);if(!help.startsWith('help.'))details+='<p class="secondary">'+e(help)+'</p>';
  if(node.externalSource){
-  const source=node.externalSource;
-  details+='<section class="external-source"><h3>'+e(t('externalSource'))+'</h3><p>'+e(t('externalSource.status.'+source.status))+'</p>'+(source.fileName?'<p>'+e(source.fileName)+'</p>':'')+'<label>'+e(t('externalSource.choose'))+'<input type="file" accept=".dwg,.dxf,.ifccad,.ifcx,.cbor" data-external-source-id="'+e(source.id)+'" aria-label="'+e(t('externalSource.choose'))+'"></label><p class="secondary">'+e(t('externalSource.chooseHelp'))+'</p>'+(source.otherDrawing?'<p>'+e(t('externalSource.guidChanged'))+'</p>':'')+(source.diagnostics||[]).map(d=>'<p>'+e(d)+'</p>').join('')+renderExternalSourceChoices(source,language)+'</section>';
+  const source=node.externalSource,accept=source.source?.format==='ifc'?'.ifc':'.dwg,.dxf,.ifccad,.ifcx,.cbor';
+  details+='<section class="external-source"><h3>'+e(t('externalSource'))+'</h3><p>'+e(t('externalSource.status.'+source.status))+'</p>'+(source.fileName?'<p>'+e(source.fileName)+'</p>':'')+'<label>'+e(t('externalSource.choose'))+'<input type="file" accept="'+e(accept)+'" data-external-source-id="'+e(source.id)+'" aria-label="'+e(t('externalSource.choose'))+'"></label><p class="secondary">'+e(t('externalSource.chooseHelp'))+'</p>'+(source.otherDrawing?'<p>'+e(t('externalSource.guidChanged'))+'</p>':'')+(source.diagnostics||[]).map(d=>'<p>'+e(d)+'</p>').join('')+renderExternalSourceChoices(source,language)+'</section>';
  }
  const fontRequests=model.fontSymbolReport?.entries.filter(request=>request.requestPath.startsWith(node.key+'#'))||[];
  if(fontRequests.length){

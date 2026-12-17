@@ -9,30 +9,34 @@ That gallery covers disabled/inverted clips, an affine frame, nested blocks,
 Paper and two independently clipped references to one source. It is not a
 qualification of full3D volume rendering.
 
-The Explorer offers an entity catalogue, a floor plan and an XREF gallery:
+The Explorer offers the entity catalogue and the floor plan:
 
 | File | Purpose |
 | --- | --- |
-| `ifccad/entities.ifcx` | Selected examples of the native entity families, including Leader, MultiLeader, Tolerance, an open cubic spline and a compact parts-list table with a merged title. It includes three Hatch fills, all nine Dimension kinds, layers, text and SHX symbol line patterns, blocks with attributes and an A3 Paper viewport. |
+| `ifccad/entities.ifcx` | Native geometry, annotation and reuse in the existing numbered card grid, including a simple drawing XREF and an IFC-XREF plan. One of the existing two planar polylines carries a classic Polyline2D source-form/vertex-ID supplement; the closed bulged polyline remains a native control. |
 | `ifccad/house.ifcx` | A fictitious 10000 x 12000 mm ground floor with wall hatching, actual openings, repeated door/window/furniture blocks, room labels, dimensions, north arrow and an A3 sheet at 1:100. |
-| `ifccad/xrefs.ifcx` | Model, Paper and local-block placements use DWG, DXF and IFCCAD sources. Select the corresponding `xref-source.dwg`, `.dxf` or `.ifccad` for its source in Explorer. Desktop loads them beside the main drawing. Typed non-DWG sources explicitly block whole-drawing DWG/DXF export. |
 
-The unpublished13 gallery combines three source formats with signed nonuniform
-XYZ scale, an oblique owner frame, two Paper attachments and a local block
-placed twice. `UNUSED` retains an unplaced XREF definition. DWG/DXF sources
-contain a line, circle and text at INSBASE `(10,20,0)`; the native source retains
-its nested detail and origin-based semantics. The isometric Model view shows
-the direct placements and repeated block occurrences. Paper layouts A3 and
-Letter each have one direct Overlay; source Paper never propagates.
+The XREF card references `catalogue-source.dwg`, a small floor plan with a door
+opening and an inner rectangle. Explorer supplies this bundled source explicitly
+to source ID 2 when the built-in catalogue opens; ordinary user drawings do not
+trigger filename search or automatic source downloads. The IFC-XREF card uses
+`building.ifc`, two extruded 4 m walls 6 m apart, and the producer's accepted saved
+plan at 1:125. Its continuity packet is copied verbatim from the selected fixture.
+Offline display and source-backed reload remain separate host qualifications.
+The current host's IFC source-picker limitation is recorded in the route coverage.
+The example source files are packaged alongside the catalogue, not as extra
+chooser entries.
 
-Source IDs are drawing-wide. Effective scale is already authored; no second
-metre-to-centimetre unit factor is applied. Select the matching source file in
-Explorer. Typed non-DWG sources still refuse whole-drawing CAD delivery. These
-production-written sources are bounded development fixtures, not external
-interoperability evidence. The separate slice-A review package also includes
-physicalDWG/DXF counterparts of the mixed-owner native drawing.
-
-Location variants and unsupported URIs retain their focused conformance cases.
+The open planar polyline keeps its original three-vertex shape and thickness15.
+Its real provider supplement restores classic POLYLINE with vertex IDs17,0,23;
+the other existing closed/bulged sample stays native. The core-only catalogue
+recipe remaps typed bindings and transports the production-written payload and
+baseline verbatim. It does not interpret provider bytes or depend on a CAD runtime.
+The seed and small DWG source are reproducible through
+`cargo run -p viewer --example write_catalogue_cad_assets -- NEW_DIRECTORY`.
+The source recipe records the fixed Document/codec pins through the workspace lock.
+The selected two-wall IFC source/snapshot retains its original producer provenance;
+no new IFC projection or performance measurement is claimed.
 
 Both open with an authored Model view. Their Paper tabs contain locked orthographic
 viewports and explicit millimetre plot mappings. One wide Dimensions section
@@ -104,6 +108,13 @@ variant automatically. Do not present an unimplemented family as supported.
 
 ## Retained regression assets
 
+`xrefs.ifcx` and its `xref-source.*`/`xref-detail.ifccad` assets remain focused
+regressions for three drawing-source formats, mixed Model/Paper/local-block owners,
+scales and clipping. They are excluded from the chooser and deployed bundle.
+The expanded preservation A/B fixtures likewise remain verification material;
+they do not create a second public catalogue or standalone example.
+
+
 `overview.ifcx`, `text.ifcx`, `hatches.ifcx` and `dimensions.ifcx` remain unchanged
 for focused tests and historical benchmark provenance. They are not in the
 chooser or published site bundle. The catalogue reuses the qualified ordinary
@@ -115,7 +126,7 @@ The separate local review gallery is generated by `cargo run --example extrusion
 
 The Explorer variant adds an authored isometric Model view so the gallery is visible on opening. Its ordinary/saved geometry is exactly equal to the accepted control recipe; the control files are not regenerated or replaced by this camera-only variant.
 
-The catalogue Point, Line segment, Circle, both Arc sweeps and both Planar polyline samples have thickness 15 mm and keep their base at Z=0. The existing reference cross, grid, layout and reuse examples are retained; no new block or sample section is added. The separate extrusion gallery is not shipped in the example picker.
+The catalogue Point, Line segment, Circle, both Arc sweeps and both Planar polyline samples (one with a classic source supplement) have thickness 15 mm and keep their base at Z=0. The existing reference cross, grid, layout and reuse examples are retained; no new block or sample section is added. The separate extrusion gallery is not shipped in the example picker.
 
 ## Font and SHX request review gallery
 

@@ -94,6 +94,16 @@ Studio `b261dd3cec12fae011c9560deeac9fa09ecbc1a7`) pins Document
 `d9bc5b2da2d48d587d351cdb2575fdb71ba28610`. This is the contract released
 as native alpha `2026.50.0`.
 
+Freeze reference for profile15/CBOR15: native alpha `2026.51.0`, published
+14 December 2026 at `eba492a8da4cc5bd9bbc1ff31c75515c50e532a0`. The host reader
+`09cbd01eda99254665c714afe252366483751b2d` has identical core implementation,
+schema and conformance contents. This contract is fixed. The official Explorer
+candidate pairs Studio `0d174419` with Document `702f37af` and the same profile;
+its deployment is a separate verified publication, not a format revision.
+Public Studio `v2026.51` still pins Document `def3ebf3` and the profile14 reader
+`d9bc5b2d`. A profile15 file therefore needs a profile15-capable reader; equal
+software week numbers do not establish file compatibility.
+
 For a native contract that needs paired Document and Studio changes, stage
 the verified native contract on upstream IFCCAD `main` as an unpublished draft.
 Keep the profile, CBOR mapping and `conformance/next` in sync. The Document PR

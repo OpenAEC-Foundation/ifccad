@@ -1,5 +1,95 @@
 # Explorer Document migration coverage
 
+## Profile 0.15 / CBOR 15 Explorer integration
+
+The qualified Explorer integration uses official Document
+`702f37af49dfc73f7c89e1feaf29222bb384b861` (merged Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41)),
+codec `a250a04e55413ada173b854286eb86e6812d3a50` and Studio
+`0d174419993fa39a7f68de5d0df8387eb73c870e` (merged Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
+The official Studio combination passed all thirteen PR checks; its tested tree
+matches the maintainer merge. [Explorer CI49866018457](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49866018457)
+passed on head `49494492`, tested merge `27476f37`. On 17 December 2026 its exact
+complete GitHub bundle passed background-browser catalogue and source-picture
+checks, IFC reload/dimension continuity, IFCX/CBOR save/reopen with A restored
+and blocked B retained in its own ModelSpace, PaperSpace or nested definition,
+and real OPFS-handle write-failure/fallback/recovery with edit/grip/undo/redo.
+The picker UI was substituted; this is not an OS permission-dialog test.
+All fourteen saved outputs passed strict production WASM readback. House floor
+plan text and dimensions were also visually checked on a real WebGL2 context.
+The explicit WebGL patch
+keeps standalone overlay glyphs on the packed-wire path without changing the
+native shared-overlay branch; it is tied to this exact Studio revision.
+
+The host native reader is `09cbd01e`; the processor uses workspace core
+`eba492a8`, whose model, schema and conformance contents are identical. Both
+implement the already published profile 0.15 / CBOR 15. No file contract changes
+are part of this integration. The following earlier browser results keep their
+original pins and are not silently attributed to the new official combination.
+
+Document exposes placed IFC source identities through the owning context and
+reserves classic POLYLINE children during construction of a fresh native import.
+The checked allocator reserves those identities before other native families are
+constructed. Arbitrary existing-document reconstruction retains the complete
+handle census and its unsupported-carrier refusals. The codec's independent
+multiline-census repair is tracked in [#1397](https://github.com/hakanaktt/acadrust/pull/1397);
+the current official codec includes its merge. Earlier codec pins below do not.
+
+The built-in catalogue keeps XREF, IFC XREF and the classic supplement beside its
+existing entity examples, with explicit bundled source IDs. Native IFC recipes
+and packets are retained offline; actual visible projection requires its source.
+The Studio candidate consumes explicitly selected IFC bytes from the tab-owned
+resource, without a process-global filename binding. Both save notices and the
+handle-only dimension notice group with occurrence counts; raw diagnostics remain.
+
+The preceding fork pairing (Document `e0f0d999`, codec `1b80f976`, Studio
+`1ab9f51d`) passed [Explorer CI run 49778635786](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49778635786)
+on 16 December 2026: native audit/format/strict Clippy/workspace tests, processor
+WASM with physical CAD readback, matching app/worker production build and complete
+packaged-release checks. The source head is `14463134`; the tested merge and
+browser bundle are `d008ce8a3328d6686f6ffc4f84188741603e9117`. The host uses Rust
+1.100.1 and the processor 1.98.0. Document's final platform, Clippy and WASM suites
+also passed. Studio's separate PR CI remains authoritative for its platform gates;
+its later `aab1760b` changes only an excluded test module, not this production bundle.
+
+Background-browser acceptance used that exact GitHub artifact. The catalogue has
+only its established catalogue and house menu entries; the DWG floor plan and two
+IFC walls load inside their cards. Saving and fresh reopening retains the authored
+source identities, IFC recipe/continuity packet and classic Polyline2D vertex IDs
+17/0/23 and thickness. Source-backed IFC reload retains the dimension anchors and
+coexists with supplements through IFCX and CBOR. Four owner cases cover ModelSpace,
+two PaperSpace layouts and a nested block: A restores and blocked B retains its
+exact supplement, current native data and original owner after save/reopen.
+
+A real OPFS handle and exclusive write lock exercised failed in-place saving,
+download fallback, retained tab/context, recovery and fresh reopening. A source
+edit and grip operation with undo/redo retain source IDs and current values. The
+picker UI was substituted; this is not an OS permission-dialog test. Visible save
+notices group four classic occurrences and two handle-only dimension occurrences.
+All fourteen accepted browser outputs pass strict readback through the artifact's
+production WASM reader. The development viewer now serves this verified artifact;
+no public deployment or release is implied. Earlier bundle and profile 0.14
+results below retain their original source pins.
+
+Ordinary classic Polyline2D uses native editable planar geometry plus a provider
+supplement for source form and vertex IDs. Current geometry and common properties
+remain authoritative. A failed edit-safety condition blocks replay and retains
+the supplement on its original owner. The stateless CAD download refuses such
+blocked supplements; the preserving host session retains them across native saves.
+
+IFC-XREF inspection links a placement to its definition, view and STEP source.
+Its source picker accepts `.ifc`; source selection binds session bytes without
+rewriting the authored location. An offline native file carries its saved view
+and continuity packet. Source reconstruction, reload, dimension continuity and
+preservation coexistence require the actual host tests; inspector navigation
+alone does not qualify those flows.
+
+The selected codec audit found no carrier-field changes for LINE, MLINE,
+Polyline2D or LWPolyline. The INSERT change is an API refactor. The newly exposed
+current plot-style handle is not mapped as a drawing default; physical MTEXT
+frame-record layout and retained paragraph codes do not expand semantic coverage.
+New proxy/civil APIs are outside this contribution. This bounded audit is not a
+claim that every public codec field is represented in IFCCAD.
+
 ## IFC XREF development pair for profile 0.15.0 / CBOR 15
 
 The native draft stores a shared STEP-IFC source, a downward plan recipe and

@@ -11,7 +11,7 @@ default = []
 ifccad-cbor-zstd = ["ifccad/ifccad-cbor-zstd"]
 
 [dependencies]
-opencaddocument = { git = "https://github.com/HakanSeven12/opencaddocument.git", rev = "2b9c8db176d2c5145f3eebc1358a75ab90df0cd1", features = ["ifcx", "mline-pilot"] }
+opencaddocument = { git = "https://github.com/HakanSeven12/opencaddocument.git", rev = "702f37af49dfc73f7c89e1feaf29222bb384b861", features = ["ifccad", "mline-pilot"] }
 serde = { version = "1", features = ["derive"] }
 ifccad = { path = "../.." }
 serde_json = "1"

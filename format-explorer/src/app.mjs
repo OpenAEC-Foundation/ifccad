@@ -10,10 +10,22 @@ import {hatchExportState,showHatchExportRestrictions} from './hatch-export.mjs';
 import {nativeExportRequest} from './native-request.mjs';
 const $=id=>document.getElementById(id),client=createFileClient();let source,controller,generation=0,stale=false,result,sourceCadVersion;
 function showsCad(tab){return tab==='overview'||tab==='drawing';}
-const workspace=initializeWorkspace({onTab:tab=>{if(showsCad(tab)&&!stale)preview.show();else preview.hide();toleranceSettings?.setView(tab);updateTolerance();},onSelection:key=>{if(!stale)void preview.selectElement(key);},onLayout:layout=>{if(!stale)void preview.selectLayout(layout);},onExternalSource:async(id,file,options={})=>{const openedGeneration=generation;try{if(stale)throw Error(t('stale'));const report=await preview.loadExternalSource(id,file,options);if(generation===openedGeneration)workspace.setExternalSourceStatus(id,{status:report.sourceStatus||'Loaded',...(options.ownerResource?{}:{fileName:file?.name}),otherDrawing:report.otherDrawing,diagnostics:report.diagnostics||[],nestedSources:report.nestedSources||[],resources:report.resources||[]});}catch(error){if(generation===openedGeneration){workspace.setExternalSourceStatus(id,{status:'Failed',diagnostics:[error.message]});showStatus(error.message);}}},onPreferences:()=>{preview.refresh?.();updatePreservation();updateTolerance();updateCadSourceNote();}}),t=(key,values)=>workspace.t(key,values),preview=initializeCadPreview({translate:t,onCadSelection:key=>{if(!stale)workspace.revealCadElement?.(key);},externalSettings:true});
+const workspace=initializeWorkspace({onTab:tab=>{if(showsCad(tab)&&!stale)preview.show();else preview.hide();toleranceSettings?.setView(tab);updateTolerance();},onSelection:key=>{if(!stale)void preview.selectElement(key);},onLayout:layout=>{if(!stale)void preview.selectLayout(layout);},onExternalSource:loadExternalSource,onPreferences:()=>{preview.refresh?.();updatePreservation();updateTolerance();updateCadSourceNote();}}),t=(key,values)=>workspace.t(key,values),preview=initializeCadPreview({translate:t,onCadSelection:key=>{if(!stale)workspace.revealCadElement?.(key);},externalSettings:true});
 const toleranceSettings=typeof initializeToleranceSettings==='function'?initializeToleranceSettings({translate:t,onApply:()=>$('apply-settings').click()}):null;
 toleranceSettings?.setView(workspace.state?.tab||'overview');
 function showStatus(message,quiet=false){workspace.setMessage?.(message,quiet);$("status").textContent=message;$("status").hidden=quiet;}
+async function loadExternalSource(id,file,options={}){
+ const openedGeneration=generation;
+ try{
+  if(stale)throw Error(t('stale'));
+  const report=await preview.loadExternalSource(id,file,options);
+  if(generation===openedGeneration)workspace.setExternalSourceStatus(id,{status:report.sourceStatus||'Loaded',...(options.ownerResource?{}:{fileName:file?.name}),otherDrawing:report.otherDrawing,diagnostics:report.diagnostics||[],nestedSources:report.nestedSources||[],resources:report.resources||[]});
+  return report;
+ }catch(error){
+  if(generation===openedGeneration){workspace.setExternalSourceStatus(id,{status:'Failed',diagnostics:[error.message]});showStatus(error.message);}
+  return null;
+ }
+}
 function drawingFormat(){return 'ifccad';}
 function selectedOptions(stage='input'){return conversionOptions(toleranceSettings?toleranceSettings.selected(stage):{mode:$('tolerance-mode').value||'default',value:$('tolerance-value').value,unit:$('tolerance-unit').value||'mm'});}
 function updatePreservation(){const cad=/\.(dxf|dwg)$/i.test($('file').files?.[0]?.name||'');const available=cad&&result?.conversionCapabilities?.ifccad?.splinePreservation===true;$('preservation-control').hidden=!available;$('preserve-splines').disabled=!available||!!controller;if(!available)$('preserve-splines').checked=false;}
@@ -76,7 +88,30 @@ function cancel(){generation++;controller?.abort();finishBusy();workspace.setSta
 $('loading-cancel').onclick=cancel;
 $('preview-open').onclick=()=>{if(!stale)workspace.selectTab('drawing');};
 for(const example of examples){const option=document.createElement('option');option.value=example.path;option.textContent=example.name;$('examples').append(option);}
-async function openExample(path){const example=examples.find(x=>x.path===path);if(!example)return;clearSelection();const loadingGeneration=generation;controller=new AbortController();$('file').disabled=true;$('open').disabled=true;workspace.setLoading({...loadingInfo(example.path.split('/').at(-1),example.format==='IFCCAD'?'ifccad':'drawing'),phase:'loading'});try{const response=await fetch(example.path,{signal:controller.signal});if(!response.ok)throw Error('Example unavailable');const bytes=await response.arrayBuffer();if(loadingGeneration!==generation)return;$('file').value='';if(await openFile({name:example.path.split('/').at(-1),size:bytes.byteLength,arrayBuffer:async()=>bytes}))$('examples').value=example.path;}catch(e){if(loadingGeneration===generation){clearSelection();showStatus(e.message);}}}
+async function openExample(path){
+ const example=examples.find(x=>x.path===path);if(!example)return;
+ clearSelection();const loadingGeneration=generation;let openedGeneration;
+ controller=new AbortController();$('file').disabled=true;$('open').disabled=true;
+ workspace.setLoading({...loadingInfo(example.path.split('/').at(-1),example.format==='IFCCAD'?'ifccad':'drawing'),phase:'loading'});
+ try{
+  const response=await fetch(example.path,{signal:controller.signal});if(!response.ok)throw Error('Example unavailable');
+  const bytes=await response.arrayBuffer();if(loadingGeneration!==generation)return;
+  $('file').value='';
+  if(!await openFile({name:example.path.split('/').at(-1),size:bytes.byteLength,arrayBuffer:async()=>bytes}))return;
+  openedGeneration=generation;$('examples').value=example.path;
+  if(example.sources?.length){await preview.show();if(openedGeneration!==generation)return;}
+  // Only the built-in example's explicitly declared source/ID pair is supplied.
+  // User files never trigger filename lookup or arbitrary source fetching.
+  for(const binding of example.sources||[]){
+   const response=await fetch(binding.path);if(!response.ok)throw Error('Example source unavailable');
+   const bytes=await response.arrayBuffer();if(openedGeneration!==generation)return;
+   await loadExternalSource(binding.sourceId,{name:binding.path.split('/').at(-1),arrayBuffer:async()=>bytes});
+   if(openedGeneration!==generation)return;
+  }
+ }catch(error){
+  if((openedGeneration??loadingGeneration)===generation){showStatus(error.message);finishBusy();}
+ }
+}
 $('examples').onchange=()=>openExample($('examples').value);
 $('preserve-splines').checked=false;updatePreservation();updateTolerance();updateCadSourceNote();
 if(examples.length)openExample(examples[0].path);
