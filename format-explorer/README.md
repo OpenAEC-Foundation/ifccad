@@ -73,7 +73,7 @@ CAD block offline; the actual IFC source must be supplied. The paired draft PRs
 and final browser qualification are recorded in the coverage document.
 DXF and IFCCAD drawing references still require conversion to DWG for CAD delivery;
 IFC plans use their separate saved-recipe/snapshot mapping. Blocked supplements
-also refuse CAD downloads. See the [coverage document](../docs/architecture/explorer-document-route.md#profile-015--cbor-15-explorer-candidate).
+also refuse CAD downloads. See the [coverage document](../docs/architecture/explorer-document-route.md#profile-015--cbor-15-explorer-integration).
 
 The local candidate's explicit composite host patch includes the accepted WebGL
 annotation fallback and the generic save-warning grouping. Identical diagnostics,
