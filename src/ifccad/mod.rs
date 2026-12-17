@@ -43,6 +43,8 @@
 
 mod codec;
 mod diagnostics;
+mod drawing;
+pub use drawing::*;
 mod encode;
 mod logical;
 mod read;

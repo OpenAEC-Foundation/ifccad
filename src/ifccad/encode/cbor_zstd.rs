@@ -62,15 +62,8 @@ pub fn encode_ifccad_cbor_zstd_document(
         });
     }
     let raw = super::cbor::encode_checked_buffer(document)?;
-    let compress = || -> std::io::Result<Vec<u8>> {
-        let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), options.compression_level)?;
-        encoder.include_checksum(true)?;
-        encoder.include_contentsize(true)?;
-        encoder.set_pledged_src_size(Some(raw.bytes.len() as u64))?;
-        encoder.write_all(&raw.bytes)?;
-        encoder.finish()
-    };
-    let bytes = compress().map_err(IfccadCborZstdEncodeError::Compression)?;
+    let bytes = encode_frame(&raw.bytes, options.compression_level)
+        .map_err(IfccadCborZstdEncodeError::Compression)?;
     let limits = IfccadCborZstdReadOptions {
         limits: IfccadCborZstdReadLimits {
             max_compressed_bytes: bytes.len() as u64,
@@ -89,4 +82,13 @@ pub fn encode_ifccad_cbor_zstd_document(
         ));
     }
     Ok(EncodedIfccadCborZstd::from_bytes(bytes))
+}
+
+pub(crate) fn encode_frame(raw: &[u8], level: i32) -> std::io::Result<Vec<u8>> {
+    let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), level)?;
+    encoder.include_checksum(true)?;
+    encoder.include_contentsize(true)?;
+    encoder.set_pledged_src_size(Some(raw.len() as u64))?;
+    encoder.write_all(raw)?;
+    encoder.finish()
 }

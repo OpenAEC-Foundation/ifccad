@@ -94,6 +94,14 @@ pub fn load_ifccad_cbor_zstd_bytes(
     bytes: &[u8],
     options: IfccadCborZstdReadOptions,
 ) -> Result<ValidatedIfccadCbor, IfccadCborZstdReadError> {
+    let decoded = decode_frame(bytes, options)?;
+    Ok(load_ifccad_cbor_bytes(&decoded, options.cbor)?)
+}
+
+pub(crate) fn decode_frame(
+    bytes: &[u8],
+    options: IfccadCborZstdReadOptions,
+) -> Result<Vec<u8>, IfccadCborZstdReadError> {
     options.validate()?;
     bound(
         "compressed_bytes",
@@ -150,5 +158,5 @@ pub fn load_ifccad_cbor_zstd_bytes(
             "trailing bytes or multiple frames are not supported",
         ));
     }
-    Ok(load_ifccad_cbor_bytes(&decoded, options.cbor)?)
+    Ok(decoded)
 }

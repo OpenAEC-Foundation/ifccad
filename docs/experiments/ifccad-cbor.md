@@ -138,6 +138,17 @@ typed document conversion directly; JSON download reconstructs an IFCX profile
 file. Same-encoding binary download preserves the original validated bytes.
 New converter convenience entrypoints remain deferred.
 
+## CAD drawing files
+
+For applications offering one .ifccad extension, `load_ifccad_drawing`
+detects IFCX JSON, IFCCAD CBOR and (when enabled) one Zstd frame around either.
+It returns the checked CAD projection with its `IfccadStorage` choices.
+Use `storage.encode(&document)` to retain the selected encoding and compression
+on the next save. Enable `ifccad-cbor-zstd` for both compressed choices.
+The [draft JSON transport](../../schemas/ifccad/json-zstd-transport-1.md)
+is independent of the CBOR-only reader. For an original graph or explicit
+composition policy, use the IFCX reader instead of projecting a drawing.
+
 ## Optional experimental Zstd
 
 Enable the Cargo feature `ifccad-cbor-zstd` to use this separate core route.
