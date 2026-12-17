@@ -1,14 +1,22 @@
 # Explorer Document migration coverage
 
-## Profile 0.15 / CBOR 15 Explorer candidate
+## Profile 0.15 / CBOR 15 Explorer integration
 
-The current Explorer publication candidate uses official Document
+The qualified Explorer integration uses official Document
 `702f37af49dfc73f7c89e1feaf29222bb384b861` (merged Document [#41](https://github.com/HakanSeven12/opencaddocument/pull/41)),
 codec `a250a04e55413ada173b854286eb86e6812d3a50` and Studio
 `0d174419993fa39a7f68de5d0df8387eb73c870e` (merged Studio [#4998](https://github.com/HakanSeven12/OpenCADStudio/pull/4998)).
 The official Studio combination passed all thirteen PR checks; its tested tree
-matches the maintainer merge. Explorer's own complete bundle and browser
-qualification on these official pins is still pending. Its explicit WebGL patch
+matches the maintainer merge. [Explorer CI49866018457](https://github.com/OpenAEC-Foundation/ifccad/actions/runs/49866018457)
+passed on head `49494492`, tested merge `27476f37`. On 17 December 2026 its exact
+complete GitHub bundle passed background-browser catalogue and source-picture
+checks, IFC reload/dimension continuity, IFCX/CBOR save/reopen with A restored
+and blocked B retained in its own ModelSpace, PaperSpace or nested definition,
+and real OPFS-handle write-failure/fallback/recovery with edit/grip/undo/redo.
+The picker UI was substituted; this is not an OS permission-dialog test.
+All fourteen saved outputs passed strict production WASM readback. House floor
+plan text and dimensions were also visually checked on a real WebGL2 context.
+The explicit WebGL patch
 keeps standalone overlay glyphs on the packed-wire path without changing the
 native shared-overlay branch; it is tied to this exact Studio revision.
 
