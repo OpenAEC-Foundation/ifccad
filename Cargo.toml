@@ -31,6 +31,8 @@ default = []
 ifccad-cbor-zstd = ["dep:zstd"]
 
 [dependencies]
+getrandom = { version = "=0.3.4", features = ["wasm_js"] }
+uuid = { version = "=1.23.5", features = ["v8", "serde"] }
 uriparse = "=0.6.4"
 minicbor = { version = "=2.3.0", features = ["std"] }
 zstd = { version = "=0.13.3", default-features = false, optional = true }

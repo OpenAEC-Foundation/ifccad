@@ -44,7 +44,10 @@ pub fn encode_ifccad_document(
     Ok(EncodedIfccad::from_bytes(bytes))
 }
 
-fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), IfccadEncodeError> {
+pub(super) fn verify_readback(
+    bytes: &[u8],
+    document: &IfccadDocument,
+) -> Result<(), IfccadEncodeError> {
     let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
         .map_err(IfccadEncodeError::Readback)?;
     let mut expected = document.clone();

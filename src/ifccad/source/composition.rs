@@ -80,7 +80,7 @@ impl<'de> Deserialize<'de> for UniqueValue {
     }
 }
 
-pub(super) fn compose(
+pub(in crate::ifccad) fn compose(
     bytes: &[u8],
     policy: IfccadCompositionPolicy,
 ) -> Result<Value, IfccadReport> {
