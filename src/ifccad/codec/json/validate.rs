@@ -519,7 +519,7 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
     let drawing_id = numbered(drawing_path, "/cad/d")?;
     let prefix = drawing_prefix(drawing_id);
     let drawing: DrawingValue = required(drawing_node, "ifccad::drawing")?;
-    if drawing.profile_version != "0.16.0" {
+    if !profile::is_version(&drawing.profile_version) {
         return Err(crate::ifccad::diagnostics::failure(
             "IFCCAD-WIRE-001",
             &format!("{drawing_path}/ifccad::drawing/profileVersion"),

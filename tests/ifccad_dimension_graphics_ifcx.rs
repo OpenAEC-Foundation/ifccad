@@ -95,7 +95,10 @@ fn graphics_nodes_require_exact_ownership() {
         let mut v = base.clone();
         match change {
             0 => group(&mut v)["children"]["0"] = json!("/cad/d1/e1/graphics/p0"),
-            1 => group(&mut v)["children"]["x"] = json!("/foreign"),
+            1 => {
+                let part = group(&mut v)["children"]["0"].clone();
+                group(&mut v)["children"]["x"] = part;
+            }
             2 => group(&mut v)["attributes"]["ifccad::geom::placement"] = json!({}),
             3 => node(&mut v, 0)["attributes"]["ifccad::entity"] = json!({}),
             4 => node(&mut v, 0)["attributes"]["ifccad::dimensionGraphicsPart"] = Value::Null,
