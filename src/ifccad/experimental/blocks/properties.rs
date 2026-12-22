@@ -1,13 +1,17 @@
 //! Text and MText use one projection for standalone entities, graphics parts
-//! and block attributes. A component is an atomic IFCX opinion. Only fields
-//! that can follow a template independently need their own component.
+//! and block attributes. A component is an atomic IFCX opinion. Content can
+//! change independently but is always concrete on a CAD attribute value.
 use super::*;
 
 pub(super) const TEXT: &str = "ifccad::text";
 pub(super) const MTEXT: &str = "ifccad::mText";
 const HEIGHT: &str = "ifccad::text::height";
 const WIDTH: &str = "ifccad::text::widthFactor";
-const EFFECTS: &str = "ifccad::text::effects";
+const ROTATION: &str = "ifccad::text::rotation";
+const BACKWARD: &str = "ifccad::text::backward";
+const UPSIDE_DOWN: &str = "ifccad::text::upsideDown";
+const OBLIQUE: &str = "ifccad::text::obliqueAngle";
+const THICKNESS: &str = "ifccad::text::thickness";
 const STYLE: &str = "ifccad::text::style";
 const APPEARANCE: &str = "ifccad::entity::appearance";
 const LAYER: &str = "ifccad::entity::layer";
@@ -38,20 +42,31 @@ enum Field {
 use Field::*;
 type Property = (&'static str, Source, Field);
 
-const SINGLE: &[Property] = &[
+// Native JSON suppresses these defaults. A CAD import pins them even when
+// the template has the same value. Absence on a bound path means follow.
+fn text_default(name: &str) -> Option<Value> {
+    match name {
+        BACKWARD | UPSIDE_DOWN => Some(Value::Bool(false)),
+        ROTATION | OBLIQUE | THICKNESS => Some(json!(0.0)),
+        _ => None,
+    }
+}
+
+const COMMON: &[Property] = &[
     (STYLE, Body, Single("style")),
+    (ROTATION, Body, Single("rotation")),
+    (BACKWARD, Body, Single("backward")),
+    (UPSIDE_DOWN, Body, Single("upsideDown")),
+];
+const SINGLE: &[Property] = &[
+    (OBLIQUE, Body, Single("obliqueAngle")),
+    (THICKNESS, Body, Single("thickness")),
     (HEIGHT, Layout, Single("height")),
     (WIDTH, Layout, Single("widthFactor")),
     ("ifccad::text::horizontal", Layout, Single("horizontal")),
     ("ifccad::text::vertical", Layout, Single("vertical")),
-    (
-        EFFECTS,
-        Body,
-        Group(&["rotation", "backward", "upsideDown", "obliqueAngle"]),
-    ),
 ];
 const MULTI: &[Property] = &[
-    (STYLE, Body, Single("style")),
     (HEIGHT, Body, Single("height")),
     ("ifccad::mText::attachment", Body, Single("attachment")),
     // Empty means that an unwrapped value stays unwrapped even if its template wraps.
@@ -97,6 +112,12 @@ impl Role {
             Embedded | MText => MTEXT,
         }
     }
+    fn content(self) -> &'static str {
+        match self {
+            Text | Attribute(_) => "ifccad::text::content",
+            Embedded | MText => "ifccad::mText::content",
+        }
+    }
     fn fields(self) -> impl Iterator<Item = Property> {
         let text = if self.body() == MTEXT { MULTI } else { SINGLE };
         let extra = match self {
@@ -104,7 +125,7 @@ impl Role {
             Embedded => EMBEDDED,
             _ => &[],
         };
-        text.iter().chain(extra).copied()
+        COMMON.iter().chain(text).chain(extra).copied()
     }
     fn record(self, a: &mut Attrs, source: Source) -> Result<&mut Attrs, Error> {
         match source {
@@ -131,10 +152,12 @@ pub(super) fn split(a: &mut Attrs, role: Role) -> Result<(), Error> {
         let body = take(object(entry(a, k)?)?, "text")?;
         a.insert(TEXT.into(), body);
     }
+    let content = take(role.record(a, Body)?, "content")?;
+    a.insert(role.content().into(), content);
     for (name, src, field) in role.fields() {
         let record = role.record(a, src)?;
         let value = match field {
-            Single(key) => record.remove(key),
+            Single(key) => record.remove(key).or_else(|| text_default(name)),
             Group(members) => {
                 let group = members
                     .iter()
@@ -158,6 +181,14 @@ pub(super) fn split(a: &mut Attrs, role: Role) -> Result<(), Error> {
 }
 
 pub(super) fn join(a: &mut Attrs, role: Role) -> Result<(), Error> {
+    let content = take(a, role.content())?;
+    if role
+        .record(a, Body)?
+        .insert("content".into(), content)
+        .is_some()
+    {
+        return Err(bad("duplicate text content"));
+    }
     if matches!(role, Embedded | Attribute(_)) {
         a.entry(ENTITY)
             .or_insert_with(|| Value::Object(Attrs::new()));
@@ -253,11 +284,11 @@ pub(super) fn compose(
         }
         let k = name.to_string();
         if !a.contains_key(&k) {
-            if let Some(v) = defaults.get(&k) {
+            if let Some(v) = defaults.get(&k).cloned().or_else(|| text_default(name)) {
                 a.insert(k.clone(), v.clone());
-                saved.followed.insert(k, (Some(v.clone()), None));
+                saved.followed.insert(k, (Some(v), None));
             }
-        } else if inherited && matches!(name, HEIGHT | WIDTH | EFFECTS) {
+        } else if inherited && matches!(name, HEIGHT | WIDTH | ROTATION | BACKWARD | UPSIDE_DOWN) {
             saved
                 .followed
                 .insert(k.clone(), (a.get(&k).cloned(), a.get(&k).cloned()));
@@ -306,16 +337,15 @@ fn flatten(a: &mut Attrs, frame: Frame, negative_x: bool) -> Result<Frame, Error
     let [x, y, z, origin] = frame.0;
     let mut sx = x[0].hypot(x[1]);
     let mut sy = y[0].hypot(y[1]);
-    let effects = object(entry(a, EFFECTS)?)?;
     if x[2] != 0.
         || y[2] != 0.
         || z != [0., 0., 1.]
         || sx == 0.
         || sy == 0.
         || (x[0] * y[0] + x[1] * y[1]).abs() > 1e-12 * sx * sy
-        || ["rotation", "obliqueAngle"]
+        || [ROTATION, OBLIQUE]
             .iter()
-            .any(|k| effects.get(*k).is_some_and(|v| v.as_f64() != Some(0.)))
+            .any(|k| a.get(*k).is_some_and(|v| v.as_f64() != Some(0.)))
     {
         return Err(bad(
             "unsupported inherited TEXT shear, rotation or 3D basis",
@@ -329,20 +359,16 @@ fn flatten(a: &mut Attrs, frame: Frame, negative_x: bool) -> Result<Frame, Error
     }
     let angle = (x[1] / sx).atan2(x[0] / sx);
     if angle != 0. {
-        effects.insert("rotation".into(), json!(angle));
+        a.insert(ROTATION.into(), json!(angle));
     }
-    for (k, flip) in [("backward", sx < 0.), ("upsideDown", sy < 0.)] {
+    for (k, flip) in [(BACKWARD, sx < 0.), (UPSIDE_DOWN, sy < 0.)] {
         if flip {
-            let flag = effects
+            let flag = a
                 .get(k)
                 .map(|v| v.as_bool().ok_or_else(|| bad("invalid text effect")))
                 .transpose()?
                 .unwrap_or(false);
-            if flag {
-                effects.remove(k);
-            } else {
-                effects.insert(k.into(), json!(true));
-            }
+            a.insert(k.into(), Value::Bool(!flag));
         }
     }
     for (k, s) in [(HEIGHT, sy.abs()), (WIDTH, (sx / sy).abs())] {

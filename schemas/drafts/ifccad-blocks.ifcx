@@ -1,6 +1,6 @@
 {
   "header": {
-    "id": "urn:example:ifccad:uuid-blocks-5",
+    "id": "urn:example:ifccad:uuid-blocks-6",
     "ifcxVersion": "ifcx_alpha",
     "dataVersion": "0.10.0",
     "author": "OpenAEC",
@@ -10,29 +10,107 @@
   "schemas": {
     "ifccad::drawOrder": {"value": {"dataType": "Array","arrayRestrictions": {"value": {"dataType": "String"}}}},
     "ifccad::attributeOrder": {"value": {"dataType": "Array","arrayRestrictions": {"value": {"dataType": "String"}}}},
+    "ifccad::text::content": {
+      "value": {
+        "dataType": "Array",
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "text": {"dataType": "String"},
+                "underline": {"dataType": "Boolean","optional": true},
+                "overline": {"dataType": "Boolean","optional": true},
+                "strikeThrough": {"dataType": "Boolean","optional": true}
+              }
+            }
+          }
+        }
+      }
+    },
     "ifccad::text": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
           "values": {
-            "layout": {"dataType": "Object"},
-            "content": {
-              "dataType": "Array",
-              "arrayRestrictions": {
-                "value": {
+            "layout": {"dataType": "Object"}
+          }
+        }
+      }
+    },
+    "ifccad::mText::content": {
+      "value": {
+        "dataType": "Array",
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "inlines": {"dataType": "Array","arrayRestrictions": {"value": {"dataType": "Object"}}},
+                "characterFormat": {
                   "dataType": "Object",
                   "objectRestrictions": {
                     "values": {
-                      "text": {"dataType": "String"},
+                      "font": {
+                        "dataType": "Object",
+                        "objectRestrictions": {
+                          "values": {
+                            "family": {"dataType": "String","optional": true},
+                            "cadFontName": {"dataType": "String","optional": true},
+                            "bigFontName": {"dataType": "String","optional": true},
+                            "bold": {"dataType": "Boolean","optional": true},
+                            "italic": {"dataType": "Boolean","optional": true},
+                            "charset": {"dataType": "Integer","optional": true},
+                            "pitch": {"dataType": "Integer","optional": true},
+                            "primarySource": {"dataType": "String","optional": true},
+                            "bigFontSource": {"dataType": "String","optional": true}
+                          }
+                        },
+                        "optional": true
+                      },
+                      "color": {"dataType": "Object","optional": true},
+                      "height": {"dataType": "Object","optional": true},
+                      "widthFactor": {"dataType": "Real","optional": true},
+                      "tracking": {"dataType": "Real","optional": true},
+                      "obliqueAngle": {"dataType": "Real","optional": true},
                       "underline": {"dataType": "Boolean","optional": true},
                       "overline": {"dataType": "Boolean","optional": true},
-                      "strikeThrough": {"dataType": "Boolean","optional": true}
+                      "strikeThrough": {"dataType": "Boolean","optional": true},
+                      "position": {
+                        "dataType": "Enum",
+                        "enumRestrictions": {"options": ["bottom","center","top"]},
+                        "optional": true
+                      }
                     }
-                  }
+                  },
+                  "optional": true
+                },
+                "paragraphFormat": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "alignment": {
+                        "dataType": "Enum",
+                        "enumRestrictions": {"options": ["left","center","right","justified","distributed"]},
+                        "optional": true
+                      },
+                      "leftIndentFactor": {"dataType": "Real","optional": true},
+                      "rightIndentFactor": {"dataType": "Real","optional": true},
+                      "firstLineIndentFactor": {"dataType": "Real","optional": true},
+                      "spaceBefore": {"dataType": "Real","optional": true},
+                      "spaceAfter": {"dataType": "Real","optional": true},
+                      "lineSpacing": {"dataType": "Object","optional": true},
+                      "tabStops": {
+                        "dataType": "Array",
+                        "arrayRestrictions": {"value": {"dataType": "Object"}},
+                        "optional": true
+                      }
+                    }
+                  },
+                  "optional": true
                 }
               }
-            },
-            "thickness": {"dataType": "Real","optional": true}
+            }
           }
         }
       }
@@ -42,84 +120,6 @@
         "dataType": "Object",
         "objectRestrictions": {
           "values": {
-            "rotation": {"dataType": "Real","optional": true},
-            "backward": {"dataType": "Boolean","optional": true},
-            "upsideDown": {"dataType": "Boolean","optional": true},
-            "content": {
-              "dataType": "Array",
-              "arrayRestrictions": {
-                "value": {
-                  "dataType": "Object",
-                  "objectRestrictions": {
-                    "values": {
-                      "inlines": {"dataType": "Array","arrayRestrictions": {"value": {"dataType": "Object"}}},
-                      "characterFormat": {
-                        "dataType": "Object",
-                        "objectRestrictions": {
-                          "values": {
-                            "font": {
-                              "dataType": "Object",
-                              "objectRestrictions": {
-                                "values": {
-                                  "family": {"dataType": "String","optional": true},
-                                  "cadFontName": {"dataType": "String","optional": true},
-                                  "bigFontName": {"dataType": "String","optional": true},
-                                  "bold": {"dataType": "Boolean","optional": true},
-                                  "italic": {"dataType": "Boolean","optional": true},
-                                  "charset": {"dataType": "Integer","optional": true},
-                                  "pitch": {"dataType": "Integer","optional": true},
-                                  "primarySource": {"dataType": "String","optional": true},
-                                  "bigFontSource": {"dataType": "String","optional": true}
-                                }
-                              },
-                              "optional": true
-                            },
-                            "color": {"dataType": "Object","optional": true},
-                            "height": {"dataType": "Object","optional": true},
-                            "widthFactor": {"dataType": "Real","optional": true},
-                            "tracking": {"dataType": "Real","optional": true},
-                            "obliqueAngle": {"dataType": "Real","optional": true},
-                            "underline": {"dataType": "Boolean","optional": true},
-                            "overline": {"dataType": "Boolean","optional": true},
-                            "strikeThrough": {"dataType": "Boolean","optional": true},
-                            "position": {
-                              "dataType": "Enum",
-                              "enumRestrictions": {"options": ["bottom","center","top"]},
-                              "optional": true
-                            }
-                          }
-                        },
-                        "optional": true
-                      },
-                      "paragraphFormat": {
-                        "dataType": "Object",
-                        "objectRestrictions": {
-                          "values": {
-                            "alignment": {
-                              "dataType": "Enum",
-                              "enumRestrictions": {"options": ["left","center","right","justified","distributed"]},
-                              "optional": true
-                            },
-                            "leftIndentFactor": {"dataType": "Real","optional": true},
-                            "rightIndentFactor": {"dataType": "Real","optional": true},
-                            "firstLineIndentFactor": {"dataType": "Real","optional": true},
-                            "spaceBefore": {"dataType": "Real","optional": true},
-                            "spaceAfter": {"dataType": "Real","optional": true},
-                            "lineSpacing": {"dataType": "Object","optional": true},
-                            "tabStops": {
-                              "dataType": "Array",
-                              "arrayRestrictions": {"value": {"dataType": "Object"}},
-                              "optional": true
-                            }
-                          }
-                        },
-                        "optional": true
-                      }
-                    }
-                  }
-                }
-              }
-            },
             "flow": {"dataType": "Enum","enumRestrictions": {"options": ["horizontal","vertical","byStyle"]},"optional": true},
             "columns": {"dataType": "Object","optional": true},
             "background": {
@@ -197,19 +197,11 @@
     "ifccad::text::horizontal": {"value": {"dataType": "String"}},
     "ifccad::text::vertical": {"value": {"dataType": "String"}},
     "ifccad::text::widthFactor": {"value": {"dataType": "Real"}},
-    "ifccad::text::effects": {
-      "value": {
-        "dataType": "Object",
-        "objectRestrictions": {
-          "values": {
-            "rotation": {"dataType": "Real","optional": true},
-            "backward": {"dataType": "Boolean","optional": true},
-            "upsideDown": {"dataType": "Boolean","optional": true},
-            "obliqueAngle": {"dataType": "Real","optional": true}
-          }
-        }
-      }
-    },
+    "ifccad::text::rotation": {"value": {"dataType": "Real"}},
+    "ifccad::text::backward": {"value": {"dataType": "Boolean"}},
+    "ifccad::text::upsideDown": {"value": {"dataType": "Boolean"}},
+    "ifccad::text::obliqueAngle": {"value": {"dataType": "Real"}},
+    "ifccad::text::thickness": {"value": {"dataType": "Real"}},
     "ifccad::mText::attachment": {
       "value": {
         "dataType": "Enum",

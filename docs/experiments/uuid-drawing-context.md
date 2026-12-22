@@ -98,7 +98,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-5`.
+concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-6`.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -145,7 +145,8 @@ Example with abbreviated UUIDs and irrelevant attributes omitted
                   "ifccad::drawOrder":["k1","k2"]} },
   { "path":"A", "attributes":{"ifccad::attributeDefinition":{"prompt":"Code"},
     "ifccad::attribute::tag":"CODE","ifccad::text::height":2.5,
-    "ifccad::text":{"layout":{"kind":"anchored"},"content":[{"text":"Default"}]} } },
+    "ifccad::text":{"layout":{"kind":"anchored"}},
+    "ifccad::text::content":[{"text":"Default"}] } },
   { "path":"I", "inherits":{"block":"D"},
     "attributes":{"ifccad::attributeOrder":["k2"],
       "usd::xformop":{"transform":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[40,180,0,1]]}} },
@@ -153,7 +154,8 @@ Example with abbreviated UUIDs and irrelevant attributes omitted
     "ifccad::bridge::attributeKey":"oldKey",
     "ifccad::text::height":3,
     "ifccad::blockAttribute":{"fieldLength":16},
-    "ifccad::text":{"layout":{"kind":"anchored"},"content":[{"text":"A-01"}]} } }
+    "ifccad::text":{"layout":{"kind":"anchored"}},
+    "ifccad::text::content":[{"text":"A-01"}] } }
 ]
 ```
 
@@ -171,7 +173,7 @@ when they equal the template. An explicit ATTDEF link is required for
 inheritance. A tag, sequence number or matching style is insufficient.
 On a bound path remove a presentation opinion to follow the definition.
 This applies independently to tag, layer, style, text layout fields,
-visibility, lock, grouped appearance, effects and placement. Keep prompt,
+visibility, lock, grouped appearance, each text effect and placement. Keep prompt,
 concrete runs, stored fields and annotation records separate. The context
 retains missing opinions across saves. Editing a resolved value authors
 a new override. After a definition edit in Rust, call
@@ -242,10 +244,14 @@ record marker are gone.
 
 | Component | Purpose |
 | --- | --- |
-| `ifccad::text` | Concrete runs, layout kind, applicable length and thickness. On ATTDEF this is the default, on ATTRIB the instance text. |
-| `ifccad::mText` | Concrete paragraphs, inline formatting and multiline-specific records. Ownership distinguishes an embedded child from a standalone label. |
+| `ifccad::text` | Layout kind and applicable length. |
+| `ifccad::text::content` | Decorated literal runs. ATTDEF supplies the default and ATTRIB supplies its own value. |
+| `ifccad::mText` | Multiline layout, character and paragraph defaults, columns and background. |
+| `ifccad::mText::content` | Paragraphs with their runs and inline formatting, including on an embedded child. |
 | `ifccad::text::style`, `ifccad::text::height` | Shared style reference and height, where the layout defines height. |
-| `ifccad::text::horizontal`, `vertical`, `widthFactor`, `effects` | Independent single-line layout components and a group for rotation, reflection and oblique angle. Layout fields follow definitions of the same layout kind. |
+| `ifccad::text::horizontal`, `vertical`, `widthFactor` | Independent single-line layout components that follow definitions of the same layout kind. |
+| `ifccad::text::rotation`, `backward`, `upsideDown` | Independent local orientation and mirror settings shared by both text kinds. |
+| `ifccad::text::obliqueAngle`, `thickness` | Independent single-line slant and extrusion thickness. |
 | `ifccad::mText::attachment`, `wrapping` | Multiline attachment and optional width. |
 | `ifccad::attribute::tag`, `lockPosition`, `invisible` | Attribute-specific fields. The ATTDEF prompt and other flags stay on their original records. |
 | `ifccad::entity::layer`, `appearance`, `visible` | Independently composable layer and presentation groups for attributes. Embedded visibility remains separate from the outer attribute's invisible flag. |
@@ -257,10 +263,8 @@ leaving the height to the definition. Other components are omitted here.
 {
   "path": "I/k2",
   "attributes": {
-    "ifccad::text": {
-      "layout": { "kind": "anchored" },
-      "content": [{ "text": "B-12" }]
-    },
+    "ifccad::text": { "layout": { "kind": "anchored" } },
+    "ifccad::text::content": [{ "text": "B-12" }],
     "ifccad::text::widthFactor": 0.9
   }
 }
@@ -269,6 +273,35 @@ leaving the height to the definition. Other components are omitted here.
 Changing the definition's height now changes the effective height of B-12
 without changing its content or width factor. On import from native CAD the
 writer pins even equal values until an opinion is explicitly removed.
+
+A later fragment on the same path can change the local rotation alone.
+
+```json
+{
+  "path": "I/k2",
+  "attributes": { "ifccad::text::rotation": 0.25 }
+}
+```
+
+Rotation in radians and character mirroring act inside the text plane.
+`usd::xformop` places that plane and composes with the block transform.
+Combining them in one matrix would couple placement overrides to glyph
+orientation and lose the distinction between two mirror flags and a half
+turn. Explicit zero and false can override a nonzero rotation or a mirrored
+template. Import restores these opinions even when 0.15 omits defaults.
+The existing restrictions on flattening non-rigid frames still apply.
+
+Under the default composition policy each later entry replaces just the
+named components. Omission in a later fragment leaves the previous entry
+in force. To follow the template, remove the override from the authored
+record. A content edit replaces the entire run or paragraph array, with
+no element-wise merge. Concrete instance content remains mandatory.
+The writer still writes a complete snapshot.
+
+This split is specific to text. Ordinary entity appearance, circle shape,
+ellipse radii, polyline vertices and hatch settings retain their existing
+component boundaries. For example, changing a circle radius replaces
+`ifccad::geom::circle` including any thickness, independently of placement.
 
 ### Temporary CAD bridge
 
@@ -307,9 +340,9 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 4
+### Physical layout, experimental revision 5
 
-* The eight bytes `IFCSLOT\x04` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x05` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.

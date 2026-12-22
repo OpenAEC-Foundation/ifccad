@@ -1,4 +1,11 @@
 use super::*;
+const CONTENT: &str = "ifccad::text::content";
+const PARAGRAPHS: &str = "ifccad::mText::content";
+const ROTATION: &str = "ifccad::text::rotation";
+const BACKWARD: &str = "ifccad::text::backward";
+const UPSIDE_DOWN: &str = "ifccad::text::upsideDown";
+const OBLIQUE: &str = "ifccad::text::obliqueAngle";
+const THICKNESS: &str = "ifccad::text::thickness";
 const TEXT: &str = "ifccad::text";
 const MTEXT: &str = "ifccad::mText";
 const STYLE: &str = "ifccad::text::style";
@@ -49,7 +56,12 @@ fn ordinary_text_and_attribute_text_share_the_same_components() {
                 "ifccad::text::horizontal",
                 "ifccad::text::vertical",
                 "ifccad::text::widthFactor",
-                "ifccad::text::effects",
+                CONTENT,
+                ROTATION,
+                BACKWARD,
+                UPSIDE_DOWN,
+                THICKNESS,
+                OBLIQUE,
             ],
         ),
         (
@@ -57,6 +69,10 @@ fn ordinary_text_and_attribute_text_share_the_same_components() {
             embedded.as_str(),
             vec![
                 MTEXT,
+                PARAGRAPHS,
+                ROTATION,
+                BACKWARD,
+                UPSIDE_DOWN,
                 STYLE,
                 HEIGHT,
                 "ifccad::mText::attachment",
@@ -132,6 +148,8 @@ fn reject_obsolete_or_duplicated_opinions() {
     let p = ids.attribute_path(ids.entity(2).unwrap()).unwrap();
     for k in [
         "ifccad::experiment::height",
+        "ifccad::text::effects",
+        PARAGRAPHS,
         "ifccad::mText::wrapping",
         MTEXT,
     ] {
@@ -142,7 +160,130 @@ fn reject_obsolete_or_duplicated_opinions() {
     let mut bad = g.clone();
     node(&mut bad, p)["attributes"][TEXT]["layout"]["height"] = json!(2.5);
     assert!(load(&bad).is_err());
+    for key in [
+        "content",
+        "rotation",
+        "obliqueAngle",
+        "backward",
+        "thickness",
+        "upsideDown",
+    ] {
+        let mut bad = g.clone();
+        node(&mut bad, p)["attributes"][TEXT][key] = json!(false);
+        assert!(load(&bad).is_err());
+    }
+    let mut bad = g.clone();
+    node(&mut bad, p)["attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove(CONTENT);
+    assert!(load(&bad).is_err());
     let mut bad = g;
     node(&mut bad, p)["attributes"]["ifccad::blockAttribute"]["text"] = json!({});
     assert!(load(&bad).is_err());
+}
+
+fn overlay(graph: &mut Value, path: &str, name: &str, value: Value) {
+    graph["data"].as_array_mut().unwrap().push(json!({
+        "path":path, "attributes":{ (name):value }
+    }));
+}
+
+#[test]
+fn later_fragments_edit_text_without_replacing_layout_or_placement() {
+    let (ids, mut g) = experiment(&with_matching_labels());
+    let path = ids.entity(20).unwrap().to_string();
+    let mut expected = node(&mut g, &path)["attributes"].clone();
+    let mut content = expected[CONTENT].clone();
+    content[0]["text"] = json!("B-12");
+    for (name, v) in [
+        (HEIGHT, json!(3.5)),
+        (ROTATION, json!(0.25)),
+        (BACKWARD, json!(true)),
+        (CONTENT, content),
+        (ROTATION, json!(0.5)),
+        (OBLIQUE, json!(0.1)),
+        (THICKNESS, json!(0.75)),
+    ] {
+        expected[name] = v.clone();
+        overlay(&mut g, &path, name, v);
+    }
+    let (mut current, doc) = load(&g).unwrap();
+    let bytes = current
+        .encode_compact(&doc, CompactCompression::None)
+        .unwrap();
+    let (mut saved, doc) = UuidContext::load(&bytes, Default::default()).unwrap();
+    let mut out: Value = serde_json::from_slice(&saved.encode(&doc).unwrap()).unwrap();
+    assert_eq!(node(&mut out, &path)["attributes"], expected);
+}
+
+#[test]
+fn pinned_false_and_zero_override_template_while_other_properties_follow() {
+    let (ids, mut g) = experiment(&native(GALLERY));
+    let path = ids.attribute_path(ids.entity(2).unwrap()).unwrap();
+    let def = ids.entity(44).unwrap().to_string();
+    let attrs = node(&mut g, path)["attributes"].as_object_mut().unwrap();
+    attrs.remove(UPSIDE_DOWN);
+    attrs.remove(OBLIQUE);
+    for (name, v) in [
+        (BACKWARD, json!(true)),
+        (UPSIDE_DOWN, json!(true)),
+        (ROTATION, json!(0.4)),
+        (OBLIQUE, json!(0.2)),
+    ] {
+        overlay(&mut g, &def, name, v);
+    }
+    let (mut current, doc) = load(&g).unwrap();
+    let t = &value(&doc, 2).text;
+    assert!(!t.backward && t.upside_down);
+    assert_eq!(t.rotation, 0.);
+    assert_eq!(t.oblique_angle, 0.2);
+    let bytes = current
+        .encode_compact(&doc, CompactCompression::None)
+        .unwrap();
+    let (mut saved, doc) = UuidContext::load(&bytes, Default::default()).unwrap();
+    let mut out: Value = serde_json::from_slice(&saved.encode(&doc).unwrap()).unwrap();
+    let a = &node(&mut out, path)["attributes"];
+    assert_eq!(a[BACKWARD], false);
+    assert_eq!(a[ROTATION], 0.);
+    assert!(a.get(UPSIDE_DOWN).is_none() && a.get(OBLIQUE).is_none());
+    overlay(&mut out, &def, UPSIDE_DOWN, json!(false));
+    overlay(&mut out, path, ROTATION, json!(0.1));
+    let (_, changed) = load(&out).unwrap();
+    let t = &value(&changed, 2).text;
+    assert!(!t.backward && !t.upside_down);
+    assert_eq!(t.rotation, 0.1);
+    assert_eq!(t.oblique_angle, 0.2);
+}
+
+#[test]
+fn multiline_content_and_orientation_have_independent_overlays() {
+    let (ids, mut g) = experiment(&native(GALLERY));
+    let outer = ids.attribute_path(ids.entity(3).unwrap()).unwrap();
+    let def = ids.entity(45).unwrap().to_string();
+    let (key, target) = node(&mut g, &def)["children"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .next()
+        .unwrap();
+    let path = format!("{outer}/{key}");
+    let target = target.as_str().unwrap().to_owned();
+    let a = node(&mut g, &path)["attributes"].as_object_mut().unwrap();
+    a.remove(ROTATION);
+    let mut content = a[PARAGRAPHS].clone();
+    content[0]["inlines"][0]["text"] = json!("Revised");
+    overlay(&mut g, &target, ROTATION, json!(0.3));
+    overlay(&mut g, &path, PARAGRAPHS, content.clone());
+    overlay(&mut g, &path, BACKWARD, json!(true));
+    let (mut current, doc) = load(&g).unwrap();
+    let t = &value(&doc, 3).m_text.as_ref().unwrap().text;
+    assert_eq!(t.rotation, 0.3);
+    assert!(t.backward);
+    assert_eq!(value(&doc, 3).text, value(&native(GALLERY), 3).text);
+    let mut out: Value = serde_json::from_slice(&current.encode(&doc).unwrap()).unwrap();
+    let a = &node(&mut out, &path)["attributes"];
+    assert_eq!(a[PARAGRAPHS], content);
+    assert!(a.get(ROTATION).is_none());
+    assert_eq!(a[BACKWARD], true);
 }
