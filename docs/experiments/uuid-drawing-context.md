@@ -97,7 +97,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-blocks-3`.
+concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-blocks-4`.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -198,6 +198,48 @@ before this storage step. If a physical CAD reader supplies no explicit
 ATTDEF handle the value stays detached. Unsupported active MText can be
 omitted with diagnostics upstream. The Rust adapter cannot recover it.
 
+### Implicit placement
+
+For ordinary geometry the payload determines how to read an omitted
+`usd::xformop`. A circle at the local origin in the XY plane needs only
+its radius. An ellipse in the same frame keeps both radii. For example,
+the geometry portion of a node may be as small as
+
+```json
+{
+  "attributes": {
+    "ifccad::geom::circle": { "radius": 10 }
+  }
+}
+```
+
+Entity identity and layer are omitted here for clarity. On return to
+the native model the adapter reconstructs the required local identity
+frame. Direct XYZ lines, spatial polylines and splines do not acquire a
+native placement. At a nonzero block base their authored translation
+must cancel that base exactly. The reader rejects missing or altered
+corrections. In a nested placement, plane or UCS frame field the empty
+object denotes identity. An explicit identity matrix remains meaningful
+on an override that would otherwise inherit another frame.
+
+### Remaining private names
+
+The private snapshot declares 22 names under `ifccad::experiment::`.
+Only applicable values appear on a given node. These groupings describe
+what needs to be settled before a shared profile is proposed.
+
+| Purpose | Local names | Future decision |
+| --- | --- | --- |
+| Drawing and value order | `drawOrder`, `attributeOrder` | Define ordered references to child keys in the CAD schema. |
+| Separately composable text properties | `tag`, `lockPosition`, `invisible`, `style`, `height`, `horizontal`, `vertical`, `widthFactor`, `layer`, `visible`, `attachment`, `appearance`, `effects`, `wrapping` | Reuse or define typed CAD properties while retaining independent overrides. |
+| Embedded MText | `embedded` | Map the distinct embedded record and its content to a typed role. |
+| Native identity and binding | `nativeId`, `attributeId`, `attributeKey` | Separate numeric IDs from persistent value identity and the independent slot used on detachment. |
+| Exact transform recovery | `factors`, `roundoff` | Preserve signed CAD scale and rotation choices and exact coordinates until equivalent recovery is available. |
+
+The old identity flag is absent from both encodings. The private JSON
+profile and compact magic changed together. Regenerate older experimental
+snapshots from the native drawing. The released drawing formats are unchanged.
+
 ## Compact Rust snapshots
 
 The [binary adapter](../../src/ifccad/experimental/compact.rs) stores the
@@ -221,9 +263,9 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 2
+### Physical layout, experimental revision 3
 
-* The eight bytes `IFCSLOT\x02` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x03` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.

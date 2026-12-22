@@ -39,7 +39,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
 
-const PROFILE: &str = "urn:example:ifccad:experiment:uuid-blocks-3";
+const PROFILE: &str = "urn:example:ifccad:experiment:uuid-blocks-4";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -423,6 +423,13 @@ fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
     let mut roles = Links::new();
     for n in &mut file.data {
         n.children.retain(|_, v| !v.is_null());
+        for name in n.attributes.keys() {
+            if name.starts_with("ifccad::experiment::") && file.schemas.get(name).is_none() {
+                return Err(Error::Graph(format!(
+                    "undeclared experimental property {name}"
+                )));
+            }
+        }
     }
     blocks::resolve(&mut file, &mut context.graph)?;
     let parts = bridge::graphics_parts(&file.data)?;

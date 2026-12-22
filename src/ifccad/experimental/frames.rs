@@ -8,7 +8,6 @@ pub(super) type V = [f64; 3];
 pub(super) const OP: &str = "usd::xformop";
 pub(super) const FACTORS: &str = "ifccad::experiment::factors";
 pub(super) const ROUND: &str = "ifccad::experiment::roundoff";
-pub(super) const FRAME: &str = "ifccad::experiment::placed";
 pub(super) const PLACEMENT: &str = "ifccad::geom::placement";
 const X: V = [1., 0., 0.];
 const Y: V = [0., 1., 0.];
@@ -238,8 +237,36 @@ pub(super) fn take_insert(a: &mut Attrs, base: Frame) -> Result<(Frame, Value), 
     Ok((world, t))
 }
 
-// Nested CAD records (saved presentations, clipping planes, etc.) have
-// their own frame, not another transform on the containing entity.
+// The CAD payload determines which ordinary entities need a frame on
+// readback. Block references, XREFs and attribute records have dedicated
+// composition rules. A direct XYZ member can have a base-point correction
+// without acquiring a native placement.
+pub(super) fn requires_placement(a: &Attrs) -> bool {
+    a.keys().any(|k| {
+        matches!(
+            k.as_str(),
+            "ifccad::geom::point"
+                | "ifccad::geom::solid"
+                | "ifccad::geom::trace"
+                | "ifccad::geom::circle"
+                | "ifccad::geom::arc"
+                | "ifccad::geom::ellipse"
+                | "ifccad::geom::ellipseArc"
+                | "ifccad::geom::planarPolyline"
+                | "ifccad::text"
+                | "ifccad::mText"
+                | "ifccad::hatch"
+                | "ifccad::dimension"
+                | "ifccad::table"
+                | "ifccad::leader"
+                | "ifccad::tolerance"
+        )
+    })
+}
+
+// Named CAD frame fields already convey the placement role. An empty
+// object inside one of these fields represents the identity. Never apply
+// that convention to arbitrary empty objects (e.g. appearance or formatting).
 pub(super) fn nested(v: &mut Value, reverse: bool) -> Result<(), Error> {
     match v {
         Value::Array(values) => {
@@ -248,33 +275,70 @@ pub(super) fn nested(v: &mut Value, reverse: bool) -> Result<(), Error> {
             }
         }
         Value::Object(obj) => {
-            if !reverse
-                && obj.len() == 3
-                && ["origin", "xAxis", "yAxis"]
-                    .iter()
-                    .all(|k| obj.contains_key(*k))
-            {
-                let f = Frame::native(v.take())?;
-                *v = if f == ID {
-                    json!({(FRAME):true})
-                } else {
-                    json!({(OP):f.op()})
-                };
-            } else if reverse && obj.len() == 1 && (obj.contains_key(OP) || obj.contains_key(FRAME))
-            {
-                if let Some(flag) = obj.remove(FRAME) {
-                    if flag != true {
-                        return Err(bad("invalid nested identity"));
-                    }
+            for (name, item) in obj {
+                if matches!(name.as_str(), "placement" | "plane" | "frame")
+                    && convert_frame(item, reverse)?
+                {
+                    continue;
                 }
-                *v = Frame::read(obj, ID)?.placement()?;
-            } else {
-                for item in obj.values_mut() {
-                    nested(item, reverse)?;
-                }
+                nested(item, reverse)?;
             }
         }
         _ => {}
     }
     Ok(())
+}
+
+fn convert_frame(item: &mut Value, reverse: bool) -> Result<bool, Error> {
+    let Value::Object(frame) = item else {
+        return Ok(false);
+    };
+    if reverse && (frame.is_empty() || frame.contains_key(OP)) {
+        let f = Frame::read(frame, ID)?;
+        if !frame.is_empty() {
+            return Err(bad("unexpected nested frame property"));
+        }
+        *item = f.placement()?;
+        return Ok(true);
+    }
+    // The same names can also denote a viewport rectangle or a plot setting.
+    if !["origin", "xAxis", "yAxis"]
+        .iter()
+        .all(|k| frame.contains_key(*k))
+    {
+        return Ok(false);
+    }
+    if reverse {
+        return Err(bad("expected nested USD placement"));
+    }
+    let f = Frame::native(item.take())?;
+    let mut attrs = Attrs::new();
+    f.write(&mut attrs, ID, false)?;
+    *item = Value::Object(attrs);
+    Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn nested_frame_scope_does_not_consume_other_empty_objects() {
+        let mut value = json!({
+        "appearance":{},
+        "ucs":{"frame":ID.placement().unwrap()},
+        "view":{"frame":{"center":[0,0],"width":2,"height":3}},
+        "list":[{"plane":ID.placement().unwrap()},{"placement":Frame::translation([2.,3.,4.]).placement().unwrap()}]
+        });
+        let original = value.clone();
+        nested(&mut value, false).unwrap();
+        assert_eq!(value["ucs"]["frame"], json!({}));
+        assert_eq!(value["view"], original["view"]);
+        assert_eq!(value["list"][0]["plane"], json!({}));
+        assert_eq!(
+            value["list"][1]["placement"][OP]["transform"][3],
+            json!([2., 3., 4., 1.])
+        );
+        nested(&mut value, true).unwrap();
+        assert_eq!(value, original);
+    }
 }

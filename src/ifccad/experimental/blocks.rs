@@ -3,7 +3,7 @@
 mod properties;
 use super::{
     check_uuid,
-    frames::{self, bad, Attrs, Frame, FACTORS, FRAME, ID, OP, PLACEMENT, ROUND},
+    frames::{self, bad, Attrs, Frame, FACTORS, ID, OP, PLACEMENT, ROUND},
     issuer::Issuer,
     key, order, ChildSlot, Error, File, Node, Uuid,
 };
@@ -25,7 +25,6 @@ pub(super) fn declare(s: &mut Value) {
         (OP, "Object"),
         (FACTORS, "Object"),
         (ROUND, "Array"),
-        (FRAME, "Boolean"),
         (EMBED, "Object"),
         (ATTRIBUTE_ID, "String"),
         (SLOT, "String"),
@@ -228,15 +227,12 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
                 saved.apply(a, outer)?;
             }
         } else if n.inherits.is_empty() && !a.contains_key(XREF) {
-            if let Some(p) = a.remove(PLACEMENT) {
-                let f = Frame::native(p)?;
-                f.write(a, base, false)?;
-                if !a.contains_key(OP) {
-                    a.insert(FRAME.into(), json!(true));
-                }
+            if frames::requires_placement(a) {
+                Frame::native(take(a, PLACEMENT)?)?.write(a, base, false)?;
+            } else if a.contains_key(PLACEMENT) {
+                return Err(bad("unrecognized native placement role"));
             } else if base != ID {
                 ID.write(a, base, false)?;
-                a.insert(FRAME.into(), json!(false));
             }
         }
     }
@@ -531,22 +527,19 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
             }
             a.insert(XREF.into(), x);
         } else if !a.contains_key(INSERT) {
-            let placed = a.remove(FRAME);
-            if placed.is_some() || a.contains_key(OP) {
+            if frames::requires_placement(a) {
                 let frame = Frame::read(a, origin)?;
-                match placed {
-                    Some(Value::Bool(false)) if frame == ID && origin != ID => {}
-                    None | Some(Value::Bool(true)) => {
-                        a.insert(PLACEMENT.into(), frame.placement()?);
-                    }
-                    _ => return Err(bad("invalid implicit frame")),
-                }
+                a.insert(PLACEMENT.into(), frame.placement()?);
             } else if origin != ID {
-                return Err(bad("missing block member base correction"));
+                // Direct coordinates are already in the enclosing CAD scope.
+                // Only the exact inverse block-base correction may be consumed.
+                if !a.contains_key(OP) || Frame::read(a, origin)? != ID {
+                    return Err(bad("invalid block member base correction"));
+                }
             }
         }
         let a = &n.attributes;
-        if [OP, FRAME, ROUND, FACTORS, ATTRIBUTE_ID, SLOT]
+        if [OP, ROUND, FACTORS, ATTRIBUTE_ID, SLOT]
             .iter()
             .any(|k| a.contains_key(*k))
         {

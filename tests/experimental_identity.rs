@@ -654,3 +654,91 @@ fn reject_bad_matrices_and_disagreeing_signed_factors() {
         assert!(load(&copy).is_err());
     }
 }
+
+const OLD_PLACED: &str = "ifccad::experiment::placed";
+const PLACEMENT: &str = "ifccad::geom::placement";
+
+#[test]
+fn payload_recovers_identity_without_a_marker() {
+    let mut raw: Value = serde_json::from_slice(NESTED).unwrap();
+    let identity = json!({"origin":[0.,0.,0.],"xAxis":[1.,0.,0.],"yAxis":[0.,1.,0.]});
+    for id in [2, 4] {
+        node(&mut raw, &format!("/cad/d1/e{id}"))["attributes"][PLACEMENT] = identity.clone();
+    }
+    let a = node(&mut raw, "/cad/d1/e1")["attributes"]
+        .as_object_mut()
+        .unwrap();
+    a.remove("ifccad::geom::lineSegment");
+    a.insert(
+        "ifccad::geom::ellipse".into(),
+        json!({"semiMajorRadius":20.,"semiMinorRadius":10.}),
+    );
+    a.insert(PLACEMENT.into(), identity);
+    let doc = native(&serde_json::to_vec(&raw).unwrap());
+    let (mut ids, mut g) = experiment(&doc);
+    assert!(!g.to_string().contains(OLD_PLACED));
+    assert_eq!(
+        g["schemas"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .filter(|k| k.starts_with("ifccad::experiment::"))
+            .count(),
+        22
+    );
+    for id in [1, 2, 4] {
+        let attrs = &node(&mut g, &ids.entity(id).unwrap().to_string())["attributes"];
+        assert!(attrs.get(OP).is_none());
+    }
+    let bytes = ids.encode_compact(&doc, CompactCompression::None).unwrap();
+    assert!(!bytes
+        .windows(OLD_PLACED.len())
+        .any(|w| w == OLD_PLACED.as_bytes()));
+    assert_eq!(
+        UuidContext::load(&bytes, Default::default()).unwrap().1,
+        doc
+    );
+    let p = ids.entity(1).unwrap().to_string();
+    node(&mut g, &p)["attributes"][OP] =
+        json!({"transform":[[0.,1.,0.,0.],[-1.,0.,0.,0.],[0.,0.,1.,0.],[7.,5.,0.,1.]]});
+    let (mut c, rotated) = load(&g).unwrap();
+    let mut again: Value = serde_json::from_slice(&c.encode(&rotated).unwrap()).unwrap();
+    assert_eq!(
+        node(&mut again, &p)["attributes"][OP],
+        node(&mut g, &p)["attributes"][OP]
+    );
+    node(&mut g, &p)["attributes"][OLD_PLACED] = json!(true);
+    assert!(load(&g).is_err());
+}
+
+#[test]
+fn block_base_translation_is_not_a_native_line_placement() {
+    let (ids, mut g) = experiment(&native(NESTED));
+    let p = ids.entity(6).unwrap().to_string();
+    let attrs = &mut node(&mut g, &p)["attributes"];
+    assert_eq!(attrs[OP]["transform"][3], json!([-2., 0., 0., 1.]));
+    assert!(attrs.get(OLD_PLACED).is_none());
+    attrs[OP]["transform"][3][0] = json!(-3.);
+    assert!(load(&g).is_err());
+    node(&mut g, &p)["attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove(OP);
+    assert!(load(&g).is_err());
+}
+
+#[test]
+fn rigid_clip_keeps_its_own_implicit_frame() {
+    let doc = native(include_bytes!(
+        "../conformance/next/ifccad/valid/instance-clips-rectangle.ifcx"
+    ));
+    let (ids, mut g) = experiment(&doc);
+    assert!(!g.to_string().contains(OLD_PLACED));
+    let a = &node(&mut g, &ids.entity(1000).unwrap().to_string())["attributes"];
+    assert_eq!(
+        a["ifccad::instanceClip"]["placement"]["placement"],
+        json!({})
+    );
+    assert!(a[OP].is_object());
+    compact_check(&doc, CompactCompression::None);
+}
