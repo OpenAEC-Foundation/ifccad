@@ -2,9 +2,9 @@
 
 This opt-in path is the first Rust step after the [variant F composition
 check](../../examples/experiments/ifcx-blocks/composition.md). It exercises
-identity and ordering in isolation. It keeps existing block-instance payloads
-and CAD placements. Inherited blocks, sparse attribute overrides, USD
-transforms and the binary index remain separate stages.
+identity, ordering and binary snapshot storage. It keeps existing block-instance payloads
+and CAD placements. Inherited blocks, sparse attribute overrides and USD
+transforms remain separate stages.
 
 ## Using the context
 
@@ -126,13 +126,91 @@ It does not prevent repeated inherited appearances of a definition member.
 python examples/experiments/ifcx-blocks/check_slots.py out-slots --ifc5 /path/to/IFC5-development
 ```
 
+## Compact Rust snapshots
+
+The [binary adapter](../../src/ifccad/experimental/compact.rs) stores the
+same authored identities, child relationships and component values as the
+experimental JSON writer. Both writers use the same context. To switch
+encodings, retain the context returned by `UuidContext::load`.
+
+```rust
+use ifccad::experimental::{CompactCompression, UuidContext};
+
+let mut context = UuidContext::default();
+let bytes = context.encode_compact(&drawing, CompactCompression::None)?;
+let (mut reopened, mut drawing) = UuidContext::load(&bytes, Default::default())?;
+drawing.model.entities.reverse();
+let json = reopened.encode(&drawing)?;
+```
+
+With the existing `ifccad-cbor-zstd` feature, use
+`CompactCompression::Zstd` for level 3 compression. Both modes support
+`encode_compact_replacing` and strict readback before publishing a new
+context. A reader built without Zstd rejects compressed snapshots.
+Released JSON, CBOR and Zstd readers and identifiers are unchanged.
+
+### Physical layout, experimental revision 1
+
+* The eight bytes `IFCSLOT\x01` are followed by compression mode 0 (plain)
+  or 1 (Zstd). The first frame holds a binary index. A frame for each
+  component type follows in dictionary order. Each frame has a four-byte
+  little-endian stored length. Compressed frames have their own checksum.
+* The index is a CBOR sequence. It contains the JSON header as bytes, node
+  count, concatenated 12-byte prefixes, identity stream, type count, type
+  names and one record per node. The binary revision implies the experimental
+  imports and schemas. A single-owner CAD drawing with N nodes has N−1
+  child keys. The first N identities are node paths. The remaining ones are
+  explicit child keys in edge order. Referencing a node never implies its key.
+* The [identity codec](../../src/ifccad/experimental/compact/ids.rs) splits
+  the UUID bits losslessly. Each prefix has an independent previous counter,
+  initially zero. With multiple prefixes, write the zero-based prefix index
+  before each signed counter difference. Use unsigned LEB128 for indices and
+  ZigZag followed by unsigned LEB128 for differences. Keep the full u32 range,
+  even for foreign UUIDs with a zero suffix. Moving an entry or changing
+  dictionary order cannot redefine an identity.
+* Each record contains a child count, target ordinal differences starting
+  from zero per parent, component count, and pairs of type index and signed
+  row difference. Reset the previous row per type at every 128th node,
+  starting at node zero. The first row of each type in a group is absolute.
+  Each stored row is used exactly once. Numeric references are snapshot-local.
+  Ordered children follow the complete draw or attribute list. Restore those
+  lists from the keys in record order. Unordered children need no extra list.
+* Each [component table](../../src/ifccad/experimental/compact/values.rs)
+  is a definite-length CBOR array. Intern exact node UUID strings as
+  four-byte big-endian ordinals in CBOR byte strings. Expand them back to
+  strings before interpreting CAD semantics. Text that happens to equal a
+  UUID retains its original content. Other strings remain CBOR text.
+* Readers limit encoded and total decoded frame bytes to 512 MiB each,
+  component nesting to 96 levels below the root and type names to 1024 bytes.
+  These limits do not bound total heap usage. The current reader materializes
+  a complete snapshot. A future random access layout should align index
+  restart groups with independently decodable frames and reset every
+  stateful stream there, including UUID counters.
+
+The Rust envelope has its own revision and operates on the Rust CAD adapter.
+The historical Foundation size probe used an earlier Python storage prototype
+with different framing and a variant F projection. Its sizes cannot be quoted
+as measurements of this implementation. This stage preserves complete
+snapshots only, without change logs or source layer history.
+
+## Saved dimension graphics
+
+The adapter now accepts the dimension graphics groups and parts present in
+Foundation. The dimension owns its group through an independent key. The
+group's draw order preserves part order, including empty groups. Its native
+ID and those of the parts record the owning entity ID. The native adapter
+rebuilds the positional part paths from the order. The original CAD model
+provides no part handles. Editing or regenerating the native list in place
+therefore treats a part position as the same object. Consumers cannot infer
+semantic continuity of individual regenerated graphics across such edits.
+
 ## Scope and tests
 
 The production 0.15 reader checks the recovered document, including on write.
 The released entry points and file identifiers remain unchanged. The adapter
 works on a fresh CAD projection and does not retain source fragment history.
 Its reference mapping is scoped to the exercised CAD fields. Unsupported
-node domains, including generated graphics and preservation collections,
+node domains, including table graphics and preservation collections,
 fail explicitly. This is a correctness experiment with in-memory JSON
 materialization. It makes no size or performance claim.
 
@@ -150,4 +228,11 @@ roundtrips or identity preservation after a fresh CAD import.
 cargo test -p ifccad --locked --lib experimental::
 cargo test -p ifccad --locked --test experimental_identity
 cargo test -p viewer --locked --test experimental_uuid_document
+```
+
+For the external Foundation regression, set `IFCCAD_FOUNDATION_JSON` to
+the qualified Foundation 0.15 JSON file. The test only checks correctness.
+
+```sh
+cargo test --workspace --locked --test experimental_identity -- compact_foundation_strict_readback --ignored
 ```

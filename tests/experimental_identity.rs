@@ -1,5 +1,5 @@
 use ifccad::{
-    experimental::{EntityReplacement, Error, Uuid, UuidContext},
+    experimental::{CompactCompression, EntityReplacement, Error, Uuid, UuidContext},
     load_ifccad_bytes, IfccadCompositionPolicy, IfccadDocument, IfccadReadOptions,
 };
 use serde_json::{json, Value};
@@ -244,6 +244,16 @@ fn replacing_a_member_preserves_its_address_only_on_explicit_request() {
         .unwrap();
     assert_eq!(fresh.parent, slot.parent);
     assert_ne!(fresh.key, slot.key);
+    let mut other = original.clone();
+    let raw = other
+        .encode_compact_replacing(&doc, &[change], CompactCompression::None)
+        .unwrap();
+    let (binary, _) = UuidContext::load(&raw, Default::default()).unwrap();
+    assert_eq!(binary, other);
+    assert_eq!(
+        binary.child_slot(binary.entity(new_id).unwrap()),
+        Some(slot)
+    );
     let bytes = original.encode_replacing(&doc, &[change]).unwrap();
     let (mut saved, reopened) = UuidContext::load(&bytes, Default::default()).unwrap();
     let target = saved.entity(new_id).unwrap();
@@ -340,4 +350,85 @@ fn all_child_keys_are_distinct_from_nodes_and_other_authored_slots() {
         children.insert(invalid, target);
         assert!(matches!(load(&graph), Err(Error::Graph(_))));
     }
+}
+
+fn compact_check(doc: &IfccadDocument, compression: CompactCompression) {
+    let mut ids = UuidContext::default();
+    let raw = ids.encode_compact(doc, compression).unwrap();
+    let (mut again, restored) = UuidContext::load(&raw, Default::default()).unwrap();
+    assert_eq!(again, ids);
+    assert_eq!(again.encode_compact(&restored, compression).unwrap(), raw);
+    let json = again.encode(&restored).unwrap();
+    let (parsed, as_json) = UuidContext::load(&json, Default::default()).unwrap();
+    assert_eq!(parsed, ids);
+    assert_eq!(as_json, restored);
+}
+
+#[test]
+fn compact_preserves_attributes_and_ordered_dimension_parts() {
+    for input in [
+        GALLERY,
+        include_bytes!("../conformance/next/ifccad/valid/dimension-graphics.ifcx").as_slice(),
+    ] {
+        let doc = native(input);
+        compact_check(&doc, CompactCompression::None);
+        #[cfg(feature = "ifccad-cbor-zstd")]
+        compact_check(&doc, CompactCompression::Zstd);
+    }
+}
+
+#[test]
+fn compact_crosses_restarts_reorders_and_keeps_mixed_prefixes() {
+    let mut doc = native(NESTED);
+    let (mut context, _) = experiment(&doc);
+    let initial = context.clone();
+    for _ in 0..260 {
+        let mut entity = doc.model.entities[0].clone();
+        entity.as_native_mut().unwrap().id = doc.id_counters.allocate_entity_id().unwrap();
+        doc.model.entities.push(entity);
+    }
+    doc.model.entities.reverse();
+    let raw = context
+        .encode_compact(&doc, CompactCompression::None)
+        .unwrap();
+    let (mut reopened, mut restored) = UuidContext::load(&raw, Default::default()).unwrap();
+    assert_eq!(restored, doc);
+    assert_eq!(reopened, context);
+    let first = initial.entity(1).unwrap();
+    assert_eq!(reopened.child_slot(first), initial.child_slot(first));
+    restored.model.entities.reverse();
+    restored.model.entities.truncate(5);
+    reopened
+        .encode_compact(&restored, CompactCompression::None)
+        .unwrap();
+    assert_eq!(reopened, initial);
+}
+
+#[test]
+fn compact_rejects_trailing_or_damaged_input() {
+    let mut c = UuidContext::default();
+    let doc = native(NESTED);
+    let mut bytes = c.encode_compact(&doc, CompactCompression::None).unwrap();
+    for n in [7, 8, 9, 10, 12, bytes.len() / 2, bytes.len() - 1] {
+        assert!(UuidContext::load(&bytes[..n], Default::default()).is_err());
+    }
+    bytes.push(0);
+    assert!(UuidContext::load(&bytes, Default::default()).is_err());
+    bytes[8] = 42;
+    assert!(UuidContext::load(&bytes, Default::default()).is_err());
+    #[cfg(feature = "ifccad-cbor-zstd")]
+    {
+        let mut frame = c.encode_compact(&doc, CompactCompression::Zstd).unwrap();
+        *frame.last_mut().unwrap() ^= 1;
+        assert!(UuidContext::load(&frame, Default::default()).is_err());
+    }
+}
+
+#[cfg(feature = "ifccad-cbor-zstd")]
+#[test]
+#[ignore = "requires the local Foundation 0.15 JSON input"]
+fn compact_foundation_strict_readback() {
+    let src = std::fs::read(std::env::var_os("IFCCAD_FOUNDATION_JSON").unwrap()).unwrap();
+    let doc = native(&src);
+    compact_check(&doc, CompactCompression::Zstd);
 }

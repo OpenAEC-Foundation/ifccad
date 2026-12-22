@@ -1,11 +1,15 @@
 //! Experimental stable drawing identities and ordered collections.
 //! This opt-in adapter is independent of the released 0.15 JSON and CBOR entry points.
 mod bridge;
+mod compact;
+pub use compact::CompactCompression;
 mod issuer;
 mod order;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("invalid compact snapshot: {0}")]
+    Compact(String),
     #[error("UUID generation failed: {0}")]
     Entropy(String),
     #[error("{owner} {field}: {detail}")]
@@ -35,7 +39,7 @@ pub use uuid::Uuid;
 
 const PROFILE: &str = "urn:example:ifccad:experiment:uuid-slots-2";
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct File {
     header: Value,
@@ -44,13 +48,29 @@ struct File {
     data: Vec<Node>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct Node {
     path: String,
-    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    #[serde(default)]
     children: Map<String, Value>,
     attributes: Map<String, Value>,
+}
+
+impl Serialize for Node {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        // A graphics group with zero parts still needs an explicit map in 0.15.
+        let children =
+            !self.children.is_empty() || self.attributes.contains_key("ifccad::dimensionGraphics");
+        let mut node = serializer.serialize_struct("Node", 2 + usize::from(children))?;
+        node.serialize_field("path", &self.path)?;
+        if children {
+            node.serialize_field("children", &self.children)?;
+        }
+        node.serialize_field("attributes", &self.attributes)?;
+        node.end()
+    }
 }
 
 fn schemas() -> Value {
@@ -134,6 +154,34 @@ impl UuidContext {
         &mut self,
         document: &IfccadDocument,
         replacements: &[EntityReplacement],
+    ) -> Result<Vec<u8>, Error> {
+        self.encode_as(document, replacements, None)
+    }
+
+    /// Write one complete binary snapshot with separate node and child UUIDs.
+    pub fn encode_compact(
+        &mut self,
+        document: &IfccadDocument,
+        compression: CompactCompression,
+    ) -> Result<Vec<u8>, Error> {
+        self.encode_compact_replacing(document, &[], compression)
+    }
+
+    /// Use the same explicit slot transfers as the JSON writer.
+    pub fn encode_compact_replacing(
+        &mut self,
+        document: &IfccadDocument,
+        replacements: &[EntityReplacement],
+        compression: CompactCompression,
+    ) -> Result<Vec<u8>, Error> {
+        self.encode_as(document, replacements, Some(compression))
+    }
+
+    fn encode_as(
+        &mut self,
+        document: &IfccadDocument,
+        replacements: &[EntityReplacement],
+        compression: Option<CompactCompression>,
     ) -> Result<Vec<u8>, Error> {
         if self
             .drawing
@@ -222,6 +270,11 @@ impl UuidContext {
                     sequence.push(attach(child)?);
                 }
                 node.attributes.insert(field.into(), json!(sequence));
+            } else if node.attributes.contains_key("ifccad::dimension")
+                && original.len() == 1
+                && original.contains_key("graphics")
+            {
+                attach(&original["graphics"])?;
             } else if node.attributes.contains_key(ROOT) {
                 for child in original.values() {
                     attach(child)?;
@@ -238,19 +291,31 @@ impl UuidContext {
         }
         file.imports = json!([{"uri":PROFILE}]);
         file.schemas = schemas();
-        let bytes = serde_json::to_vec_pretty(&file)?;
-        drop(file);
         drop(links);
-        let (candidate, native) = restore(&bytes, IfccadReadOptions::default())?;
+        let (bytes, decoded) = if let Some(mode) = compression {
+            let bytes = compact::encode(&file, mode)?;
+            let decoded = compact::decode(&bytes)?;
+            if decoded != file {
+                return Err(Error::Compact("graph changed during readback".into()));
+            }
+            (bytes, decoded)
+        } else {
+            let bytes = serde_json::to_vec_pretty(&file)?;
+            let decoded = parse(&bytes, IfccadReadOptions::default())?;
+            (bytes, decoded)
+        };
+        drop(file);
+        let (candidate, native) = restore(decoded)?;
         super::encode::verify_readback(&native, document)?;
         *self = candidate;
         Ok(bytes)
     }
 
-    /// Compose keyed fragments before enforcing the complete order on each parent.
+    /// Load either a composed binary snapshot or experimental JSON. The composition
+    /// policy applies to JSON fragments. Both inputs require complete orders.
     /// The released reader validates the recovered CAD document.
     pub fn load(bytes: &[u8], options: IfccadReadOptions) -> Result<(Self, IfccadDocument), Error> {
-        let (context, native) = restore(bytes, options)?;
+        let (context, native) = restore(parse(bytes, options)?)?;
         let document = super::load_ifccad_bytes(&native, Default::default())?.into_document();
         Ok((context, document))
     }
@@ -263,9 +328,17 @@ fn local_id(node: &Node) -> Result<u64, Error> {
         .ok_or_else(|| Error::Graph(format!("missing or invalid {NATIVE_ID} on {}", node.path)))
 }
 
-fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec<u8>), Error> {
-    let mut file: File =
-        serde_json::from_value(super::source::compose(bytes, options.composition_policy)?)?;
+fn parse(bytes: &[u8], options: IfccadReadOptions) -> Result<File, Error> {
+    if bytes.starts_with(compact::MAGIC) {
+        return compact::decode(bytes);
+    }
+    Ok(serde_json::from_value(super::source::compose(
+        bytes,
+        options.composition_policy,
+    )?)?)
+}
+
+fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
     if file.imports != json!([{"uri":PROFILE}]) || file.schemas != schemas() {
         return Err(Error::Graph(
             "expected the experimental UUID/order profile".into(),
@@ -295,23 +368,39 @@ fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec
     };
     let mut links = Links::new();
     let mut roles = Links::new();
+    for n in &mut file.data {
+        n.children.retain(|_, v| !v.is_null());
+    }
+    let parts = bridge::graphics_parts(&file.data)?;
     for node in &file.data {
         let id = check_uuid(&node.path)?;
         let local = local_id(node)?;
         let domain = bridge::domain(node)?;
-        let path = format!("{}{local}", bridge::stem(drawing, domain));
+        let path = match domain {
+            "graphics" => format!("/cad/d{drawing}/e{local}/graphics"),
+            "part" => {
+                let &(owner, index) = parts
+                    .get(node.path.as_str())
+                    .ok_or_else(|| Error::Graph("orphan graphics part".into()))?;
+                if owner != local {
+                    return Err(Error::Graph("wrong graphics owner".into()));
+                }
+                format!("/cad/d{drawing}/e{local}/graphics/p{index}")
+            }
+            _ => format!("{}{local}", bridge::stem(drawing, domain)),
+        };
         if context.ids.insert(path.clone(), id).is_some() {
             return Err(Error::Graph(format!("duplicate native identity {path}")));
         }
-        if domain != "drawing" && domain != "entity" {
+        if !matches!(domain, "drawing" | "entity" | "graphics" | "part") {
             roles.insert(node.path.clone(), bridge::root_key(node, local)?);
         }
-        links.insert(node.path.clone(), path);
+        if links.insert(node.path.clone(), path).is_some() {
+            return Err(Error::Graph("duplicate node UUID".into()));
+        }
     }
     let mut keys = HashSet::new();
     for node in &mut file.data {
-        // A later IFCX child tombstone removes that key before the order is checked.
-        node.children.retain(|_, v| !v.is_null());
         let parent = check_uuid(&node.path)?;
         for (name, value) in &node.children {
             let slot = check_uuid(name)?;
@@ -360,6 +449,10 @@ fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec
             if seen.len() != roles.len() {
                 return Err(Error::Graph("incomplete drawing children".into()));
             }
+        } else if node.attributes.contains_key("ifccad::dimension") && node.children.len() == 1 {
+            let value = node.children.values().next().unwrap();
+            let target = bridge::resolve(&links, key(value)?)?;
+            node.children = Map::from_iter([("graphics".into(), Value::String(target))]);
         } else if !node.children.is_empty() {
             return Err(Error::Graph(format!(
                 "unexpected children on {}",

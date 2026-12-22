@@ -9,8 +9,13 @@ fn ids(entities: &[IfccadEntity]) -> Vec<u64> {
 }
 
 fn save_and_reopen(identity: &mut UuidContext, drawing: &IfccadDocument) -> IfccadDocument {
-    let bytes = identity.encode(drawing).unwrap();
+    let json = identity.encode(drawing).unwrap();
+    let from_json = UuidContext::load(&json, Default::default()).unwrap();
+    let bytes = identity
+        .encode_compact(drawing, ifccad::experimental::CompactCompression::None)
+        .unwrap();
     let (fresh, doc) = UuidContext::load(&bytes, Default::default()).unwrap();
+    assert_eq!(from_json, (fresh.clone(), doc.clone()));
     assert_eq!(*identity, fresh);
     *identity = fresh;
     doc

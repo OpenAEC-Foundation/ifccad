@@ -8,6 +8,8 @@ pub(super) const NATIVE_ID: &str = "ifccad::experiment::nativeId";
 pub(super) const ROOT: &str = "ifccad::drawing";
 const DOMAINS: &[(&str, &str)] = &[
     (ROOT, "drawing"),
+    ("ifccad::dimensionGraphics", "graphics"),
+    ("ifccad::dimensionGraphicsPart", "part"),
     ("ifccad::entity", "entity"),
     ("ifccad::blockDefinition", "block"),
     ("ifccad::layout", "layout"),
@@ -50,7 +52,16 @@ pub(super) fn stem(drawing: u64, role: &str) -> String {
 }
 
 pub(super) fn native_id(node: &Node, drawing: u64) -> Result<u64, Error> {
-    let stem = stem(drawing, domain(node)?);
+    let domain = domain(node)?;
+    if matches!(domain, "graphics" | "part") {
+        return node
+            .path
+            .strip_prefix(&stem(drawing, "entity"))
+            .and_then(|p| p.split_once('/'))
+            .and_then(|(id, _)| id.parse().ok())
+            .ok_or_else(|| Error::Graph("invalid dimension graphics owner".into()));
+    }
+    let stem = stem(drawing, domain);
     node.path
         .strip_prefix(&stem)
         .and_then(|v| v.parse().ok())
@@ -163,4 +174,29 @@ pub(super) fn remap(
         _ => {}
     }
     Ok(())
+}
+
+// Graphics have no native handles. Preserve the owner ID and recover the
+// native /pN address from the validated order, never JSON map iteration.
+pub(super) fn graphics_parts(nodes: &[Node]) -> Result<BTreeMap<&str, (u64, usize)>, Error> {
+    let mut parts = BTreeMap::new();
+    for node in nodes
+        .iter()
+        .filter(|n| n.attributes.contains_key("ifccad::dimensionGraphics"))
+    {
+        let owner = super::local_id(node)?;
+        let order = super::order::DRAW;
+        let targets = super::order::validate(
+            &node.path,
+            order,
+            &node.children,
+            node.attributes.get(order),
+        )?;
+        for (i, p) in targets.into_iter().enumerate() {
+            if parts.insert(p, (owner, i)).is_some() {
+                return Err(Error::Graph("duplicate graphics part".into()));
+            }
+        }
+    }
+    Ok(parts)
 }

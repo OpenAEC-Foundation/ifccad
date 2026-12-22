@@ -6,7 +6,10 @@ pub(super) const DRAW: &str = "ifccad::experiment::drawOrder";
 pub(super) const ATTRIBUTES: &str = "ifccad::experiment::attributeOrder";
 
 pub(super) fn field(attrs: &Map<String, Value>) -> Option<&'static str> {
-    if attrs.contains_key("ifccad::layout") || attrs.contains_key("ifccad::blockDefinition") {
+    if attrs.contains_key("ifccad::layout")
+        || attrs.contains_key("ifccad::blockDefinition")
+        || attrs.contains_key("ifccad::dimensionGraphics")
+    {
         Some(DRAW)
     } else if attrs.contains_key("ifccad::blockInstance") {
         Some(ATTRIBUTES)
