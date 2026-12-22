@@ -2,8 +2,8 @@ use super::Error;
 use serde_json::{Map, Value};
 use std::collections::HashSet;
 
-pub(super) const DRAW: &str = "ifccad::experiment::drawOrder";
-pub(super) const ATTRIBUTES: &str = "ifccad::experiment::attributeOrder";
+pub(super) const DRAW: &str = "ifccad::drawOrder";
+pub(super) const ATTRIBUTES: &str = "ifccad::attributeOrder";
 
 pub(super) fn field(attrs: &Map<String, Value>) -> Option<&'static str> {
     if attrs.contains_key("ifccad::layout")

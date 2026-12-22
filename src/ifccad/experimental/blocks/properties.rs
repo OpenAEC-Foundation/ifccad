@@ -1,109 +1,196 @@
-//! Only presentation properties participate in inheritance. Keep content,
-//! fields, prompts, annotation records and CAD identity on their own record.
+//! Text and MText use one projection for standalone entities, graphics parts
+//! and block attributes. A component is an atomic IFCX opinion. Only fields
+//! that can follow a template independently need their own component.
 use super::*;
-const EX: &str = "ifccad::experiment::";
-const OUTER: &[(&str, &str)] = &[
-    ("tag", ""),
-    ("lockPosition", ""),
-    ("invisible", "/flags"),
-    ("style", "/text"),
-    ("height", "/text/layout"),
-    ("horizontal", "/text/layout"),
-    ("vertical", "/text/layout"),
-    ("widthFactor", "/text/layout"),
-    ("layer", "entity"),
-];
-const MULTI: &[(&str, &str)] = &[
-    ("layer", ""),
-    ("visible", ""),
-    ("style", "/text"),
-    ("height", "/text"),
-    ("attachment", "/text"),
-];
-const EFFECTS: &[&str] = &["rotation", "backward", "upsideDown", "obliqueAngle"];
-const APPEARANCE: &[&str] = &["appearance", "visible", "linePatternScale"];
-fn prop(k: &str) -> String {
-    format!("{EX}{k}")
+
+pub(super) const TEXT: &str = "ifccad::text";
+pub(super) const MTEXT: &str = "ifccad::mText";
+const HEIGHT: &str = "ifccad::text::height";
+const WIDTH: &str = "ifccad::text::widthFactor";
+const EFFECTS: &str = "ifccad::text::effects";
+const STYLE: &str = "ifccad::text::style";
+const APPEARANCE: &str = "ifccad::entity::appearance";
+const LAYER: &str = "ifccad::entity::layer";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Role {
+    Attribute(&'static str),
+    Embedded,
+    Text,
+    MText,
 }
-pub(super) fn declare(s: &mut Value) {
-    for (k, _) in OUTER.iter().chain(MULTI) {
-        let t = match *k {
-            "height" | "widthFactor" => "Real",
-            "invisible" | "visible" | "lockPosition" => "Boolean",
-            _ => "String",
-        };
-        s[prop(k)] = json!({"value":{"dataType":t}});
+use Role::*;
+
+#[derive(Clone, Copy)]
+enum Source {
+    Entity,
+    AttributeRecord,
+    Flags,
+    Layout,
+    Body,
+}
+use Source::*;
+#[derive(Clone, Copy)]
+enum Field {
+    Single(&'static str),
+    Group(&'static [&'static str]),
+}
+use Field::*;
+type Property = (&'static str, Source, Field);
+
+const SINGLE: &[Property] = &[
+    (STYLE, Body, Single("style")),
+    (HEIGHT, Layout, Single("height")),
+    (WIDTH, Layout, Single("widthFactor")),
+    ("ifccad::text::horizontal", Layout, Single("horizontal")),
+    ("ifccad::text::vertical", Layout, Single("vertical")),
+    (
+        EFFECTS,
+        Body,
+        Group(&["rotation", "backward", "upsideDown", "obliqueAngle"]),
+    ),
+];
+const MULTI: &[Property] = &[
+    (STYLE, Body, Single("style")),
+    (HEIGHT, Body, Single("height")),
+    ("ifccad::mText::attachment", Body, Single("attachment")),
+    // Empty means that an unwrapped value stays unwrapped even if its template wraps.
+    ("ifccad::mText::wrapping", Body, Group(&["wrapWidth"])),
+];
+const ATTRIBUTE: &[Property] = &[
+    ("ifccad::attribute::tag", AttributeRecord, Single("tag")),
+    (
+        "ifccad::attribute::lockPosition",
+        AttributeRecord,
+        Single("lockPosition"),
+    ),
+    ("ifccad::attribute::invisible", Flags, Single("invisible")),
+    (LAYER, Entity, Single("layer")),
+    (
+        APPEARANCE,
+        Entity,
+        Group(&["appearance", "visible", "linePatternScale"]),
+    ),
+];
+const EMBEDDED: &[Property] = &[
+    (LAYER, Entity, Single("layer")),
+    ("ifccad::entity::visible", Entity, Single("visible")),
+    (
+        APPEARANCE,
+        Entity,
+        Group(&["appearance", "linePatternScale"]),
+    ),
+];
+
+impl Role {
+    pub fn standalone(a: &Attrs) -> Result<Option<Self>, Error> {
+        match (a.contains_key(TEXT), a.contains_key(MTEXT)) {
+            (true, true) => Err(bad("ambiguous text roles")),
+            (true, false) => Ok(Some(Text)),
+            (false, true) => Ok(Some(MText)),
+            _ => Ok(None),
+        }
     }
-    for k in ["effects", "appearance", "wrapping"] {
-        s[prop(k)] = json!({"value":{"dataType":"Object"}});
+    fn body(self) -> &'static str {
+        match self {
+            Text | Attribute(_) => TEXT,
+            Embedded | MText => MTEXT,
+        }
+    }
+    fn fields(self) -> impl Iterator<Item = Property> {
+        let text = if self.body() == MTEXT { MULTI } else { SINGLE };
+        let extra = match self {
+            Attribute(_) => ATTRIBUTE,
+            Embedded => EMBEDDED,
+            _ => &[],
+        };
+        text.iter().chain(extra).copied()
+    }
+    fn record(self, a: &mut Attrs, source: Source) -> Result<&mut Attrs, Error> {
+        match source {
+            Entity => object(entry(a, ENTITY)?),
+            Body => object(entry(a, self.body())?),
+            Layout => object(entry(object(entry(a, TEXT)?)?, "layout")?),
+            AttributeRecord | Flags => {
+                let Attribute(k) = self else {
+                    return Err(bad("missing block attribute role"));
+                };
+                let record = object(entry(a, k)?)?;
+                if matches!(source, Flags) {
+                    object(entry(record, "flags")?)
+                } else {
+                    Ok(record)
+                }
+            }
+        }
     }
 }
 
-fn fields(role: &str) -> &'static [(&'static str, &'static str)] {
-    if role == EMBED {
-        MULTI
-    } else {
-        OUTER
+pub(super) fn split(a: &mut Attrs, role: Role) -> Result<(), Error> {
+    if let Attribute(k) = role {
+        let body = take(object(entry(a, k)?)?, "text")?;
+        a.insert(TEXT.into(), body);
     }
-}
-fn record<'a>(a: &'a mut Attrs, role: &str, p: &str) -> Result<&'a mut Attrs, Error> {
-    if p == "entity" {
-        return object(entry(a, ENTITY)?);
-    }
-    object(
-        entry(a, role)?
-            .pointer_mut(p)
-            .ok_or_else(|| bad("missing attribute record"))?,
-    )
-}
-fn groups(role: &str) -> Vec<(&'static str, &'static str, &'static [&'static str])> {
-    if role == EMBED {
-        // The empty group pins "unwrapped" independently of the ATTDEF.
-        vec![
-            ("appearance", "", &["appearance", "linePatternScale"]),
-            ("wrapping", "/text", &["wrapWidth"]),
-        ]
-    } else {
-        vec![
-            ("appearance", "entity", APPEARANCE),
-            ("effects", "/text", EFFECTS),
-        ]
-    }
-}
-pub(super) fn split(a: &mut Attrs, role: &str) -> Result<(), Error> {
-    for &(k, p) in fields(role) {
-        if let Some(v) = record(a, role, p)?.remove(k) {
-            a.insert(prop(k), v);
-        }
-    }
-    for (k, p, members) in groups(role) {
-        let raw = record(a, role, p)?;
-        let mut group = Attrs::new();
-        for &name in members {
-            if let Some(v) = raw.remove(name) {
-                group.insert(name.into(), v);
+    for (name, src, field) in role.fields() {
+        let record = role.record(a, src)?;
+        let value = match field {
+            Single(key) => record.remove(key),
+            Group(members) => {
+                let group = members
+                    .iter()
+                    .filter_map(|&key| Some((key.to_owned(), record.remove(key)?)))
+                    .collect();
+                Some(Value::Object(group))
             }
+        };
+        if let Some(v) = value {
+            a.insert(name.into(), v);
         }
-        a.insert(prop(k), Value::Object(group));
+    }
+    if matches!(role, Embedded | Attribute(_))
+        && a.get(ENTITY)
+            .and_then(Value::as_object)
+            .is_some_and(Attrs::is_empty)
+    {
+        a.remove(ENTITY);
     }
     Ok(())
 }
 
-pub(super) fn join(a: &mut Attrs, role: &str) -> Result<(), Error> {
-    for &(k, p) in fields(role) {
-        if let Some(v) = a.remove(&prop(k)) {
-            if record(a, role, p)?.insert(k.into(), v).is_some() {
-                return Err(bad("duplicate attribute property"));
+pub(super) fn join(a: &mut Attrs, role: Role) -> Result<(), Error> {
+    if matches!(role, Embedded | Attribute(_)) {
+        a.entry(ENTITY)
+            .or_insert_with(|| Value::Object(Attrs::new()));
+    }
+    for (name, src, field) in role.fields() {
+        let value = a.remove(name);
+        let record = role.record(a, src)?;
+        match field {
+            Single(key) => {
+                if record.contains_key(key) {
+                    return Err(bad("nested copy of a shared property"));
+                }
+                if let Some(v) = value {
+                    record.insert(key.into(), v);
+                }
+            }
+            Group(members) => {
+                let Some(Value::Object(group)) = value else {
+                    return Err(Error::Graph(format!("missing or invalid {name}")));
+                };
+                if members.iter().any(|k| record.contains_key(*k))
+                    || group.keys().any(|k| !members.contains(&k.as_str()))
+                {
+                    return Err(bad("invalid text or entity property group"));
+                }
+                record.extend(group);
             }
         }
     }
-    for (k, p, members) in groups(role) {
-        let mut group = take(a, &prop(k))?;
-        let raw = record(a, role, p)?;
-        for (name, v) in std::mem::take(object(&mut group)?) {
-            if !members.contains(&name.as_str()) || raw.insert(name, v).is_some() {
-                return Err(bad("invalid attribute property group"));
-            }
+    if let Attribute(k) = role {
+        let text = take(a, TEXT)?;
+        if object(entry(a, k)?)?.insert("text".into(), text).is_some() {
+            return Err(bad("duplicate attribute text"));
         }
     }
     Ok(())
@@ -147,33 +234,30 @@ pub(super) fn compose(
     let Some(defaults) = template else {
         return Frame::read(a, parent);
     };
-    let role = if a.contains_key(EMBED) { EMBED } else { VALUE };
+    let role = if a.contains_key(MTEXT) {
+        Embedded
+    } else {
+        Attribute(VALUE)
+    };
     let inherited = !a.contains_key(OP);
     let mut saved = Snapshot {
         followed: BTreeMap::new(),
         placement: None,
     };
-    let keys = fields(role)
-        .iter()
-        .map(|(k, _)| *k)
-        .chain(groups(role).into_iter().map(|(k, _, _)| k));
-    for name in keys {
-        let k = prop(name);
-        if role == VALUE
-            && matches!(name, "height" | "widthFactor" | "horizontal" | "vertical")
-            && a.get(VALUE).and_then(|v| v.pointer("/text/layout/kind"))
-                != defaults
-                    .get(DEF)
-                    .and_then(|v| v.pointer("/text/layout/kind"))
+    for (name, source, _) in role.fields() {
+        if matches!(source, Layout)
+            && a.get(TEXT).and_then(|v| v.pointer("/layout/kind"))
+                != defaults.get(TEXT).and_then(|v| v.pointer("/layout/kind"))
         {
             continue;
         }
+        let k = name.to_string();
         if !a.contains_key(&k) {
             if let Some(v) = defaults.get(&k) {
                 a.insert(k.clone(), v.clone());
                 saved.followed.insert(k, (Some(v.clone()), None));
             }
-        } else if inherited && matches!(name, "height" | "widthFactor" | "effects") {
+        } else if inherited && matches!(name, HEIGHT | WIDTH | EFFECTS) {
             saved
                 .followed
                 .insert(k.clone(), (a.get(&k).cloned(), a.get(&k).cloned()));
@@ -212,8 +296,8 @@ pub(super) fn compose(
 // A planar orthogonal reflection/stretch can be represented exactly by
 // anchored single-line text effects. Never fit a shear or distorted MText.
 fn flatten(a: &mut Attrs, frame: Frame, negative_x: bool) -> Result<Frame, Error> {
-    if a.get(VALUE)
-        .and_then(|v| v.pointer("/text/layout/kind"))
+    if a.get(TEXT)
+        .and_then(|v| v.pointer("/layout/kind"))
         .and_then(Value::as_str)
         != Some("anchored")
     {
@@ -222,7 +306,7 @@ fn flatten(a: &mut Attrs, frame: Frame, negative_x: bool) -> Result<Frame, Error
     let [x, y, z, origin] = frame.0;
     let mut sx = x[0].hypot(x[1]);
     let mut sy = y[0].hypot(y[1]);
-    let effects = object(entry(a, &prop("effects"))?)?;
+    let effects = object(entry(a, EFFECTS)?)?;
     if x[2] != 0.
         || y[2] != 0.
         || z != [0., 0., 1.]
@@ -261,10 +345,10 @@ fn flatten(a: &mut Attrs, frame: Frame, negative_x: bool) -> Result<Frame, Error
             }
         }
     }
-    for (k, s) in [("height", sy.abs()), ("widthFactor", (sx / sy).abs())] {
-        let name = prop(k);
+    for (k, s) in [(HEIGHT, sy.abs()), (WIDTH, (sx / sy).abs())] {
+        let name = k.to_owned();
         let v = match a.get(&name) {
-            None if k == "widthFactor" => 1.,
+            None if k == WIDTH => 1.,
             Some(v) => v.as_f64().ok_or_else(|| bad("invalid text factor"))?,
             _ => return Err(bad("unsupported text layout")),
         };

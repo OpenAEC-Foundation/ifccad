@@ -4,7 +4,7 @@ use super::{Error, Node};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub(super) const NATIVE_ID: &str = "ifccad::experiment::nativeId";
+pub(super) const NATIVE_ID: &str = "ifccad::bridge::nativeId";
 pub(super) const ROOT: &str = "ifccad::drawing";
 const DOMAINS: &[(&str, &str)] = &[
     (ROOT, "drawing"),

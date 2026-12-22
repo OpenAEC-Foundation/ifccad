@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 
 const NESTED: &[u8] = include_bytes!("fixtures/ifccad/hello-nested-blocks.ifcx");
 const GALLERY: &[u8] = include_bytes!("../examples/ifccad/attributes.ifcx");
-const DRAW: &str = "ifccad::experiment::drawOrder";
-const ATTR: &str = "ifccad::experiment::attributeOrder";
+const DRAW: &str = "ifccad::drawOrder";
+const ATTR: &str = "ifccad::attributeOrder";
 
 fn native(bytes: &[u8]) -> IfccadDocument {
     load_ifccad_bytes(bytes, Default::default())
@@ -214,7 +214,7 @@ fn failed_save_preserves_the_previous_bindings() {
     assert!(ids.encode(&other).is_err());
     let mut duplicate = graph.clone();
     node(&mut duplicate, &ids.entity(1).unwrap().to_string())["attributes"]
-        ["ifccad::experiment::nativeId"] = json!(2);
+        ["ifccad::bridge::nativeId"] = json!(2);
     assert!(
         matches!(load(&duplicate),Err(Error::Graph(message)) if message.contains("duplicate native identity"))
     );
@@ -441,8 +441,8 @@ fn compact_foundation_strict_readback() {
 }
 
 const OP: &str = "usd::xformop";
-const HEIGHT: &str = "ifccad::experiment::height";
-const TAG: &str = "ifccad::experiment::tag";
+const HEIGHT: &str = "ifccad::text::height";
+const TAG: &str = "ifccad::attribute::tag";
 
 fn value(doc: &IfccadDocument, id: u64) -> &ifccad::IfccadAttributeValue {
     doc.model
@@ -684,7 +684,7 @@ fn payload_recovers_identity_without_a_marker() {
             .keys()
             .filter(|k| k.starts_with("ifccad::experiment::"))
             .count(),
-        22
+        0
     );
     for id in [1, 2, 4] {
         let attrs = &node(&mut g, &ids.entity(id).unwrap().to_string())["attributes"];
@@ -742,3 +742,6 @@ fn rigid_clip_keeps_its_own_implicit_frame() {
     assert!(a[OP].is_object());
     compact_check(&doc, CompactCompression::None);
 }
+
+#[path = "support/experimental_shared_text.rs"]
+mod shared_text;

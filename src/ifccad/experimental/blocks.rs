@@ -7,6 +7,7 @@ use super::{
     issuer::Issuer,
     key, order, ChildSlot, Error, File, Node, Uuid,
 };
+use properties::{Role, MTEXT, TEXT};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -15,24 +16,9 @@ const BLOCK: &str = "ifccad::blockDefinition";
 const XREF: &str = "ifccad::xref";
 const DEF: &str = "ifccad::attributeDefinition";
 const VALUE: &str = "ifccad::blockAttribute";
-const EMBED: &str = "ifccad::experiment::embedded";
-const ATTRIBUTE_ID: &str = "ifccad::experiment::attributeId";
-const SLOT: &str = "ifccad::experiment::attributeKey";
+const ATTRIBUTE_ID: &str = "ifccad::bridge::attributeId";
+const SLOT: &str = "ifccad::bridge::attributeKey";
 const ENTITY: &str = "ifccad::entity";
-
-pub(super) fn declare(s: &mut Value) {
-    for (k, t) in [
-        (OP, "Object"),
-        (FACTORS, "Object"),
-        (ROUND, "Array"),
-        (EMBED, "Object"),
-        (ATTRIBUTE_ID, "String"),
-        (SLOT, "String"),
-    ] {
-        s[k] = json!({"value":{"dataType":t}});
-    }
-    properties::declare(s);
-}
 
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub(super) struct Authored {
@@ -209,9 +195,10 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
                     n.children.insert(k.to_string(), json!(mid));
                     mid.to_string()
                 };
-                let mut attrs = Attrs::from_iter([(EMBED.into(), m)]);
+                let text = take(object(&mut m)?, "text")?;
+                let mut attrs = Attrs::from_iter([(ENTITY.into(), m), (MTEXT.into(), text)]);
                 frame.write(&mut attrs, outer, inherited.is_some())?;
-                properties::split(&mut attrs, EMBED)?;
+                properties::split(&mut attrs, Role::Embedded)?;
                 if let Some(saved) = old.sparse.get(&path) {
                     saved.apply(&mut attrs, frame)?;
                 }
@@ -222,11 +209,14 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
                     inherits: BTreeMap::new(),
                 });
             }
-            properties::split(a, role)?;
+            properties::split(a, Role::Attribute(role))?;
             if let Some(saved) = old.sparse.get(&n.path) {
                 saved.apply(a, outer)?;
             }
         } else if n.inherits.is_empty() && !a.contains_key(XREF) {
+            if let Some(role) = Role::standalone(a)? {
+                properties::split(a, role)?;
+            }
             if frames::requires_placement(a) {
                 Frame::native(take(a, PLACEMENT)?)?.write(a, base, false)?;
             } else if a.contains_key(PLACEMENT) {
@@ -395,6 +385,16 @@ fn bind(
 }
 
 pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error> {
+    // A direct MText child of ATTDEF/ATTRIB or an override through two
+    // inherited keys is embedded. A free MText uses the same text schema.
+    let mut owned = HashSet::new();
+    for parent in &file.data {
+        if parent.attributes.contains_key(DEF) || parent.attributes.contains_key(VALUE) {
+            for target in parent.children.values() {
+                owned.insert(key(target)?.to_owned());
+            }
+        }
+    }
     let mut embedded = HashMap::new();
     let mut data = Vec::with_capacity(file.data.len());
     for mut n in std::mem::take(&mut file.data) {
@@ -403,8 +403,11 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                 frames::nested(v, true)?;
             }
         }
-        if n.attributes.contains_key(EMBED) {
-            if !n.inherits.is_empty()
+        if n.attributes.contains_key(MTEXT)
+            && (owned.contains(&n.path) || n.path.matches('/').count() == 2)
+        {
+            if n.attributes.contains_key(TEXT)
+                || !n.inherits.is_empty()
                 || !n.children.is_empty()
                 || embedded.insert(n.path.clone(), n).is_some()
             {
@@ -441,6 +444,12 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
         let a = &mut n.attributes;
         if a.contains_key(DEF) || a.contains_key(VALUE) {
             let role = if a.contains_key(DEF) { DEF } else { VALUE };
+            if a.contains_key(MTEXT)
+                || !a.contains_key(TEXT)
+                || (a.contains_key(DEF) && a.contains_key(VALUE))
+            {
+                return Err(bad("ambiguous or missing block attribute text"));
+            }
             let owner = bindings.remove(&n.path);
             if owner.is_some() != (role == VALUE) {
                 return Err(bad("incorrect attribute owner"));
@@ -485,7 +494,7 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                 return Err(bad("override metadata on direct node"));
             }
             a.insert(PLACEMENT.into(), outer.placement()?);
-            properties::join(a, role)?;
+            properties::join(a, Role::Attribute(role))?;
             if multi {
                 let (path, defaults) = if let Some((path, defaults)) = inherited {
                     if !n.children.is_empty() {
@@ -507,8 +516,12 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                     .remove(&path)
                     .ok_or_else(|| bad("missing or shared embedded MText"))?;
                 let frame = properties::compose(&mut child, defaults, outer, false, true, graph)?;
-                properties::join(&mut child.attributes, EMBED)?;
-                let mut value = take(&mut child.attributes, EMBED)?;
+                properties::join(&mut child.attributes, Role::Embedded)?;
+                let mut value = take(&mut child.attributes, ENTITY)?;
+                let text = take(&mut child.attributes, MTEXT)?;
+                if object(&mut value)?.insert("text".into(), text).is_some() {
+                    return Err(bad("duplicate embedded MText content"));
+                }
                 if !child.attributes.is_empty()
                     || object(&mut value)?
                         .insert("placement".into(), frame.placement()?)
@@ -527,6 +540,9 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
             }
             a.insert(XREF.into(), x);
         } else if !a.contains_key(INSERT) {
+            if let Some(role) = Role::standalone(a)? {
+                properties::join(a, role)?;
+            }
             if frames::requires_placement(a) {
                 let frame = Frame::read(a, origin)?;
                 a.insert(PLACEMENT.into(), frame.placement()?);
@@ -539,6 +555,16 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
             }
         }
         let a = &n.attributes;
+        if a.keys().any(|k| {
+            k.starts_with("ifccad::text::")
+                || k.starts_with("ifccad::mText::")
+                || k.starts_with("ifccad::attribute::")
+                || k.starts_with("ifccad::entity::")
+        }) {
+            return Err(bad(
+                "shared text or attribute property on incompatible role",
+            ));
+        }
         if [OP, ROUND, FACTORS, ATTRIBUTE_ID, SLOT]
             .iter()
             .any(|k| a.contains_key(*k))

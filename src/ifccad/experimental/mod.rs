@@ -39,7 +39,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
 
-const PROFILE: &str = "urn:example:ifccad:experiment:uuid-blocks-4";
+const PROFILE: &str = "urn:example:ifccad:uuid-blocks-5";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -83,12 +83,17 @@ impl Serialize for Node {
     }
 }
 
+// The same draft declarations travel inline in JSON and are implied by
+// the compact revision. The published 0.15 profile is unchanged.
 fn schemas() -> Value {
-    let order =
-        json!({"value":{"dataType":"Array","arrayRestrictions":{"value":{"dataType":"String"}}}});
-    let mut schemas = json!({ (order::DRAW):order, (order::ATTRIBUTES):order, (NATIVE_ID):{"value":{"dataType":"Integer"}} });
-    blocks::declare(&mut schemas);
-    schemas
+    static DECLARATIONS: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
+        let mut draft: Value =
+            serde_json::from_str(include_str!("../../../schemas/drafts/ifccad-blocks.ifcx"))
+                .expect("valid IFCCAD draft");
+        assert_eq!(draft["header"]["id"], PROFILE);
+        draft["schemas"].take()
+    });
+    DECLARATIONS.clone()
 }
 
 fn key(value: &Value) -> Result<&str, Error> {
@@ -424,10 +429,12 @@ fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
     for n in &mut file.data {
         n.children.retain(|_, v| !v.is_null());
         for name in n.attributes.keys() {
-            if name.starts_with("ifccad::experiment::") && file.schemas.get(name).is_none() {
-                return Err(Error::Graph(format!(
-                    "undeclared experimental property {name}"
-                )));
+            if name
+                .strip_prefix("ifccad::")
+                .is_some_and(|suffix| suffix.contains("::") && !suffix.starts_with("geom::"))
+                && file.schemas.get(name).is_none()
+            {
+                return Err(Error::Graph(format!("undeclared CAD property {name}")));
             }
         }
     }

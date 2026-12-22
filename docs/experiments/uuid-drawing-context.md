@@ -27,15 +27,16 @@ context intact. Applications that need to commit several contexts and a file
 atomically can stage updates on clones and publish them after successful I/O.
 
 The [reader and writer](../../src/ifccad/experimental/mod.rs) use a distinct
-experimental import URI. Each node has a canonical, direct UUID path.
+experimental import URI. Direct nodes have canonical UUID paths.
+An override addresses the occurrence followed by one or two child keys.
 The generated v8 UUID reserves 90 random bits for a writing session, the
 version and variant bits, and a 32-bit big-endian suffix starting at 1.
 The next save allocates a fresh prefix only for new node or child identities.
 The issuer also changes prefix on overflow. Opening a file keeps its existing
 canonical non-nil UUIDs, including UUIDs issued elsewhere.
 
-For this transitional adapter each node also carries
-`ifccad::experiment::nativeId`. This integer and the 0.15 drawing watermarks
+For this transitional adapter each native CAD record also carries
+`ifccad::bridge::nativeId`. This integer and the 0.15 drawing watermarks
 allow reconstruction of the original CAD IDs from the file alone. They never
 serve as IFCX child keys or references. This differs from the Python proof,
 which held the mapping in memory. Parallel branches could allocate the same
@@ -63,7 +64,7 @@ circle uses its path ending in 02. The fragment omits unrelated fields.
     "72586f67-240b-8aed-b273-000000000003": "72586f67-240b-8aed-b273-000000000002"
   },
   "attributes": {
-    "ifccad::experiment::drawOrder": ["72586f67-240b-8aed-b273-000000000003"]
+    "ifccad::drawOrder": ["72586f67-240b-8aed-b273-000000000003"]
   }
 }
 ```
@@ -84,8 +85,8 @@ The caller still decides whether the new object may receive prior overrides.
 A plain save cannot infer that intent from the position in a vector.
 
 Layouts and block definitions carry a complete
-`ifccad::experiment::drawOrder` list, including an empty array when applicable.
-Block attribute records use a separate `ifccad::experiment::attributeOrder`.
+`ifccad::drawOrder` list, including an empty array when applicable.
+Block attribute records use a separate `ifccad::attributeOrder`.
 Both lists contain child keys. The reader looks up each key under its parent
 to recover the target in vector order. JSON object order and the order of
 nodes in `data` do not affect drawing order.
@@ -97,7 +98,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-blocks-4`.
+concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-5`.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -141,16 +142,18 @@ Example with abbreviated UUIDs and irrelevant attributes omitted
 [
   { "path":"D", "children":{"k1":"line","k2":"A"},
     "attributes":{"ifccad::blockDefinition":{"basePoint":[7,9,0]},
-                  "ifccad::experiment::drawOrder":["k1","k2"]} },
+                  "ifccad::drawOrder":["k1","k2"]} },
   { "path":"A", "attributes":{"ifccad::attributeDefinition":{"prompt":"Code"},
-    "ifccad::experiment::tag":"CODE","ifccad::experiment::height":2.5} },
+    "ifccad::attribute::tag":"CODE","ifccad::text::height":2.5,
+    "ifccad::text":{"layout":{"kind":"anchored"},"content":[{"text":"Default"}]} } },
   { "path":"I", "inherits":{"block":"D"},
-    "attributes":{"ifccad::experiment::attributeOrder":["k2"],
+    "attributes":{"ifccad::attributeOrder":["k2"],
       "usd::xformop":{"transform":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[40,180,0,1]]}} },
-  { "path":"I/k2", "attributes":{"ifccad::experiment::attributeId":"V",
-    "ifccad::experiment::attributeKey":"oldKey",
-    "ifccad::experiment::height":3,
-    "ifccad::blockAttribute":{"text":{"content":[{"text":"A-01"}]}}} }
+  { "path":"I/k2", "attributes":{"ifccad::bridge::attributeId":"V",
+    "ifccad::bridge::attributeKey":"oldKey",
+    "ifccad::text::height":3,
+    "ifccad::blockAttribute":{"fieldLength":16},
+    "ifccad::text":{"layout":{"kind":"anchored"},"content":[{"text":"A-01"}]} } }
 ]
 ```
 
@@ -177,7 +180,7 @@ the materialized values and context together or leaves both unchanged.
 It does not run ATTSYNC. A save still checks exact native readback.
 Two values referencing the same ATTDEF both stay detached from its
 override path and retain their original explicit CAD links. An empty
-`wrapping` group explicitly pins MText with no width limit.
+`ifccad::mText::wrapping` group explicitly pins MText with no width limit.
 
 `usd::xformop.transform` is a row-vector affine matrix. Direct members
 subtract the block base once. An outer ATTRIB is local to the INSERT and
@@ -222,23 +225,64 @@ corrections. In a nested placement, plane or UCS frame field the empty
 object denotes identity. An explicit identity matrix remains meaningful
 on an override that would otherwise inherit another frame.
 
-### Remaining private names
+### Shared text roles
 
-The private snapshot declares 22 names under `ifccad::experiment::`.
-Only applicable values appear on a given node. These groupings describe
-what needs to be settled before a shared profile is proposed.
+The [draft declarations](../../schemas/drafts/ifccad-blocks.ifcx) specify
+the changed components of the branch profile. The Rust writer includes
+these declarations in JSON. The compact reader uses the same file.
+This is a proposal for the CAD profile. It is independent of the released
+0.15 schema and has not been published in the shared OpenAEC schema.
 
-| Purpose | Local names | Future decision |
-| --- | --- | --- |
-| Drawing and value order | `drawOrder`, `attributeOrder` | Define ordered references to child keys in the CAD schema. |
-| Separately composable text properties | `tag`, `lockPosition`, `invisible`, `style`, `height`, `horizontal`, `vertical`, `widthFactor`, `layer`, `visible`, `attachment`, `appearance`, `effects`, `wrapping` | Reuse or define typed CAD properties while retaining independent overrides. |
-| Embedded MText | `embedded` | Map the distinct embedded record and its content to a typed role. |
-| Native identity and binding | `nativeId`, `attributeId`, `attributeKey` | Separate numeric IDs from persistent value identity and the independent slot used on detachment. |
-| Exact transform recovery | `factors`, `roundoff` | Preserve signed CAD scale and rotation choices and exact coordinates until equivalent recovery is available. |
+Ordinary labels, graphics parts, attribute definitions and instance values
+use the same `ifccad::text` or `ifccad::mText` component. The branch splits
+the 0.15 text object at IFCX composition boundaries. Each opinion replaces
+one complete component. No recursive merge of arbitrary JSON objects is
+needed. The old nested text inside an attribute and the separate embedded
+record marker are gone.
 
-The old identity flag is absent from both encodings. The private JSON
-profile and compact magic changed together. Regenerate older experimental
-snapshots from the native drawing. The released drawing formats are unchanged.
+| Component | Purpose |
+| --- | --- |
+| `ifccad::text` | Concrete runs, layout kind, applicable length and thickness. On ATTDEF this is the default, on ATTRIB the instance text. |
+| `ifccad::mText` | Concrete paragraphs, inline formatting and multiline-specific records. Ownership distinguishes an embedded child from a standalone label. |
+| `ifccad::text::style`, `ifccad::text::height` | Shared style reference and height, where the layout defines height. |
+| `ifccad::text::horizontal`, `vertical`, `widthFactor`, `effects` | Independent single-line layout components and a group for rotation, reflection and oblique angle. Layout fields follow definitions of the same layout kind. |
+| `ifccad::mText::attachment`, `wrapping` | Multiline attachment and optional width. |
+| `ifccad::attribute::tag`, `lockPosition`, `invisible` | Attribute-specific fields. The ATTDEF prompt and other flags stay on their original records. |
+| `ifccad::entity::layer`, `appearance`, `visible` | Independently composable layer and presentation groups for attributes. Embedded visibility remains separate from the outer attribute's invisible flag. |
+
+For instance, an override may supply the following text components while
+leaving the height to the definition. Other components are omitted here.
+
+```json
+{
+  "path": "I/k2",
+  "attributes": {
+    "ifccad::text": {
+      "layout": { "kind": "anchored" },
+      "content": [{ "text": "B-12" }]
+    },
+    "ifccad::text::widthFactor": 0.9
+  }
+}
+```
+
+Changing the definition's height now changes the effective height of B-12
+without changing its content or width factor. On import from native CAD the
+writer pins even equal values until an opinion is explicitly removed.
+
+### Temporary CAD bridge
+
+Five fields remain under `ifccad::bridge::`. These carry roundtrip state
+for the existing native model. They are separate from drawing semantics.
+`nativeId` reconnects numeric object IDs and allocation counters.
+`attributeId` and `attributeKey` preserve an override's independent value ID
+and ownership slot when the association is removed. `factors` retains the
+CAD decomposition of signed scales and rotation. `roundoff` retains sparse
+coordinate corrections for exact readback.
+
+The former experiment namespace is absent from both encodings. Regenerate
+earlier experimental snapshots from the native drawing. Public file
+identifiers and the published schema remain unchanged.
 
 ## Compact Rust snapshots
 
@@ -263,9 +307,9 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 3
+### Physical layout, experimental revision 4
 
-* The eight bytes `IFCSLOT\x03` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x04` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.
