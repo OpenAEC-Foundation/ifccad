@@ -47,10 +47,10 @@ mod drawing;
 pub use drawing::*;
 mod encode;
 mod logical;
+mod profile;
 mod read;
 mod source;
 mod storage;
-pub(crate) const PROFILE_URI: &str = "urn:example:ifccad:0.16.0";
 pub use encode::{encode_ifccad_cbor_document, IfccadCborEncodeError};
 #[cfg(feature = "ifccad-cbor-zstd")]
 pub use encode::{
@@ -58,6 +58,7 @@ pub use encode::{
 };
 pub use encode::{encode_ifccad_document, IfccadEncodeError};
 pub use logical::*;
+pub(crate) use profile::PROFILE_URI;
 pub use read::{load_ifccad_bytes, IfccadReadError, IfccadReadOptions, ValidatedIfccad};
 pub use read::{
     load_ifccad_cbor_bytes, IfccadCborReadError, IfccadCborReadLimits, IfccadCborReadOptions,

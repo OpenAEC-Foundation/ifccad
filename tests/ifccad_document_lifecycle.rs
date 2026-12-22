@@ -387,3 +387,40 @@ fn edited_drawing_keeps_other_ifcx_content() {
     assert_eq!(composed["schemas"]["example::note"]["dataType"], "String");
     assert_eq!(source.source_bytes(), bytes);
 }
+
+#[test]
+fn every_cad_node_takes_content_of_another_schema() {
+    let gallery = include_bytes!("../tests/fixtures/ifccad/dimension-kinds-gallery.ifcx");
+    let mut drawing = load_ifccad_bytes(gallery, Default::default())
+        .unwrap()
+        .into_document();
+    let id = drawing
+        .id_counters
+        .allocate_multi_leader_style_id()
+        .unwrap();
+    drawing
+        .multi_leader_styles
+        .push(IfccadMultiLeaderStyle::new(id, "Leader"));
+    let encoded = encode_ifccad_document(&drawing).unwrap();
+    let mut file: Value = serde_json::from_slice(encoded.bytes()).unwrap();
+    let nodes = file["data"].as_array_mut().unwrap();
+    for node in nodes.iter_mut() {
+        let note = node["path"].clone();
+        node["attributes"]["example::note"] = note;
+        node["children"]["example"] = json!("example");
+    }
+    nodes.push(json!({"path":"example","attributes":{"example::note":"shared"}}));
+    let count = nodes.len();
+    let bytes = serde_json::to_vec(&file).unwrap();
+    let read = load_ifccad_bytes(&bytes, Default::default())
+        .unwrap()
+        .into_document();
+    assert_eq!(read.ifcx.nodes.len(), count);
+    let written = encode_ifccad_document(&read).unwrap();
+    assert_eq!(
+        load_ifccad_bytes(written.bytes(), Default::default())
+            .unwrap()
+            .document(),
+        &read
+    );
+}

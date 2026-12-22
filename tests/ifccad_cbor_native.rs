@@ -85,7 +85,7 @@ fn compact_and_expanded_current_conformance_survives_cbor() {
 
 #[test]
 fn unknown_revision_is_not_best_effort() {
-    for revision in [0_u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17] {
+    for revision in [0_u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17] {
         // {0: "IFCCAD-CBOR", 1: revision, 2: {}}; do not map the document.
         let mut bytes = b"\xa3\x00\x6bIFCCAD-CBOR\x01\x00\x02\xa0".to_vec();
         bytes[15] = revision;

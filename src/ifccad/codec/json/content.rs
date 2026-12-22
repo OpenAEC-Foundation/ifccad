@@ -1,5 +1,5 @@
 use super::encode::NodeOut;
-use super::PROFILE_URI;
+use crate::ifccad::profile;
 use crate::ifccad::{diagnostics::failure, logical::CAD_NAMESPACE};
 use crate::{IfccadReport, IfcxContent, IfcxNode};
 use serde::Serialize;
@@ -33,7 +33,11 @@ fn node(value: &Value, path: &str) -> Result<IfcxNode, IfccadReport> {
     })
 }
 
-pub(super) fn read(raw: &Value) -> Result<IfcxContent, IfccadReport> {
+/// The CAD graph of a file by itself, and everything else the file holds.
+///
+/// The rules for CAD nodes then judge CAD content alone, whatever other
+/// schemas attach to the same nodes.
+pub(super) fn separate(raw: &Value) -> Result<(Value, IfcxContent), IfccadReport> {
     let nodes = raw["data"]
         .as_array()
         .map(Vec::as_slice)
@@ -51,22 +55,67 @@ pub(super) fn read(raw: &Value) -> Result<IfcxContent, IfccadReport> {
         .retain(|key, _| !IfcxContent::HEADER_MEMBERS.contains(&key.as_str()));
     content
         .imports
-        .retain(|import| import["uri"] != PROFILE_URI);
+        .retain(|import| !profile::is_profile(import));
     content.schemas.retain(|key, _| !is_cad(key));
+    let mut cad = Vec::with_capacity(cad_paths.len());
     for value in nodes {
         let path = path(value);
-        let mut node = node(value, &path)?;
-        if cad_paths.contains(&path) {
-            node.attributes.retain(|key, _| !is_cad(key));
-            node.children
-                .retain(|_, target| !target.as_ref().is_some_and(|t| cad_paths.contains(t)));
-            if node.is_empty() {
-                continue;
+        if !cad_paths.contains(&path) {
+            let node = node(value, &path)?;
+            if content.nodes.insert(path.clone(), node).is_some() {
+                return Err(failure("IFCCAD-WIRE-006", &path, "duplicate path"));
             }
+            continue;
         }
-        content.nodes.insert(path, node);
+        let mut own = Map::new();
+        let mut other = Map::new();
+        for (member, value) in value.as_object().into_iter().flatten() {
+            let (cad, foreign) = match (member.as_str(), value) {
+                ("path", _) => (Some(value.clone()), None),
+                ("attributes", Value::Object(all)) => part(all, |key, _| is_cad(key)),
+                // Numbered children are drawn, so each has to be a CAD node.
+                ("children", Value::Object(all)) => part(all, |name, target| {
+                    name.bytes().all(|digit| digit.is_ascii_digit())
+                        || target
+                            .as_str()
+                            .is_some_and(|target| cad_paths.contains(target))
+                }),
+                ("attributes" | "children", _) => (Some(value.clone()), None),
+                _ => (None, Some(value.clone())),
+            };
+            own.extend(cad.map(|value| (member.clone(), value)));
+            other.extend(foreign.map(|value| (member.clone(), value)));
+        }
+        cad.push(Value::Object(own));
+        let node = node(&Value::Object(other), &path)?;
+        if !node.is_empty() {
+            content.nodes.insert(path, node);
+        }
     }
-    Ok(content)
+    let mut graph = Map::new();
+    for member in ["header", "imports", "schemas"] {
+        graph.extend(
+            raw.get(member)
+                .map(|value| (member.to_owned(), value.clone())),
+        );
+    }
+    graph.insert("data".into(), Value::Array(cad));
+    Ok((Value::Object(graph), content))
+}
+
+fn part(
+    all: &Map<String, Value>,
+    is_own: impl Fn(&str, &Value) -> bool,
+) -> (Option<Value>, Option<Value>) {
+    let (own, other): (Vec<_>, Vec<_>) = all.iter().partition(|(key, value)| is_own(key, value));
+    let map = |entries: Vec<(&String, &Value)>| {
+        let entries = entries
+            .into_iter()
+            .map(|(key, value)| (key.clone(), value.clone()));
+        Value::Object(entries.collect())
+    };
+    let other = (!other.is_empty()).then(|| map(other));
+    (Some(map(own)), other)
 }
 
 #[derive(Serialize)]

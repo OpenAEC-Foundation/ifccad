@@ -443,29 +443,20 @@ pub(crate) fn project(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         })
         .and_then(|node| node["path"].as_str())
         .unwrap_or("/");
-    project_inner(raw)
+    super::content::separate(raw)
+        .and_then(|(cad, content)| project_inner(&cad, content))
         .map_err(|report| crate::ifccad::diagnostics::context(report, "IFCCAD-WIRE-004", owner))
 }
 
-fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
+fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, IfccadReport> {
     let imports = raw
         .get("imports")
         .and_then(Value::as_array)
         .ok_or_else(|| problem("IFCX imports must be an array"))?;
-    let imported_profile = imports
-        .iter()
-        .any(|item| item.get("uri").and_then(Value::as_str) == Some(PROFILE_URI));
     let schemas = raw
         .get("schemas")
         .and_then(Value::as_object)
         .ok_or_else(|| problem("IFCX schemas must be an object"))?;
-    let profile_module: Value = serde_json::from_str(include_str!(
-        "../../../../schemas/ifccad/ifccad-profile-0.16.0.ifcx"
-    ))
-    .map_err(|e| problem(format!("invalid built-in CAD schema module: {e}")))?;
-    let known = profile_module["schemas"]
-        .as_object()
-        .expect("built-in schema module has schemas");
     for node in raw["data"]
         .as_array()
         .ok_or_else(|| problem("IFCX data must be an array"))?
@@ -486,18 +477,15 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
                 ));
             }
             for key in attributes.keys().filter(|key| key.starts_with("ifccad::")) {
-                if let Some(expected) = known.get(key) {
-                    if schemas.get(key).is_some_and(|actual| actual != expected)
-                        || (schemas.get(key).is_none() && !imported_profile)
-                    {
-                        return Err(crate::ifccad::diagnostics::failure(
-                            "IFCCAD-WIRE-001",
-                            &format!("/schemas/{key}"),
-                            "missing or changed CAD schema",
-                        ));
-                    }
-                } else {
+                if !profile::defines(key) {
                     return Err(problem(format!("unsupported CAD profile attribute {key}")));
+                }
+                if !profile::is_declared(key, imports, schemas) {
+                    return Err(crate::ifccad::diagnostics::failure(
+                        "IFCCAD-WIRE-001",
+                        &format!("/schemas/{key}"),
+                        "missing or changed CAD schema",
+                    ));
                 }
             }
         }
@@ -1183,7 +1171,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         model,
         paper_layouts,
         blocks,
-        ifcx: super::content::read(raw)?,
+        ifcx,
     };
     super::workspace::decode_document(raw, &mut document)?;
     super::annotation::decode_scales(raw, &mut document)?;

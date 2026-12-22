@@ -165,16 +165,16 @@
               "dataType": "String"
             },
             "nextTableDataLinkId": {
-              "type": "integer",
-              "minimum": 1
+              "dataType": "Integer",
+              "optional": true
             },
             "nextDataTableId": {
-              "type": "integer",
-              "minimum": 1
+              "dataType": "Integer",
+              "optional": true
             },
             "nextTableStyleId": {
-              "type": "integer",
-              "minimum": 1
+              "dataType": "Integer",
+              "optional": true
             },
             "nextMultiLeaderStyleId": {
               "dataType": "Integer",
@@ -1536,7 +1536,12 @@
               "optional": true
             },
             "pattern": {
-              "dataType": "Array"
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              }
             }
           }
         }

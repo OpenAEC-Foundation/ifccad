@@ -1,5 +1,5 @@
 use super::IfccadReport;
-use crate::ifccad::{diagnostics::failure, PROFILE_URI};
+use crate::ifccad::{diagnostics::failure, profile::is_profile};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -72,10 +72,11 @@ impl IfcxContent {
             return reserved(format!("/header/{key}"));
         }
         for import in &self.imports {
-            match import.get("uri").and_then(Value::as_str) {
-                None => return Err(failure(RULE, "/imports", "an import needs a uri")),
-                Some(PROFILE_URI) => return reserved("/imports".into()),
-                Some(_) => {}
+            if !import["uri"].is_string() {
+                return Err(failure(RULE, "/imports", "an import needs a uri"));
+            }
+            if is_profile(import) {
+                return reserved("/imports".into());
             }
         }
         if let Some(key) = self.schemas.keys().find(|k| k.starts_with(CAD_NAMESPACE)) {

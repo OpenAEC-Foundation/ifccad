@@ -149,7 +149,7 @@ impl IfccadInstanceClip {
 }
 
 impl IfccadClipOutline {
-    pub(super) fn validate(&self) -> Result<(), IfccadReport> {
+    pub fn validate(&self) -> Result<(), IfccadReport> {
         match self {
             Self::Rectangle { corners } => {
                 if corners.iter().flatten().any(|v| !v.is_finite())
