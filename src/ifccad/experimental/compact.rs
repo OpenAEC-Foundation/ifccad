@@ -7,7 +7,7 @@ use minicbor::{Decoder, Encoder};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 
-pub(super) const MAGIC: &[u8] = b"IFCSLOT\x05";
+pub(super) const MAGIC: &[u8] = b"IFCSLOT\x06";
 const RESTART: usize = 128;
 const MAX_BYTES: usize = 512 * 1024 * 1024;
 type Writer = Encoder<Vec<u8>>;

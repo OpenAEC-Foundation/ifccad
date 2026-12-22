@@ -1,5 +1,6 @@
 //! Private IFCX variant F. The direct ownership tree at the CAD boundary
 //! is different from the authored graph. Only explicit bindings qualify.
+mod presentation;
 mod properties;
 use super::{
     check_uuid,
@@ -167,6 +168,7 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
     for n in &mut file.data {
         let a = &mut n.attributes;
         let base = base.get(&n.path).copied().unwrap_or(ID);
+        presentation::split(a, false)?;
         if a.contains_key(DEF) || a.contains_key(VALUE) {
             let id = check_uuid(&n.path)?;
             let role = if a.contains_key(DEF) { DEF } else { VALUE };
@@ -198,6 +200,7 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
                 let text = take(object(&mut m)?, "text")?;
                 let mut attrs = Attrs::from_iter([(ENTITY.into(), m), (MTEXT.into(), text)]);
                 frame.write(&mut attrs, outer, inherited.is_some())?;
+                presentation::split(&mut attrs, true)?;
                 properties::split(&mut attrs, Role::Embedded)?;
                 if let Some(saved) = old.sparse.get(&path) {
                     saved.apply(&mut attrs, frame)?;
@@ -517,6 +520,7 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                     .ok_or_else(|| bad("missing or shared embedded MText"))?;
                 let frame = properties::compose(&mut child, defaults, outer, false, true, graph)?;
                 properties::join(&mut child.attributes, Role::Embedded)?;
+                presentation::join(&mut child.attributes, true)?;
                 let mut value = take(&mut child.attributes, ENTITY)?;
                 let text = take(&mut child.attributes, MTEXT)?;
                 if object(&mut value)?.insert("text".into(), text).is_some() {
@@ -554,16 +558,16 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                 }
             }
         }
+        presentation::join(&mut n.attributes, false)?;
         let a = &n.attributes;
         if a.keys().any(|k| {
             k.starts_with("ifccad::text::")
                 || k.starts_with("ifccad::mText::")
                 || k.starts_with("ifccad::attribute::")
                 || k.starts_with("ifccad::entity::")
+                || k.starts_with("ifccad::layer::")
         }) {
-            return Err(bad(
-                "shared text or attribute property on incompatible role",
-            ));
+            return Err(bad("shared property on incompatible role"));
         }
         if [OP, ROUND, FACTORS, ATTRIBUTE_ID, SLOT]
             .iter()

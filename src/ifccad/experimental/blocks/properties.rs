@@ -13,8 +13,6 @@ const UPSIDE_DOWN: &str = "ifccad::text::upsideDown";
 const OBLIQUE: &str = "ifccad::text::obliqueAngle";
 const THICKNESS: &str = "ifccad::text::thickness";
 const STYLE: &str = "ifccad::text::style";
-const APPEARANCE: &str = "ifccad::entity::appearance";
-const LAYER: &str = "ifccad::entity::layer";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Role {
@@ -27,7 +25,6 @@ use Role::*;
 
 #[derive(Clone, Copy)]
 enum Source {
-    Entity,
     AttributeRecord,
     Flags,
     Layout,
@@ -80,21 +77,6 @@ const ATTRIBUTE: &[Property] = &[
         Single("lockPosition"),
     ),
     ("ifccad::attribute::invisible", Flags, Single("invisible")),
-    (LAYER, Entity, Single("layer")),
-    (
-        APPEARANCE,
-        Entity,
-        Group(&["appearance", "visible", "linePatternScale"]),
-    ),
-];
-const EMBEDDED: &[Property] = &[
-    (LAYER, Entity, Single("layer")),
-    ("ifccad::entity::visible", Entity, Single("visible")),
-    (
-        APPEARANCE,
-        Entity,
-        Group(&["appearance", "linePatternScale"]),
-    ),
 ];
 
 impl Role {
@@ -122,14 +104,12 @@ impl Role {
         let text = if self.body() == MTEXT { MULTI } else { SINGLE };
         let extra = match self {
             Attribute(_) => ATTRIBUTE,
-            Embedded => EMBEDDED,
             _ => &[],
         };
         COMMON.iter().chain(text).chain(extra).copied()
     }
     fn record(self, a: &mut Attrs, source: Source) -> Result<&mut Attrs, Error> {
         match source {
-            Entity => object(entry(a, ENTITY)?),
             Body => object(entry(a, self.body())?),
             Layout => object(entry(object(entry(a, TEXT)?)?, "layout")?),
             AttributeRecord | Flags => {
@@ -170,13 +150,6 @@ pub(super) fn split(a: &mut Attrs, role: Role) -> Result<(), Error> {
             a.insert(name.into(), v);
         }
     }
-    if matches!(role, Embedded | Attribute(_))
-        && a.get(ENTITY)
-            .and_then(Value::as_object)
-            .is_some_and(Attrs::is_empty)
-    {
-        a.remove(ENTITY);
-    }
     Ok(())
 }
 
@@ -188,10 +161,6 @@ pub(super) fn join(a: &mut Attrs, role: Role) -> Result<(), Error> {
         .is_some()
     {
         return Err(bad("duplicate text content"));
-    }
-    if matches!(role, Embedded | Attribute(_)) {
-        a.entry(ENTITY)
-            .or_insert_with(|| Value::Object(Attrs::new()));
     }
     for (name, src, field) in role.fields() {
         let value = a.remove(name);
@@ -212,7 +181,7 @@ pub(super) fn join(a: &mut Attrs, role: Role) -> Result<(), Error> {
                 if members.iter().any(|k| record.contains_key(*k))
                     || group.keys().any(|k| !members.contains(&k.as_str()))
                 {
-                    return Err(bad("invalid text or entity property group"));
+                    return Err(bad("invalid text property group"));
                 }
                 record.extend(group);
             }
@@ -275,16 +244,22 @@ pub(super) fn compose(
         followed: BTreeMap::new(),
         placement: None,
     };
-    for (name, source, _) in role.fields() {
-        if matches!(source, Layout)
-            && a.get(TEXT).and_then(|v| v.pointer("/layout/kind"))
-                != defaults.get(TEXT).and_then(|v| v.pointer("/layout/kind"))
-        {
-            continue;
-        }
+    let same_layout = a.get(TEXT).and_then(|v| v.pointer("/layout/kind"))
+        == defaults.get(TEXT).and_then(|v| v.pointer("/layout/kind"));
+    let fields = role
+        .fields()
+        .filter(|(_, source, _)| same_layout || !matches!(source, Layout))
+        .map(|(name, _, _)| name)
+        .chain(presentation::inheritable(role == Embedded));
+    for name in fields {
         let k = name.to_string();
         if !a.contains_key(&k) {
-            if let Some(v) = defaults.get(&k).cloned().or_else(|| text_default(name)) {
+            if let Some(v) = defaults
+                .get(&k)
+                .cloned()
+                .or_else(|| text_default(name))
+                .or_else(|| presentation::entity_default(name))
+            {
                 a.insert(k.clone(), v.clone());
                 saved.followed.insert(k, (Some(v), None));
             }

@@ -39,7 +39,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
 
-const PROFILE: &str = "urn:example:ifccad:uuid-blocks-6";
+const PROFILE: &str = "urn:example:ifccad:uuid-blocks-7";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -146,6 +146,9 @@ impl UuidContext {
     }
     pub fn entity(&self, id: u64) -> Option<Uuid> {
         self.lookup("entity", id)
+    }
+    pub fn layer(&self, id: u64) -> Option<Uuid> {
+        self.lookup("layer", id)
     }
     pub fn block(&self, id: u64) -> Option<Uuid> {
         self.lookup("block", id)

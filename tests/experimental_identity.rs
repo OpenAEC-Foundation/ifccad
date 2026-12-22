@@ -745,3 +745,6 @@ fn rigid_clip_keeps_its_own_implicit_frame() {
 
 #[path = "support/experimental_shared_text.rs"]
 mod shared_text;
+
+#[path = "support/experimental_presentation.rs"]
+mod presentation;

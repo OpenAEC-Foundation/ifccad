@@ -98,7 +98,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-6`.
+concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-7`.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -173,7 +173,7 @@ when they equal the template. An explicit ATTDEF link is required for
 inheritance. A tag, sequence number or matching style is insufficient.
 On a bound path remove a presentation opinion to follow the definition.
 This applies independently to tag, layer, style, text layout fields,
-visibility, lock, grouped appearance, each text effect and placement. Keep prompt,
+visibility, lock, each appearance property, text effects and placement. Keep prompt,
 concrete runs, stored fields and annotation records separate. The context
 retains missing opinions across saves. Editing a resolved value authors
 a new override. After a definition edit in Rust, call
@@ -254,7 +254,6 @@ record marker are gone.
 | `ifccad::text::obliqueAngle`, `thickness` | Independent single-line slant and extrusion thickness. |
 | `ifccad::mText::attachment`, `wrapping` | Multiline attachment and optional width. |
 | `ifccad::attribute::tag`, `lockPosition`, `invisible` | Attribute-specific fields. The ATTDEF prompt and other flags stay on their original records. |
-| `ifccad::entity::layer`, `appearance`, `visible` | Independently composable layer and presentation groups for attributes. Embedded visibility remains separate from the outer attribute's invisible flag. |
 
 For instance, an override may supply the following text components while
 leaving the height to the definition. Other components are omitted here.
@@ -298,10 +297,77 @@ record. A content edit replaces the entire run or paragraph array, with
 no element-wise merge. Concrete instance content remains mandatory.
 The writer still writes a complete snapshot.
 
-This split is specific to text. Ordinary entity appearance, circle shape,
-ellipse radii, polyline vertices and hatch settings retain their existing
-component boundaries. For example, changing a circle radius replaces
-`ifccad::geom::circle` including any thickness, independently of placement.
+### Entity and layer properties
+
+The draft uses eight entity keys and twelve layer keys. A layer has its own
+UUID. An entity references it through `ifccad::entity::layer`. Moving a line
+to a different CAD layer changes that reference. Its owner, child key and
+position in the owner's draw order are independent of this reference.
+
+| Prefix | Independent components |
+| --- | --- |
+| `ifccad::entity::` | `layer`, `visible`, `linePatternScale`, `plotStyle`, `color`, `opacity`, `linePattern`, `lineWeight` |
+| `ifccad::layer::` | `name`, `description`, `visible`, `frozen`, `locked`, `plottable`, `frozenInNewViewports`, `plotStyle`, `color`, `opacity`, `linePattern`, `lineWeight` |
+
+The [presentation tests](../../tests/support/experimental_presentation.rs)
+emit these two nodes with fresh UUIDs. The line uses the color of the
+Fundering layer and specifies its own line weight in millimetres. The
+line pattern UUID references a resource elsewhere in the drawing.
+
+```json
+[
+  {
+    "path": "b88434e4-f605-86f3-9e42-0cb00000000c",
+    "attributes": {
+      "ifccad::bridge::nativeId": 2,
+      "ifccad::layer::color": {"rgb": [40, 100, 180]},
+      "ifccad::layer::linePattern": "b88434e4-f605-86f3-9e42-0cb00000000a",
+      "ifccad::layer::lineWeight": 0.25,
+      "ifccad::layer::locked": true,
+      "ifccad::layer::name": "Fundering"
+    }
+  },
+  {
+    "path": "b88434e4-f605-86f3-9e42-0cb000000021",
+    "attributes": {
+      "ifccad::bridge::nativeId": 19,
+      "ifccad::entity::layer": "b88434e4-f605-86f3-9e42-0cb00000000c",
+      "ifccad::entity::lineWeight": {"mode": "Explicit", "value": 0.5},
+      "ifccad::geom::lineSegment": {"end": [12.5, -175], "start": [0, -175]}
+    }
+  }
+]
+```
+
+A later contribution to the layer can replace its color alone.
+
+```json
+{
+  "path": "b88434e4-f605-86f3-9e42-0cb00000000c",
+  "attributes": { "ifccad::layer::color": { "rgb": [20, 140, 80] } }
+}
+```
+
+Each entity appearance property is an atomic choice. `Explicit` carries a
+value, while `ByLayer` and `ByBlock` take no value. A color is either
+`{"kind":"Foreground"}` or RGB with optional indexed or named metadata.
+Layer line patterns and explicit entity line patterns reference UUIDs.
+Native validation checks these choices and reference targets. Plot style
+kind and name also stay together. The grouped 0.15 records are reconstructed
+only at the CAD boundary. The reader rejects mixing them with split keys.
+
+Ordinary CAD entities omit default visibility (true), scale (1) and ByLayer
+properties. Layers omit default opacity (1) and default switches. Visible
+and plottable default to true. Locked, frozen and frozenInNewViewports
+default to false. On attribute definitions, values and embedded MText the
+writer pins default presentation on CAD import. An absent opinion on a
+bound value follows the corresponding definition property. Explicit
+`ByLayer` keeps using the entity's CAD layer even if the definition later
+sets an explicit color. Embedded MText has no plot style assignment.
+Visibility and the CAD attribute's invisible flag remain separate.
+
+The layer reference does not add a child or an inheritance link. Geometry,
+hatch and dimension records retain their existing component boundaries.
 
 ### Temporary CAD bridge
 
@@ -340,9 +406,9 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 5
+### Physical layout, experimental revision 6
 
-* The eight bytes `IFCSLOT\x05` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x06` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.

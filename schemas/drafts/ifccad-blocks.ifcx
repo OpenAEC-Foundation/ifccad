@@ -1,6 +1,6 @@
 {
   "header": {
-    "id": "urn:example:ifccad:uuid-blocks-6",
+    "id": "urn:example:ifccad:uuid-blocks-7",
     "ifcxVersion": "ifcx_alpha",
     "dataVersion": "0.10.0",
     "author": "OpenAEC",
@@ -248,87 +248,132 @@
     "ifccad::attribute::lockPosition": {"value": {"dataType": "Boolean"}},
     "ifccad::attribute::invisible": {"value": {"dataType": "Boolean"}},
     "ifccad::entity::layer": {"value": {"dataType": "Reference"}},
+    "ifccad::entity::linePatternScale": {"value": {"dataType": "Real"}},
     "ifccad::entity::visible": {"value": {"dataType": "Boolean"}},
-    "ifccad::entity::appearance": {
+    "ifccad::entity::plotStyle": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
           "values": {
-            "appearance": {
-              "dataType": "Object",
-              "objectRestrictions": {
-                "values": {
-                  "color": {
-                    "dataType": "Object",
-                    "objectRestrictions": {
-                      "values": {
-                        "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
-                        "value": {
-                          "dataType": "Object",
-                          "objectRestrictions": {
-                            "values": {
-                              "rgb": {
-                                "dataType": "Array",
-                                "arrayRestrictions": {"min": 3,"max": 3,"value": {"dataType": "Integer"}}
-                              },
-                              "indexedColor": {
-                                "dataType": "Object",
-                                "optional": true,
-                                "objectRestrictions": {"values": {"system": {"dataType": "String"},"index": {"dataType": "Integer"}}}
-                              },
-                              "namedColor": {
-                                "dataType": "Object",
-                                "optional": true,
-                                "objectRestrictions": {"values": {"catalog": {"dataType": "String"},"name": {"dataType": "String"}}}
-                              }
-                            }
-                          },
-                          "optional": true
-                        }
-                      }
-                    },
-                    "optional": true
-                  },
-                  "opacity": {
-                    "dataType": "Object",
-                    "objectRestrictions": {
-                      "values": {
-                        "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
-                        "value": {"dataType": "Real","optional": true}
-                      }
-                    },
-                    "optional": true
-                  },
-                  "linePattern": {
-                    "dataType": "Object",
-                    "objectRestrictions": {
-                      "values": {
-                        "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
-                        "value": {"dataType": "String","optional": true}
-                      }
-                    },
-                    "optional": true
-                  },
-                  "lineWeight": {
-                    "dataType": "Object",
-                    "objectRestrictions": {
-                      "values": {
-                        "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
-                        "value": {"dataType": "Real","optional": true}
-                      }
-                    },
-                    "optional": true
-                  }
-                }
-              },
-              "optional": true
-            },
-            "visible": {"dataType": "Boolean","optional": true},
-            "linePatternScale": {"dataType": "Real","optional": true}
+            "kind": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Normal","Named"]}},
+            "name": {"dataType": "String","optional": true}
           }
         }
       }
     },
+    "ifccad::entity::color": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
+            "value": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "rgb": {
+                    "dataType": "Array",
+                    "arrayRestrictions": {"min": 3,"max": 3,"value": {"dataType": "Integer"}},
+                    "optional": true
+                  },
+                  "indexedColor": {
+                    "dataType": "Object",
+                    "optional": true,
+                    "objectRestrictions": {"values": {"system": {"dataType": "String"},"index": {"dataType": "Integer"}}}
+                  },
+                  "namedColor": {
+                    "dataType": "Object",
+                    "optional": true,
+                    "objectRestrictions": {"values": {"catalog": {"dataType": "String"},"name": {"dataType": "String"}}}
+                  },
+                  "kind": {"dataType": "Enum","enumRestrictions": {"options": ["Foreground"]},"optional": true}
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "ifccad::entity::opacity": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
+            "value": {"dataType": "Real","optional": true}
+          }
+        }
+      }
+    },
+    "ifccad::entity::linePattern": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
+            "value": {"dataType": "Reference","optional": true}
+          }
+        }
+      }
+    },
+    "ifccad::entity::lineWeight": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "mode": {"dataType": "Enum","enumRestrictions": {"options": ["ByLayer","ByBlock","Explicit"]}},
+            "value": {"dataType": "Real","optional": true}
+          }
+        }
+      }
+    },
+    "ifccad::layer::name": {"value": {"dataType": "String"}},
+    "ifccad::layer::visible": {"value": {"dataType": "Boolean"}},
+    "ifccad::layer::frozen": {"value": {"dataType": "Boolean"}},
+    "ifccad::layer::locked": {"value": {"dataType": "Boolean"}},
+    "ifccad::layer::plottable": {"value": {"dataType": "Boolean"}},
+    "ifccad::layer::frozenInNewViewports": {"value": {"dataType": "Boolean"}},
+    "ifccad::layer::description": {"value": {"dataType": "String"}},
+    "ifccad::layer::plotStyle": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "kind": {"dataType": "Enum","enumRestrictions": {"options": ["Normal","Named"]}},
+            "name": {"dataType": "String","optional": true}
+          }
+        }
+      }
+    },
+    "ifccad::layer::color": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "rgb": {
+              "dataType": "Array",
+              "arrayRestrictions": {"min": 3,"max": 3,"value": {"dataType": "Integer"}},
+              "optional": true
+            },
+            "indexedColor": {
+              "dataType": "Object",
+              "optional": true,
+              "objectRestrictions": {"values": {"system": {"dataType": "String"},"index": {"dataType": "Integer"}}}
+            },
+            "namedColor": {
+              "dataType": "Object",
+              "optional": true,
+              "objectRestrictions": {"values": {"catalog": {"dataType": "String"},"name": {"dataType": "String"}}}
+            },
+            "kind": {"dataType": "Enum","enumRestrictions": {"options": ["Foreground"]},"optional": true}
+          }
+        }
+      }
+    },
+    "ifccad::layer::opacity": {"value": {"dataType": "Real"}},
+    "ifccad::layer::linePattern": {"value": {"dataType": "Reference"}},
+    "ifccad::layer::lineWeight": {"value": {"dataType": "Real"}},
     "ifccad::bridge::nativeId": {"value": {"dataType": "Integer"}},
     "ifccad::bridge::attributeId": {"value": {"dataType": "String"}},
     "ifccad::bridge::attributeKey": {"value": {"dataType": "String"}},
