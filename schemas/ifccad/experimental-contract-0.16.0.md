@@ -1,4 +1,4 @@
-# Experimental IFCCAD profile 0.15.0
+# Experimental IFCCAD profile 0.16.0
 
 IFCCAD is an opt-in, standalone IFCX alpha experiment, independent of the OCDraw drawing contract. Generic IFCX content may coexist with these CAD nodes. A reader claiming this CAD profile must enforce the rules below after composing fragments for equal paths. Project-owned API and schema file names use IFCCAD. The underlying IFCX syntax, `.ifcx` serialization, `ifccad::` schema namespace and profile URI retain their meaning. Released historical conformance collections remain unchanged.
 
@@ -14,27 +14,47 @@ spatial-vertex requirements are unchanged. Existing fully expanded input remains
 valid; older experimental readers can reject new compact output.
 
 The ordinary IFCX module describes the available field shapes. The normative
-[profile rules](profile-rules-0.15.0.md) identify additional local-value, graph and
+[profile rules](profile-rules-0.16.0.md) identify additional local-value, graph and
 domain obligations for all current attribute families. The bundled offline reader
-uses [JSON Schema supplements](supplemental-values-0.15.0.schema.json) at consumed
+uses [JSON Schema supplements](supplemental-values-0.16.0.schema.json) at consumed
 CAD attribute boundaries together with typed projection and shared domain validation.
 No extra drawing import is required. Ordinary IFCX checks alone do not establish
 full IFCCAD validity. Native record closure and absence/null rules are enforced consistently across
 all current families. Historical inline module definitions are not accepted.
 Generated validation diagnostics identify a rule and source/component location.
 
+## Other IFCX content
+
+An IFCX file can hold more than a drawing. The document therefore also carries,
+after composition, everything the CAD profile does not define:
+
+- header members other than `id`, `ifcxVersion`, `dataVersion`, `author` and `timestamp`;
+- imports other than the CAD profile, in file order;
+- `schemas` entries outside the `ifccad::` namespace;
+- every node without an `ifccad::` attribute, complete;
+- on CAD nodes, the attributes outside the `ifccad::` namespace, `inherits`, and
+  the children that are not CAD nodes.
+
+A writer MUST write this content back. On a CAD node it is added to that node, the
+same way same-path fragments compose. Content therefore follows an object by its
+path. An editor that deletes an object also decides about the content at its path.
+The content MUST NOT contain `ifccad::` attributes or schemas, the profile import
+or the five header members above. An extra link between two CAD nodes is defined by
+neither side and is not kept. The profile does not interpret any of this content.
+[IFCCAD-WIRE-006](profile-rules-0.16.0.md#ifccad-wire) states the rule.
+
 ## File and identity
 
 Profile 0.14.0 extends the previously published external drawing sources and XREF Attach/Overlay relationships to
 profile 0.11.0. See the [external-source contract](../../docs/external-sources.md)
-and [source/XREF rules](profile-rules-0.15.0.md#external-drawing-sources-and-xref).
+and [source/XREF rules](profile-rules-0.16.0.md#external-drawing-sources-and-xref).
 Profile 0.11.0 introduced external plot-style references and named assignments.
 CTB and STB files are
 external resources. The drawing stores the layout's selected resource and the
 named plot-style assignments of layers and objects. See the
-[source and assignment rules](profile-rules-0.15.0.md#external-plot-styles).
+[source and assignment rules](profile-rules-0.16.0.md#external-plot-styles).
 
-The file has IFCX `header`, `imports`, `schemas`, and `data`. `header.ifcxVersion` is `ifcx_alpha`. `header.dataVersion` belongs to the dataset. The drawing value's `profileVersion` is `0.15.0` and identifies this provisional CAD proof. This candidate uses a new identifier for its normative changes; alpha releases have no general compatibility guarantee. The recommended drawing imports `urn:example:ifccad:0.15.0`, whose schema-only IFCX document is `ifccad-profile-0.15.0.ifcx`, and leaves drawing-local `schemas` empty. The `example` URN namespace is registered for documentation and experimentation; this identifier is intentionally temporary and must be replaced by an organization-controlled published URI before production exchange. The 2026.44.0 tag fixes profile 0.1.0 under its own URI; this candidate URI identifies the development successor. The strict reader resolves this one experimental URI from its bundled profile, without network access. Alternatively, a drawing may inline exactly matching definitions from that module's `schemas`; a missing import and missing local definitions fail. This is a bounded offline resolver, not general IFCX import resolution. Conditional requirements and cross-node constraints in this document exceed IFCX's per-attribute descriptions.
+The file has IFCX `header`, `imports`, `schemas`, and `data`. `header.ifcxVersion` is `ifcx_alpha`. `header.dataVersion` belongs to the dataset. The drawing value's `profileVersion` is `0.16.0` and identifies this provisional CAD proof. This candidate uses a new identifier for its normative changes; alpha releases have no general compatibility guarantee. The recommended drawing imports `urn:example:ifccad:0.16.0`, whose schema-only IFCX document is `ifccad-profile-0.16.0.ifcx`, and leaves drawing-local `schemas` empty. The `example` URN namespace is registered for documentation and experimentation; this identifier is intentionally temporary and must be replaced by an organization-controlled published URI before production exchange. The 2026.44.0 tag fixes profile 0.1.0 under its own URI; this candidate URI identifies the development successor. The strict reader resolves this one experimental URI from its bundled profile, without network access. Alternatively, a drawing may inline exactly matching definitions from that module's `schemas`; a missing import and missing local definitions fail. This is a bounded offline resolver, not general IFCX import resolution. Conditional requirements and cross-node constraints in this document exceed IFCX's per-attribute descriptions.
 
 The complete path is a node identity. The profile uses `/cad/dN` for one drawing, `/cad/dN/layout/N` for Model and Paper layouts, `/cad/dN/layer/N` for layers, `/cad/dN/block/N` for block definitions, `/cad/dN/linePattern/N` for named pattern definitions, and `/cad/dN/eN` for drawable entities. Model and Paper layouts share one layout-ID domain. `N` is a canonical base-10 `uint64` with no sign or leading zero; entity IDs are unique within the drawing and are not repeated as attributes. USD-style angle brackets are not part of these paths. Path spelling is an experimental CAD convention, not a claim that IFCX requires UUIDs or these paths. References use the same complete path strings.
 
@@ -134,6 +154,8 @@ The drawing has named `children` referring to exactly one Model layout, zero or 
 | `ifccad::geom::ellipse` | positive `semiMajorRadius >= semiMinorRadius`, plus placement |
 | `ifccad::geom::ellipseArc` | ellipse fields plus finite radian start and signed sweep, plus placement |
 | `ifccad::geom::placement` | finite XYZ `origin`, `xAxis`, `yAxis`; valid orthonormal right-handed frame under the shared OCDraw geometric predicate |
+| `ifccad::geom::mesh` | XYZ `vertices` in the owning scope and `faces` as lists of vertex indices; optional `subdivisionLevel` defaults to 0, optional `creases`; placement is forbidden |
+| `ifccad::image` | `source` path of an image source, XYZ `origin` with `pixelX` and `pixelY` steps, `size` in pixels; optional clip and display settings; placement is forbidden |
 | `ifccad::blockInstance` | definition path and transform with placement, finite rotation in radians, nonzero finite XYZ scale |
 | `ifccad::viewport` | same-drawing Model reference, Paper frame, camera/view, render/display state, Paper clip and frozen-layer references; Paper ownership only |
 
@@ -397,7 +419,7 @@ for known contributions remain hard with absent bounds and unavailable neighbour
 ## Text and MText
 
 The independent closed nested mapping is
-[`supplemental-values-0.15.0.schema.json`](supplemental-values-0.15.0.schema.json). Its required
+[`supplemental-values-0.16.0.schema.json`](supplemental-values-0.16.0.schema.json). Its required
 fields, enums, variant exclusivity, primitive types and unknown/null rejection
 supplement the bundled IFCX module and semantic constraints described in
 [`docs/text.md`](../../docs/text.md). No CAD formatting codes are interpreted by
@@ -443,7 +465,8 @@ Composition replaces an entire repeated text/mText/textStyle attribute value.
 LaterWins does not concatenate content arrays or merge nested overrides.
 RejectConflicts rejects differing payloads. Final composition validates style
 membership, role, references, identities, counters, layout and scope bounds.
-Foreign IFCX context and original fragments remain in the immutable source graph.
+Original fragments remain in the immutable source graph. Composed content outside
+the CAD profile belongs to the document; see [other IFCX content](#other-ifcx-content).
 
 ## Opaque source preservation
 
@@ -678,7 +701,7 @@ references; file identity belongs to `nextExternalSourceId`. The former symbol
 and plot-source registries and counters are retired. Plain numeric pattern
 elements keep their wire spelling; use `LinePatternElement::simple(length)`
 for plain Rust entries. Upright remains an exclusive finite-angle rotation mode.
-See profile-rules-0.15.0.md and ../../docs/external-sources.md for source roles,
+See profile-rules-0.16.0.md and ../../docs/external-sources.md for source roles,
 locators and consumer-specific bindings. External resolution and embedding are
 not core IO responsibilities.
 
@@ -731,13 +754,13 @@ requires its ordinary hard position evidence independently of optional simple
 surface correspondence; absent surface evidence does not invalidate, omit or
 lose a finite descriptor. Viewer rendering remains unassessed.
 
-Dimension owns optional independent graphics, projected as canonical child groups/parts in IFCX. No identity allocation or freshness evaluation is introduced; see [profile rules](profile-rules-0.15.0.md#owned-dimension-graphics).
+Dimension owns optional independent graphics, projected as canonical child groups/parts in IFCX. No identity allocation or freshness evaluation is introduced; see [profile rules](profile-rules-0.16.0.md#owned-dimension-graphics).
 
 ## Independent Hatch editing state
 
 `ifccad::hatch.classicSettings` and `.boundaryConstruction` are optional closed
 non-null records with the defaults, authored presence and intrinsic validation
-in [IFCCAD-HATCH-006](profile-rules-0.15.0.md#hatch-editing-state). They do not
+in [IFCCAD-HATCH-006](profile-rules-0.16.0.md#hatch-editing-state). They do not
 alter active fill, stored contours, source references, placement or allocation.
 No automatic recipe synchronization, gap policy, source regeneration or precise
 selector is introduced. The active CBOR mapping stores the same logical contract.
@@ -774,7 +797,7 @@ conformance/next, including valid-extrusion and invalid direction/null records.
 The existing FontRequest fields remain authored selectors, not loaded fonts.
 SHX sources additionally accept optional `cadFileName` for the original CAD
 request, including path text; `fileName` remains its required exact lexical
-basename. See profile-rules-0.15.0.md for the platform-independent derivation and
+basename. See profile-rules-0.16.0.md for the platform-independent derivation and
 validation. No origin/base, URI resolution, content hash, embedding or persistent
 resolution status is implied. Applications report missing/substitute outcomes
 separately without overwriting the request or upgrading glyph bounds evidence.

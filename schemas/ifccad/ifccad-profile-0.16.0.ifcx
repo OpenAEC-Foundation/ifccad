@@ -1,6 +1,6 @@
 {
   "header": {
-    "id": "urn:example:ifccad:0.15.0",
+    "id": "urn:example:ifccad:0.16.0",
     "ifcxVersion": "ifcx_alpha",
     "dataVersion": "0.10.0",
     "author": "OpenAEC",
@@ -19552,7 +19552,8 @@
                         "ctb",
                         "stb",
                         "dataFile",
-                        "ifc"
+                        "ifc",
+                        "image"
                       ]
                     }
                   },
@@ -19686,6 +19687,170 @@
             },
             "continuity": {
               "dataType": "Object",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "ifccad::geom::mesh": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "vertices": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "min": 3,
+                    "max": 3,
+                    "value": {
+                      "dataType": "Real"
+                    }
+                  }
+                }
+              }
+            },
+            "faces": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "min": 3,
+                    "value": {
+                      "dataType": "Integer"
+                    }
+                  }
+                }
+              }
+            },
+            "subdivisionLevel": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "creases": {
+              "dataType": "Array",
+              "optional": true,
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "edge": {
+                        "dataType": "Array",
+                        "arrayRestrictions": {
+                          "min": 2,
+                          "max": 2,
+                          "value": {
+                            "dataType": "Integer"
+                          }
+                        }
+                      },
+                      "sharpness": {
+                        "dataType": "Real",
+                        "optional": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ifccad::image": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "source": {
+              "dataType": "Reference"
+            },
+            "origin": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real"
+                }
+              }
+            },
+            "pixelX": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real"
+                }
+              }
+            },
+            "pixelY": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real"
+                }
+              }
+            },
+            "size": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 2,
+                "max": 2,
+                "value": {
+                  "dataType": "Real"
+                }
+              }
+            },
+            "clip": {
+              "dataType": "Object",
+              "optional": true,
+              "objectRestrictions": {
+                "values": {
+                  "outline": {
+                    "dataType": "Object"
+                  },
+                  "inverted": {
+                    "dataType": "Boolean",
+                    "optional": true
+                  },
+                  "enabled": {
+                    "dataType": "Boolean",
+                    "optional": true
+                  }
+                }
+              }
+            },
+            "brightness": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "contrast": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "fade": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "shown": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "shownUnaligned": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "transparent": {
+              "dataType": "Boolean",
               "optional": true
             }
           }

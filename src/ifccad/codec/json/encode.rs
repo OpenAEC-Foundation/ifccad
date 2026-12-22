@@ -22,14 +22,16 @@ struct HeaderOut<'a> {
     data_version: &'a str,
     author: &'a str,
     timestamp: &'a str,
+    #[serde(flatten)]
+    content: &'a Map<String, Value>,
 }
 
 #[derive(Serialize)]
 struct FileOut<'a> {
     header: HeaderOut<'a>,
     imports: Vec<Value>,
-    schemas: Value,
-    data: Vec<NodeOut>,
+    schemas: &'a Map<String, Value>,
+    data: Vec<super::content::ComposedNode<'a>>,
 }
 
 fn with_bounds(
@@ -94,9 +96,8 @@ fn numbered_children(entities: &[IfccadEntity], prefix: &str) -> Map<String, Val
         .collect()
 }
 
-/// Encode a fresh CAD-profile file and check it with the production reader.
-/// Foreign IFCX content and original fragment history are not part of this
-/// document and are not merged into the output.
+/// Encode a fresh CAD-profile file. Other IFCX content joins the CAD nodes by
+/// path. Original fragment history is not part of the document.
 pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_json::Error> {
     let mut paper_layouts: Vec<_> = document.paper_layouts.iter().collect();
     paper_layouts.sort_by_key(|layout| layout.tab_index);
@@ -211,7 +212,7 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
         path: prefix.clone(),
         children: Some(drawing_children),
         attributes: attrs(json!({"ifccad::drawing":{
-            "profileVersion":"0.15.0","lengthUnit":document.length_unit,"attributeVisibility":document.attribute_visibility,
+            "profileVersion":"0.16.0","lengthUnit":document.length_unit,"attributeVisibility":document.attribute_visibility,
             "linePatternScale":document.line_pattern_scale,
 
             "nextEntityId":document.id_counters.next_entity_id,
@@ -605,10 +606,13 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             data_version: &document.header.data_version,
             author: &document.header.author,
             timestamp: &document.header.timestamp,
+            content: &document.ifcx.header,
         },
-        imports: vec![json!({"uri":PROFILE_URI})],
-        schemas: json!({}),
-        data,
+        imports: std::iter::once(json!({"uri":PROFILE_URI}))
+            .chain(document.ifcx.imports.iter().cloned())
+            .collect(),
+        schemas: &document.ifcx.schemas,
+        data: super::content::compose(data, &document.ifcx),
     };
     serde_json::to_vec_pretty(&result)
 }
@@ -634,6 +638,9 @@ pub(super) fn encode_payload(
                 value["referenceType"] = json!(x.reference_type);
             }
             attrs.insert("ifccad::xref".into(), value);
+        }
+        IfccadEntityKind::Image(image) => {
+            attrs.insert("ifccad::image".into(), super::image::encode(image, prefix));
         }
         IfccadEntityKind::Table(table) => {
             attrs.insert("ifccad::geom::placement".into(), json!(table.placement));

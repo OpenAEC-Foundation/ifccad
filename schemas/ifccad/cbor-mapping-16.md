@@ -1,4 +1,12 @@
-# Experimental IFCCAD CBOR mapping, revision 15 (development)
+# Experimental IFCCAD CBOR mapping, revision 16 (development)
+
+Revision 16 adds drawing key 33: the content of the IFCX file outside the CAD
+profile. It is one text string with a JSON object, because IFCX defines that
+content in JSON. Its optional members are `header`, `imports`, `schemas` and
+`nodes`; `nodes` maps a path to an object with the optional members `children`,
+`inherits` and `attributes`. Repeated and unknown members are errors. The key is
+absent when there is no such content. Entity kinds 23 and 24 are Mesh and Image.
+External source content code 9 is an image file, with an empty body.
 
 Revision 15 adds IFC source content code 8 with project GlobalId at body key
 0. Drawing keys 31 and 32 hold IFC view recipes and IFC XREF definitions.
@@ -42,10 +50,10 @@ reference and raster rules.
 
 This is a standalone encoding of `IfccadDocument`, not a general IFCX binary
 serialization. It retains the complete supported CAD projection, including
-opaque CAD preservation, but no original IFCX fragments, imports or foreign
-nodes. JSON/IFCX remains a separate mapping through the same typed document.
+opaque CAD preservation and composed IFCX content outside the CAD profile, but no
+original IFCX fragments. JSON/IFCX remains a separate mapping through the same typed document.
 
-The normative field/type inventory is [cbor-mapping-15.json](cbor-mapping-15.json).
+The normative field/type inventory is [cbor-mapping-16.json](cbor-mapping-16.json).
 It enumerates concrete records and generic instantiations reachable from the
 document. Names in that registry are explanatory, not transmitted type names.
 Record field codes are local to their record type. Codes and enum variants are
@@ -54,7 +62,7 @@ values and never inferred from field codes, vector indices or content.
 
 ## Envelope and revision
 
-Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 15, 2: Document}`.
+Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 16, 2: Document}`.
 All three fields are required. Other revisions are rejected; no migration,
 forward-compatible skipping, feature negotiation or historical decoder is
 provided. Revision 6 and profile 0.6.0 are the unpublished block-attribute development candidate.
@@ -110,7 +118,8 @@ not an invented inherited appearance.
 
 Kinds 0..13 are LineSegment, Point, Circle, Arc, Ellipse, EllipseArc,
 PlanarPolyline, SpatialPolyline, BlockInstance, Viewport, Text, MText, Hatch,
-Dimension. Codes 14 and 15 are Solid and Trace. Their body is `{0: filledValue}`;
+Dimension. Codes 23 and 24 are Mesh and Image, with body `{0: value}`.
+Codes 14 and 15 are Solid and Trace. Their body is `{0: filledValue}`;
 filledValue is `{0: placement, 1: corners, 2?: thickness}`. Corners is exactly
 four XY binary64 pairs; thickness defaults to exact +0, so -0 stays present.
 All finite corner topologies are allowed under the shared frame/enclosure rules.
@@ -239,7 +248,7 @@ Descriptor fields are 0 mode (0 Disabled, 1 Enabled, 2 ByDefinition), 1 optional
 reference key, 2 required context list. Each context has 0 key and 1 optional
 presentation; each key has 0 scale ID. Optional values omit their field; a
 present null is malformed. Family records and exact enum codes are declared in
-[cbor-mapping-15.json](cbor-mapping-15.json). Shared profile rules govern semantic
+[cbor-mapping-16.json](cbor-mapping-16.json). Shared profile rules govern semantic
 validity in both encodings. Floating-point payloads retain their exact bits;
 no record field calculates a scale quotient or normalizes a direction.
 

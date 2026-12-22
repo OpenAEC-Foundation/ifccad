@@ -15,6 +15,7 @@ pub(super) const PAYLOADS: &[&str] = &[
     "ifccad::geom::planarPolyline",
     "ifccad::geom::spatialPolyline",
     "ifccad::geom::spline",
+    "ifccad::geom::mesh",
 ];
 
 #[derive(Deserialize)]
@@ -157,7 +158,10 @@ pub(super) fn decode_kind(
     };
     if matches!(
         key,
-        "ifccad::geom::lineSegment" | "ifccad::geom::spatialPolyline" | "ifccad::geom::spline"
+        "ifccad::geom::lineSegment"
+            | "ifccad::geom::spatialPolyline"
+            | "ifccad::geom::spline"
+            | "ifccad::geom::mesh"
     ) && attrs.contains_key("ifccad::geom::placement")
     {
         return Err(crate::ifccad::diagnostics::failure(
@@ -170,6 +174,7 @@ pub(super) fn decode_kind(
         "ifccad::geom::spline" => {
             IfccadEntityKind::Spline(Box::new(super::spline::decode(v, path)?))
         }
+        "ifccad::geom::mesh" => IfccadEntityKind::Mesh(Box::new(decode(v, path)?)),
         "ifccad::geom::solid" | "ifccad::geom::trace" => {
             let v: FilledValue = decode(v, path)?;
             let q = IfccadFilledQuadrilateral {
@@ -291,6 +296,7 @@ pub(super) fn encode_kind(kind: &IfccadEntityKind, attrs: &mut Map<String, Value
         IfccadEntityKind::Spline(value) => {
             ("ifccad::geom::spline", super::spline::encode(value), None)
         }
+        IfccadEntityKind::Mesh(mesh) => ("ifccad::geom::mesh", json!(mesh), None),
         IfccadEntityKind::Solid(v) | IfccadEntityKind::Trace(v) => {
             let mut payload = json!({"corners":v.corners});
             if v.thickness.to_bits() != 0 {

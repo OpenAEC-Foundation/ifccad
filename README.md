@@ -54,8 +54,12 @@ Release 2026.50.0 expands XREF placement to
 signed nonuniform XYZ scales, oblique owner frames and Paper/local-block
 ownership in profile 0.14.0 and CBOR 14. It includes shared SHX/font, CTB/STB and
 table-file sources and [instance clips](docs/instance-clips.md).
-The development profile 0.15.0 / CBOR 15 adds direct Model IFC XREFs with a
-stored view recipe, accepted comparison packet and line anchors for dimensions.
+Release 2026.51.0 adds direct Model IFC XREFs with a stored view recipe,
+accepted comparison packet and line anchors for dimensions in profile 0.15.0 and
+CBOR 15. See the [release notes](docs/releases/2026.51.0.md).
+The development profile 0.16.0 / CBOR 16 keeps everything else in an IFCX file:
+foreign nodes, attributes, schemas and imports return on saving. It also adds
+native meshes and raster images.
 See the [external-source contract](docs/external-sources.md).
 Release 2026.46.1 adds native tables and shared MLINE preservation in profile
 0.10.0 and CBOR mapping 10. See the [release notes](docs/releases/2026.46.1.md).

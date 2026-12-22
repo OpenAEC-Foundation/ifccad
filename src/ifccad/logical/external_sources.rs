@@ -125,6 +125,7 @@ pub enum IfccadExternalSourceContent {
         sha256: Option<String>,
     },
     DataFile {},
+    Image {},
 }
 
 /// Declared source format, independent of the locator's filename extension.
@@ -139,6 +140,7 @@ pub enum IfccadExternalSourceFormat {
     Ctb,
     Stb,
     DataFile,
+    Image,
 }
 
 impl IfccadExternalSourceContent {
@@ -153,6 +155,7 @@ impl IfccadExternalSourceContent {
             Self::Ctb { .. } => IfccadExternalSourceFormat::Ctb,
             Self::Stb { .. } => IfccadExternalSourceFormat::Stb,
             Self::DataFile {} => IfccadExternalSourceFormat::DataFile,
+            Self::Image {} => IfccadExternalSourceFormat::Image,
         }
     }
 
@@ -167,7 +170,8 @@ impl IfccadExternalSourceContent {
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
-            | Self::DataFile {} => None,
+            | Self::DataFile {}
+            | Self::Image {} => None,
         }
     }
 
@@ -181,7 +185,8 @@ impl IfccadExternalSourceContent {
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
-            | Self::DataFile {} => None,
+            | Self::DataFile {}
+            | Self::Image {} => None,
         }
     }
 
@@ -199,7 +204,8 @@ impl IfccadExternalSourceContent {
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
-            | Self::DataFile {} => None,
+            | Self::DataFile {}
+            | Self::Image {} => None,
         }
     }
 

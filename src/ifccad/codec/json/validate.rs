@@ -460,7 +460,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         .and_then(Value::as_object)
         .ok_or_else(|| problem("IFCX schemas must be an object"))?;
     let profile_module: Value = serde_json::from_str(include_str!(
-        "../../../../schemas/ifccad/ifccad-profile-0.15.0.ifcx"
+        "../../../../schemas/ifccad/ifccad-profile-0.16.0.ifcx"
     ))
     .map_err(|e| problem(format!("invalid built-in CAD schema module: {e}")))?;
     let known = profile_module["schemas"]
@@ -531,7 +531,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
     let drawing_id = numbered(drawing_path, "/cad/d")?;
     let prefix = drawing_prefix(drawing_id);
     let drawing: DrawingValue = required(drawing_node, "ifccad::drawing")?;
-    if drawing.profile_version != "0.15.0" {
+    if drawing.profile_version != "0.16.0" {
         return Err(crate::ifccad::diagnostics::failure(
             "IFCCAD-WIRE-001",
             &format!("{drawing_path}/ifccad::drawing/profileVersion"),
@@ -1183,6 +1183,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         model,
         paper_layouts,
         blocks,
+        ifcx: super::content::read(raw)?,
     };
     super::workspace::decode_document(raw, &mut document)?;
     super::annotation::decode_scales(raw, &mut document)?;
@@ -1213,6 +1214,7 @@ pub(super) fn decode_payload(
         "ifccad::multiLeader",
         "ifccad::tolerance",
         "ifccad::xref",
+        "ifccad::image",
         "ifccad::table",
     ]);
     let present: Vec<_> = payloads
@@ -1233,6 +1235,10 @@ pub(super) fn decode_payload(
     }
     let mut kind = match *present[0] {
         "ifccad::xref" => super::external_sources::decode_xref(attrs, prefix, path)?,
+        "ifccad::image" => {
+            super::supplemental::validate_value("ifccad::image", &attrs["ifccad::image"], path)?;
+            super::image::decode(attrs, prefix, path)?
+        }
         "ifccad::table" => {
             let placement = super::geometry::decode(
                 attrs

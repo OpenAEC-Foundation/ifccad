@@ -80,6 +80,10 @@ impl<'de> Deserialize<'de> for UniqueValue {
     }
 }
 
+pub(crate) fn parse_unique(text: &[u8]) -> Result<Value, serde_json::Error> {
+    serde_json::from_slice::<UniqueValue>(text).map(|value| value.0)
+}
+
 pub(super) fn compose(
     bytes: &[u8],
     policy: IfccadCompositionPolicy,

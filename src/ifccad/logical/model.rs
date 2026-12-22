@@ -14,7 +14,8 @@ pub struct IfccadHeader {
 
 /// Owned, editable CAD projection in the experimental IFCX profile.
 ///
-/// This document does not contain foreign nodes or original IFCX fragments.
+/// `ifcx` holds what else the file contains, after composition. Original
+/// fragments stay in the immutable source graph.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadDocument {
     pub instance_clip_frame: super::IfccadClipFrameMode,
@@ -51,6 +52,7 @@ pub struct IfccadDocument {
     /// Collection position is incidental; tab_index defines layout-tab order.
     pub paper_layouts: Vec<IfccadPaperLayout>,
     pub blocks: Vec<IfccadBlockDefinition>,
+    pub ifcx: super::IfcxContent,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -236,6 +238,8 @@ fn unit_block_scale() -> [f64; 3] {
 #[allow(clippy::large_enum_variant)]
 pub enum IfccadEntityKind {
     Xref(super::IfccadXref),
+    Mesh(Box<super::IfccadMesh>),
+    Image(Box<super::IfccadImage>),
     Leader(Box<super::IfccadLeader>),
     MultiLeader(Box<super::IfccadMultiLeader>),
     Tolerance(Box<super::IfccadTolerance>),

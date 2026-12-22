@@ -352,7 +352,7 @@ fn typed_document_encoding_keeps_history_and_supported_semantics() {
 }
 
 #[test]
-fn cad_profile_encoding_does_not_claim_source_graph_writeback() {
+fn edited_drawing_keeps_other_ifcx_content() {
     let bytes = foreign_source();
     let (source, mut document) = load_ifccad_bytes(&bytes, Default::default())
         .unwrap()
@@ -361,17 +361,29 @@ fn cad_profile_encoding_does_not_claim_source_graph_writeback() {
     let encoded = encode_ifccad_document(&document).unwrap();
     let rebuilt = load_ifccad_bytes(encoded.bytes(), Default::default()).unwrap();
     assert_eq!(rebuilt.document(), &document);
-    assert!(!rebuilt.graph().composed_ifcx()["data"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|n| n["path"] == "foreign"));
-    assert_eq!(
-        rebuilt.graph().composed_ifcx()["imports"]
+    let composed = rebuilt.graph().composed_ifcx();
+    let node = |path: &str| {
+        composed["data"]
             .as_array()
             .unwrap()
-            .len(),
-        1
+            .iter()
+            .find(|n| n["path"] == path)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        node("foreign")["attributes"]["example::counter"],
+        9007199254740993_u64
     );
+    assert_eq!(node("foreign")["children"]["drawing"], "/cad/d1");
+    assert_eq!(
+        node("/cad/d1/e1")["attributes"]["example::note"],
+        "authored fragment"
+    );
+    assert!(composed["imports"]
+        .as_array()
+        .unwrap()
+        .contains(&json!({"uri":"urn:example:foreign"})));
+    assert_eq!(composed["schemas"]["example::note"]["dataType"], "String");
     assert_eq!(source.source_bytes(), bytes);
 }

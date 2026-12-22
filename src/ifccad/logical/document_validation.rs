@@ -42,6 +42,7 @@ fn validate_document_inner(
     )?;
     super::annotation_views::validate_stored_views(document)?;
     super::annotation_policy::validate(document)?;
+    document.ifcx.validate()?;
     let prefix = format!("/cad/d{}", document.drawing_id);
     let header = &document.header;
     if header.id.is_empty()
@@ -233,6 +234,8 @@ fn validate_document_inner(
         match &entity.kind {
             IfccadEntityKind::Xref(value) => value.validate_at(document, &path, direct_model)?,
             IfccadEntityKind::Spline(value) => value.validate_at(&path)?,
+            IfccadEntityKind::Mesh(value) => value.validate_at(&path)?,
+            IfccadEntityKind::Image(value) => value.validate_at(document, &path)?,
             IfccadEntityKind::Table(value) => value.validate_at(document, &path)?,
             IfccadEntityKind::AttributeDefinition(_) => {}
             IfccadEntityKind::Dimension(_) => {}
