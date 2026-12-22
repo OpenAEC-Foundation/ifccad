@@ -1,30 +1,36 @@
 # IFCCAD alpha compatibility policy
 
-Agreed on 26 October 2026.
+Agreed on 26 October 2026. Extended in December 2026: files stay readable from
+profile 0.15.0.
 
-IFCCAD remains an alpha drawing profile. Breaking changes are permitted while
-its semantics, APIs and encodings develop. Integration into Open CAD Studio,
-the Explorer or another publicly available application does not establish a
-backward-compatibility guarantee for IFCCAD files.
+Applications use IFCCAD as the file people work in, so a file has to open in every
+later release.
 
-A later release may be unable to open an earlier alpha file, including one
-saved only a few weeks before. There is no commitment to maintain readers for
-all earlier alpha versions or to provide automatic or manual migration tools.
-This applies to the IFCCAD JSON/IFCX profile and its standalone CBOR and
-CBOR + Zstd representations; it does not define compatibility for IFCX generally.
+## Files stay readable from profile 0.15.0
 
-Users should keep their original drawings when evaluating alpha conversion.
-An alpha IFCCAD file should not be the only retained copy of a drawing that
-must remain accessible over time. Public documentation and release notes must
-state the alpha status and absence of a file-compatibility guarantee clearly.
+A release reads files of every published profile from 0.15.0 and every CBOR
+mapping from revision 15, plain or with Zstd, and writes only the newest one.
+Opening and saving a file is the whole migration.
+
+A new profile therefore only adds to the one before it: new kinds, new optional
+fields, new values. A change that would alter the meaning of an existing file or
+reject it needs a reader that translates the old form, in the same change. The
+reader keeps the schema module of each supported profile, and
+`tests/ifccad_earlier_profiles.rs` opens a stored file of each one.
+
+## What is not covered
+
+IFCCAD remains an alpha drawing profile. Its semantics, APIs and encodings can
+still change. Files of profiles before 0.15.0 need the release that wrote them,
+and an older release does not open a file of a newer profile. Public documentation
+and release notes must state this clearly. The policy covers the IFCCAD JSON/IFCX
+profile and its CBOR and CBOR + Zstd representations, not IFCX generally.
 
 ## Releases and development drafts
 
 Published release artifacts and tags remain fixed, so their behavior and format
 contracts can be identified and reproduced. Release notes must identify known
 breaking changes and the profile/encoding versions supported by that release.
-Compatibility may be provided for a particular version without creating a
-general promise to support all historical files.
 
 The first native source alpha, 2026.44.0, publishes profile 0.1.0, CBOR mapping
 revision 1 and optional Zstd transport revision 1. Its tagged snapshot is fixed.
@@ -39,6 +45,5 @@ The [release and file-version policy](releases.md) defines subsequent increments
 several unpublished edits can share a next draft identifier. A software version
 is not a statement of file compatibility.
 
-Reassess this policy as coverage and the format contract mature. A stronger
-compatibility or migration commitment requires an explicit new decision and
-documented scope; it is not implied by adoption or elapsed time.
+Reassess this policy as coverage and the format contract mature. A wider or
+narrower commitment requires an explicit new decision and documented scope.

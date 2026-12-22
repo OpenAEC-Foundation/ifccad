@@ -21,13 +21,12 @@ The complete file is one definite-length CBOR map:
 kind codes and document identities have separate meanings. Source order in
 Rust does not assign codes. The registry explicitly fixes every field/variant.
 
-The candidate reader accepts only mapping revision 16. Unknown fields, variants or
-revisions are errors; there is no compatibility migration or silent skipping.
+The candidate reader accepts mapping revisions 15 and 16 and writes 16. Unknown
+fields, variants or other revisions are errors; nothing is skipped silently.
 Revision 1 is published with native source alpha 2026.44.0. Later normative
 changes advance the single active mapping and fixtures under the
-[release/version policy](../releases.md). There are no mandatory historical
-mappings, compatibility promises for earlier experimental files or migration
-routes. Dimension references are required XYZ; the dimension-line point is XY in its placed plane.
+[release/version policy](../releases.md). Files before revision 15 need the
+release that wrote them. Dimension references are required XYZ; the dimension-line point is XY in its placed plane.
 
 All supported logical content survives: IDs/counters, ownership/draw order,
 definition vector order, native geometry, Paper/Model state, text, patterns,

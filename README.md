@@ -9,8 +9,8 @@ reads and writes standalone files, and exchanges supported content with DXF/DWG
 with conversion messages and explicit coverage limits.
 
 The profile and its encodings are still experimental, not a published standard.
-During alpha, later releases may be unable to open earlier IFCCAD files;
-backward compatibility and migration are not guaranteed. See the
+Later releases open files from profile 0.15.0 onwards; earlier alpha files need the
+release that wrote them. See the
 [alpha compatibility policy](docs/alpha-compatibility.md) and
 [release/version policy](docs/releases.md). The current native source alpha is
 [2026.48.0](https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.48.0).

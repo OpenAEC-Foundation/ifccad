@@ -63,8 +63,9 @@ values and never inferred from field codes, vector indices or content.
 ## Envelope and revision
 
 Exactly one CBOR map contains `{0: "IFCCAD-CBOR", 1: 16, 2: Document}`.
-All three fields are required. Other revisions are rejected; no migration,
-forward-compatible skipping, feature negotiation or historical decoder is
+All three fields are required. A reader also accepts revision 15, which is the
+same mapping without the additions of revision 16, and a writer writes 16. Other
+revisions are rejected; forward-compatible skipping and feature negotiation are not
 provided. Revision 6 and profile 0.6.0 are the unpublished block-attribute development candidate.
 Published revision 5 / profile 0.5.0 remains fixed in tag 2026.45.1.
 Revision 3 and profile 0.3.0 were published in native source alpha 2026.45.0;
@@ -73,8 +74,8 @@ Revision 1 and profile 0.1.0 were published in native source alpha 2026.44.0;
 that tagged contract is fixed. Subsequent normative
 changes to language, semantics, codes, defaults or normalization advance the
 appropriate identifiers under the [release policy](../../docs/releases.md).
-Keep one active mapping; historical readers are not required. No compatibility
-with earlier experimental files is promised. File names conventionally end in
+Keep one active mapping that also reads the revisions named in the
+[compatibility policy](../../docs/alpha-compatibility.md). File names conventionally end in
 `.ifccad.cbor`; contents determine validity. This raw mapping uses no compression
 or extra binary prefix. The optional experimental
 [Zstd transport](cbor-zstd-transport-1.md) wraps these unchanged payload bytes
