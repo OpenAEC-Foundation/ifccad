@@ -354,6 +354,9 @@
                           "dataType": "Enum",
                           "enumRestrictions": {
                             "options": [
+                              "Layout",
+                              "Extents",
+                              "Limits",
                               "Window"
                             ]
                           }
@@ -457,6 +460,11 @@
                                       "dataType": "Enum",
                                       "enumRestrictions": {
                                         "options": [
+                                          "Draft",
+                                          "Preview",
+                                          "Normal",
+                                          "Presentation",
+                                          "Maximum",
                                           "Custom"
                                         ]
                                       }
@@ -624,16 +632,16 @@
                         "rgb": {
                           "dataType": "Array",
                           "arrayRestrictions": {
-                            "min": 3,
-                            "max": 3,
                             "value": {
                               "dataType": "Integer"
-                            }
-                          }
+                            },
+                            "min": 3,
+                            "max": 3
+                          },
+                          "optional": true
                         },
                         "indexedColor": {
                           "dataType": "Object",
-                          "optional": true,
                           "objectRestrictions": {
                             "values": {
                               "system": {
@@ -643,11 +651,11 @@
                                 "dataType": "Integer"
                               }
                             }
-                          }
+                          },
+                          "optional": true
                         },
                         "namedColor": {
                           "dataType": "Object",
-                          "optional": true,
                           "objectRestrictions": {
                             "values": {
                               "catalog": {
@@ -657,7 +665,17 @@
                                 "dataType": "String"
                               }
                             }
-                          }
+                          },
+                          "optional": true
+                        },
+                        "kind": {
+                          "dataType": "Enum",
+                          "enumRestrictions": {
+                            "options": [
+                              "Foreground"
+                            ]
+                          },
+                          "optional": true
                         }
                       }
                     }
@@ -858,16 +876,16 @@
                               "rgb": {
                                 "dataType": "Array",
                                 "arrayRestrictions": {
-                                  "min": 3,
-                                  "max": 3,
                                   "value": {
                                     "dataType": "Integer"
-                                  }
-                                }
+                                  },
+                                  "min": 3,
+                                  "max": 3
+                                },
+                                "optional": true
                               },
                               "indexedColor": {
                                 "dataType": "Object",
-                                "optional": true,
                                 "objectRestrictions": {
                                   "values": {
                                     "system": {
@@ -877,11 +895,11 @@
                                       "dataType": "Integer"
                                     }
                                   }
-                                }
+                                },
+                                "optional": true
                               },
                               "namedColor": {
                                 "dataType": "Object",
-                                "optional": true,
                                 "objectRestrictions": {
                                   "values": {
                                     "catalog": {
@@ -891,7 +909,17 @@
                                       "dataType": "String"
                                     }
                                   }
-                                }
+                                },
+                                "optional": true
+                              },
+                              "kind": {
+                                "dataType": "Enum",
+                                "enumRestrictions": {
+                                  "options": [
+                                    "Foreground"
+                                  ]
+                                },
+                                "optional": true
                               }
                             }
                           },
@@ -1191,16 +1219,16 @@
                             "rgb": {
                               "dataType": "Array",
                               "arrayRestrictions": {
-                                "min": 3,
-                                "max": 3,
                                 "value": {
                                   "dataType": "Integer"
-                                }
-                              }
+                                },
+                                "min": 3,
+                                "max": 3
+                              },
+                              "optional": true
                             },
                             "indexedColor": {
                               "dataType": "Object",
-                              "optional": true,
                               "objectRestrictions": {
                                 "values": {
                                   "system": {
@@ -1210,11 +1238,11 @@
                                     "dataType": "Integer"
                                   }
                                 }
-                              }
+                              },
+                              "optional": true
                             },
                             "namedColor": {
                               "dataType": "Object",
-                              "optional": true,
                               "objectRestrictions": {
                                 "values": {
                                   "catalog": {
@@ -1224,7 +1252,17 @@
                                     "dataType": "String"
                                   }
                                 }
-                              }
+                              },
+                              "optional": true
+                            },
+                            "kind": {
+                              "dataType": "Enum",
+                              "enumRestrictions": {
+                                "options": [
+                                  "Foreground"
+                                ]
+                              },
+                              "optional": true
                             }
                           }
                         },
@@ -1706,16 +1744,16 @@
                                     "rgb": {
                                       "dataType": "Array",
                                       "arrayRestrictions": {
-                                        "min": 3,
-                                        "max": 3,
                                         "value": {
                                           "dataType": "Integer"
-                                        }
-                                      }
+                                        },
+                                        "min": 3,
+                                        "max": 3
+                                      },
+                                      "optional": true
                                     },
                                     "indexedColor": {
                                       "dataType": "Object",
-                                      "optional": true,
                                       "objectRestrictions": {
                                         "values": {
                                           "system": {
@@ -1725,11 +1763,11 @@
                                             "dataType": "Integer"
                                           }
                                         }
-                                      }
+                                      },
+                                      "optional": true
                                     },
                                     "namedColor": {
                                       "dataType": "Object",
-                                      "optional": true,
                                       "objectRestrictions": {
                                         "values": {
                                           "catalog": {
@@ -1739,7 +1777,17 @@
                                             "dataType": "String"
                                           }
                                         }
-                                      }
+                                      },
+                                      "optional": true
+                                    },
+                                    "kind": {
+                                      "dataType": "Enum",
+                                      "enumRestrictions": {
+                                        "options": [
+                                          "Foreground"
+                                        ]
+                                      },
+                                      "optional": true
                                     }
                                   }
                                 },
@@ -18938,16 +18986,16 @@
                               "rgb": {
                                 "dataType": "Array",
                                 "arrayRestrictions": {
-                                  "min": 3,
-                                  "max": 3,
                                   "value": {
                                     "dataType": "Integer"
-                                  }
-                                }
+                                  },
+                                  "min": 3,
+                                  "max": 3
+                                },
+                                "optional": true
                               },
                               "indexedColor": {
                                 "dataType": "Object",
-                                "optional": true,
                                 "objectRestrictions": {
                                   "values": {
                                     "system": {
@@ -18957,11 +19005,11 @@
                                       "dataType": "Integer"
                                     }
                                   }
-                                }
+                                },
+                                "optional": true
                               },
                               "namedColor": {
                                 "dataType": "Object",
-                                "optional": true,
                                 "objectRestrictions": {
                                   "values": {
                                     "catalog": {
@@ -18971,7 +19019,17 @@
                                       "dataType": "String"
                                     }
                                   }
-                                }
+                                },
+                                "optional": true
+                              },
+                              "kind": {
+                                "dataType": "Enum",
+                                "enumRestrictions": {
+                                  "options": [
+                                    "Foreground"
+                                  ]
+                                },
+                                "optional": true
                               }
                             }
                           },
