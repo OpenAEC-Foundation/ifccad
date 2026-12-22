@@ -71,7 +71,7 @@ pub use text::{IfccadMText, IfccadText, IfccadTextStyle, IfccadTextStyleId};
 pub(crate) mod patterns;
 mod viewports;
 pub use allocation::{IfccadIdAllocationError, IfccadIdCounters, IfccadIdDomain};
-pub use document_validation::validate_ifccad_document;
+pub use document_validation::{validate_ifccad_document, validate_ifccad_entity_kind};
 pub use model::*;
 pub use patterns::validate_ifccad_line_patterns;
 pub use viewports::*;
