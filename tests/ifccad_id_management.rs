@@ -1,3 +1,4 @@
+use ifccad::geometry_kernel::CoordinateFrame3;
 use ifccad::*;
 use serde_json::{json, Value};
 
@@ -442,4 +443,33 @@ fn snapshot_validation_does_not_claim_historical_monotonicity() {
         read(&graph).unwrap().document().id_counters.next_entity_id,
         500
     );
+}
+
+#[test]
+fn collections_are_read_back_by_number_whatever_order_they_were_written_in() {
+    let mut document = load_ifccad_bytes(
+        include_bytes!("../tests/fixtures/ifccad/hello-cad.ifcx"),
+        Default::default(),
+    )
+    .unwrap()
+    .into_document();
+    // As text, 101 comes before 29.
+    for ids in [[101, 29], [29, 101]] {
+        document.ucs_definitions = ids
+            .map(|id| IfccadUcsDefinition {
+                id: IfccadUcsId(id),
+                name: format!("Quay {id}"),
+                frame: CoordinateFrame3::default(),
+                elevation: 0.0,
+            })
+            .into();
+        document.id_counters.next_ucs_id = 102;
+        let encoded = encode_ifccad_document(&document).unwrap();
+        let read = load_ifccad_bytes(encoded.bytes(), Default::default()).unwrap();
+        let read = read.into_document().ucs_definitions;
+        assert_eq!(
+            read.iter().map(|ucs| ucs.id.0).collect::<Vec<_>>(),
+            [29, 101]
+        );
+    }
 }

@@ -48,41 +48,7 @@ fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), Ifccad
     let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
         .map_err(IfccadEncodeError::Readback)?;
     let mut expected = document.clone();
-    expected.annotation_scales.sort_by_key(|scale| scale.id);
-    expected.annotation_views.sort_by_key(|view| view.id);
-    expected.text_styles.sort_by_key(|style| style.id);
-    expected.external_sources.sort_by_key(|source| source.id);
-    expected.ifc_views.sort_by_key(|view| view.id);
-    expected
-        .ifc_xref_definitions
-        .sort_by_key(|definition| definition.id);
-    for entity in expected
-        .model
-        .entities
-        .iter_mut()
-        .chain(
-            expected
-                .paper_layouts
-                .iter_mut()
-                .flat_map(|p| &mut p.entities),
-        )
-        .chain(expected.blocks.iter_mut().flat_map(|b| &mut b.entities))
-    {
-        if let Some(entity) = entity.as_native_mut() {
-            if let IfccadEntityKind::Viewport(v) = &mut entity.kind {
-                v.layer_overrides.sort_by_key(|row| row.layer_id);
-            }
-        }
-    }
-    if let Some(p) = &mut expected.preservation {
-        p.records.sort_by_key(|r| r.id.0);
-    }
-    expected.layers.sort_by_key(|layer| layer.id.to_string());
-    expected.blocks.sort_by_key(|block| block.id.to_string());
-    expected.line_patterns.sort_by_key(|p| p.id.0.to_string());
-    expected
-        .paper_layouts
-        .sort_by_key(|layout| layout.tab_index);
+    expected.sort_by_id();
     if loaded.document() != &expected {
         return Err(IfccadEncodeError::SemanticMismatch(
             crate::ifccad::diagnostics::failure(

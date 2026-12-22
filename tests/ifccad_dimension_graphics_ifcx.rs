@@ -136,7 +136,6 @@ fn graphics_source_keeps_full_width_references() {
     other.name = "High".into();
     d.layers.push(other);
     d.id_counters.next_layer_id = u64::MAX;
-    d.layers.sort_by_key(|l| l.id.to_string());
     let g = support::dimension(&mut d).graphics.as_mut().unwrap();
     g.parts[0].layer_id = Some(u64::MAX - 1);
     g.parts[1].layer_id = Some(0);

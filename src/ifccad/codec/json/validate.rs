@@ -641,7 +641,6 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
         None if text_styles.is_empty() => 1,
         None => return Err(problem("text styles require nextTextStyleId")),
     };
-    text_styles.sort_by_key(|style| style.id);
     let mut line_patterns = Vec::new();
     for (path, node) in &nodes {
         if let Some(value) = attr(node, "ifccad::linePattern") {
@@ -762,7 +761,6 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
             dimension_styles.push(super::dimension_style::decode_style(v, id, &prefix, path)?);
         }
     }
-    dimension_styles.sort_by_key(|s| s.id);
     let mut multi_leader_paths = BTreeMap::new();
     let mut multi_leader_styles = Vec::new();
     for (path, node) in &nodes {
@@ -784,7 +782,6 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
             multi_leader_styles.push(super::leader_graph::read_style(value, id, &prefix, path)?);
         }
     }
-    multi_leader_styles.sort_by_key(|style| style.id);
     let mut table_resource_paths = BTreeSet::new();
     let table_styles =
         table_resource_nodes(&nodes, &prefix, "tableStyle", &mut table_resource_paths)?
@@ -976,7 +973,6 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
             entities: parse_owner(&path)?,
         });
     }
-    paper_layouts.sort_by_key(|layout| layout.tab_index);
     let mut blocks = Vec::new();
     for (path, id) in &block_paths {
         let node = nodes[path];
@@ -1081,8 +1077,6 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
         }) {
             return Err(problem("unowned preservation record"));
         }
-        // Collection membership is unordered; match the encoder's numeric ID order.
-        records.sort_by_key(|record| record.id.0);
         Some(IfccadPreservation {
             version: collection.version,
             sources: collection.sources,
@@ -1176,6 +1170,7 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
     super::workspace::decode_document(raw, &mut document)?;
     super::annotation::decode_scales(raw, &mut document)?;
     super::annotation::decode_views(raw, &mut document)?;
+    document.sort_by_id();
     validate_ifccad_document(&document)?;
     Ok(document)
 }

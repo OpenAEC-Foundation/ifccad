@@ -55,6 +55,49 @@ pub struct IfccadDocument {
     pub ifcx: super::IfcxContent,
 }
 
+impl IfccadDocument {
+    /// Put everything whose position in its collection says nothing in the
+    /// order of the ids: resources, blocks and preservation records. Paper
+    /// layouts follow their tabs. Entities keep their draw order.
+    ///
+    /// Every IFCX JSON file is read back in this order.
+    pub fn sort_by_id(&mut self) {
+        self.annotation_scales.sort_by_key(|scale| scale.id);
+        self.annotation_views.sort_by_key(|view| view.id);
+        self.blocks.sort_by_key(|block| block.id);
+        self.data_tables.sort_by_key(|table| table.id);
+        self.dimension_styles.sort_by_key(|style| style.id);
+        self.external_sources.sort_by_key(|source| source.id);
+        self.ifc_views.sort_by_key(|view| view.id);
+        self.ifc_xref_definitions
+            .sort_by_key(|definition| definition.id);
+        self.layers.sort_by_key(|layer| layer.id);
+        self.line_patterns.sort_by_key(|pattern| pattern.id);
+        self.multi_leader_styles.sort_by_key(|style| style.id);
+        self.paper_layouts.sort_by_key(|layout| layout.tab_index);
+        self.table_data_links.sort_by_key(|link| link.id);
+        self.table_styles.sort_by_key(|style| style.id);
+        self.text_styles.sort_by_key(|style| style.id);
+        self.ucs_definitions.sort_by_key(|ucs| ucs.id);
+        if let Some(preservation) = &mut self.preservation {
+            preservation.records.sort_by_key(|record| record.id);
+        }
+        let blocks = self.blocks.iter_mut().map(|block| &mut block.entities);
+        let papers = (self.paper_layouts.iter_mut()).map(|paper| &mut paper.entities);
+        for entity in blocks
+            .chain(papers)
+            .chain([&mut self.model.entities])
+            .flatten()
+        {
+            if let Some(super::IfccadEntityKind::Viewport(viewport)) =
+                entity.as_native_mut().map(|entity| &mut entity.kind)
+            {
+                viewport.layer_overrides.sort_by_key(|row| row.layer_id);
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IfccadLayer {
