@@ -31,7 +31,7 @@ The [reader and writer](../../src/ifccad/experimental/mod.rs) use a distinct
 experimental import URI. Each node has a canonical, direct UUID path.
 The generated v8 UUID reserves 90 random bits for a writing session, the
 version and variant bits, and a 32-bit big-endian suffix starting at 1.
-The next save allocates a fresh prefix only if new nodes need identities.
+The next save allocates a fresh prefix only for new node or child identities.
 The issuer also changes prefix on overflow. Opening a file keeps its existing
 canonical non-nil UUIDs, including UUIDs issued elsewhere.
 
@@ -44,22 +44,87 @@ native number for different UUIDs. The reader rejects duplicate native
 identities within a domain. A future merge needs to reconcile local handles
 before reconstructing the CAD projection.
 
-## Ordering and validation
+## Child keys and order
 
-The drawing retains the named `model` role. Other dynamic child keys equal
-their target UUID. Layouts and block definitions carry a complete
+Each authored child relationship has its own UUID, including model space,
+resources, layers, layout members, block members and attribute records.
+The reader derives the model role from the layout kind. The writer issues node
+and child UUIDs from the same allocator. The context records one parent and
+one key for each owned target. A layer reference or block definition reference
+still points directly to the target node.
+
+In this example, the layout owns a circle through a child key ending in 03.
+A path through the layout uses the key ending in 03. A direct reference to the
+circle uses its path ending in 02. The fragment omits unrelated fields.
+
+```json
+{
+  "path": "72586f67-240b-8aed-b273-000000000001",
+  "children": {
+    "72586f67-240b-8aed-b273-000000000003": "72586f67-240b-8aed-b273-000000000002"
+  },
+  "attributes": {
+    "ifccad::experiment::drawOrder": ["72586f67-240b-8aed-b273-000000000003"]
+  }
+}
+```
+
+| Operation | Node UUID | Child key | Order |
+| --- | --- | --- | --- |
+| Edit geometry or assign another CAD layer | Same | Same | Same |
+| Reorder siblings | Same | Same | Change the list |
+| Move from model to paper space | Same | New | Update both lists |
+| Delete and create with a fresh CAD ID | New | New | Remove old key and insert new one |
+| Explicitly replace within the same parent | New | Same | Can stay unchanged |
+
+Use `child_slot(target)` to inspect the binding. Use `encode_replacing` with
+`EntityReplacement { previous, replacement }` only when the replacement plays
+the same role. The old entity must disappear and the new entity must be fresh.
+Transferring across parents fails. The adapter checks these structural rules.
+The caller still decides whether the new object may receive prior overrides.
+A plain save cannot infer that intent from the position in a vector.
+
+Layouts and block definitions carry a complete
 `ifccad::experiment::drawOrder` list, including an empty array when applicable.
 Block attribute records use a separate `ifccad::experiment::attributeOrder`.
-Array order maps to entity vector order. JSON object order and the order of
+Both lists contain child keys. The reader looks up each key under its parent
+to recover the target in vector order. JSON object order and the order of
 nodes in `data` do not affect drawing order.
 
 IFCX fragment composition runs before CAD order validation. The default policy
 replaces an entire list with the strongest opinion. Each listed key must
-resolve to the same UUID and every child must appear exactly once.
-A missing entry after adding a child, duplicate, dangling link, unexpected
-order field or miskeyed child fails. Two valid conflicting reorders require
-the caller to select `RejectConflicts` if last-writer-wins is inappropriate.
-This phase provides no automatic concurrent merge.
+resolve to an existing target and every child must appear exactly once.
+The CAD projection rejects duplicate ownership, reused keys across authored
+relationships, collisions with node identities and unexpected order fields.
+Two valid conflicting reorders require the caller to select `RejectConflicts`
+if last-writer-wins is inappropriate. This phase provides no automatic
+concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-slots-2`.
+Regenerate earlier experimental files with the new writer.
+
+## Inherited occurrences in the separate composition test
+
+The [Python fixture](../../examples/experiments/ifcx-blocks/check_slots.py)
+also assigns keys to previously named roles such as embedded MText. It rewrites
+override paths before changing the children. The [composer test](../../examples/experiments/ifcx-blocks/compose_slots.ts)
+uses the pinned buildingSMART implementation from the variant F check.
+
+An instance inherits the same keys as its definition. A local change to
+`children[key]` selects a different circle only in that instance. The inherited
+order remains valid and a change to the definition's order still reaches both
+instances, in either layer order. The key alone cannot identify an occurrence.
+The instance path supplies that context.
+
+When CODE is replaced with another CODE of height 7, the existing override
+still supplies A-01. Changing the tag to OTHER under that key also carries
+A-01 over. The example CAD check catches that unintended transfer and an
+orphan override after deletion. A future Rust implementation of inheritance
+will need to check override targets and role compatibility after composition.
+The single-owner constraint above applies to the native CAD projection.
+It does not prevent repeated inherited appearances of a definition member.
+
+```sh
+python examples/experiments/ifcx-blocks/check_slots.py out-slots --ifc5 /path/to/IFC5-development
+```
 
 ## Scope and tests
 

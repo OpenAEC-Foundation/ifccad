@@ -19,9 +19,9 @@ pub(super) fn field(attrs: &Map<String, Value>) -> Option<&'static str> {
 pub(super) fn validate<'a>(
     owner: &str,
     name: &str,
-    children: &Map<String, Value>,
-    order: Option<&'a Value>,
-) -> Result<&'a [Value], Error> {
+    children: &'a Map<String, Value>,
+    order: Option<&Value>,
+) -> Result<Vec<&'a str>, Error> {
     let fail = |detail: String| Error::Order {
         owner: owner.to_string(),
         field: name.to_string(),
@@ -31,6 +31,7 @@ pub(super) fn validate<'a>(
         .and_then(Value::as_array)
         .ok_or_else(|| fail("expected a complete array".into()))?;
     let mut seen = HashSet::with_capacity(order.len());
+    let mut targets = Vec::with_capacity(order.len());
     for (index, entry) in order.iter().enumerate() {
         let key = entry
             .as_str()
@@ -38,14 +39,16 @@ pub(super) fn validate<'a>(
         if !seen.insert(key) {
             return Err(fail(format!("duplicate child {key}")));
         }
-        if children.get(key) != Some(entry) {
-            return Err(fail(format!("unknown or mismatched child {key}")));
-        }
+        let target = children
+            .get(key)
+            .and_then(Value::as_str)
+            .ok_or_else(|| fail(format!("unknown or invalid child key {key}")))?;
+        targets.push(target);
     }
     if let Some(key) = children.keys().find(|k| !seen.contains(k.as_str())) {
         return Err(fail(format!("missing child {key}")));
     }
-    Ok(order)
+    Ok(targets)
 }
 
 #[cfg(test)]
@@ -54,9 +57,12 @@ mod tests {
     use serde_json::json;
     #[test]
     fn exact_permutation_including_empty() {
-        let children = json!({"a":"a","b":"b"});
+        let children = json!({"a":"second","b":"first"});
         let children = children.as_object().unwrap();
-        validate("parent", DRAW, children, Some(&json!(["b", "a"]))).unwrap();
+        assert_eq!(
+            validate("parent", DRAW, children, Some(&json!(["b", "a"]))).unwrap(),
+            ["first", "second"]
+        );
         for bad in [
             json!([]),
             json!(["a", "a"]),

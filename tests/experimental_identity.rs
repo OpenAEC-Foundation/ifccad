@@ -1,5 +1,5 @@
 use ifccad::{
-    experimental::{Error, UuidContext},
+    experimental::{EntityReplacement, Error, Uuid, UuidContext},
     load_ifccad_bytes, IfccadCompositionPolicy, IfccadDocument, IfccadReadOptions,
 };
 use serde_json::{json, Value};
@@ -94,9 +94,22 @@ fn complete_orders_include_empty_layouts_and_separate_attributes() {
     let doc = native(GALLERY);
     let (ids, mut graph) = experiment(&doc);
     let mut counts = (0, 0);
+    let mut all = std::collections::HashSet::new();
     for parent in graph["data"].as_array().unwrap() {
         let path = parent["path"].as_str().unwrap();
         assert_eq!(uuid::Uuid::try_parse(path).unwrap().get_version_num(), 8);
+        let owner = Uuid::try_parse(path).unwrap();
+        assert!(all.insert(owner));
+        if let Some(children) = parent["children"].as_object() {
+            for (key, value) in children {
+                let key = Uuid::try_parse(key).unwrap();
+                assert_eq!(key.get_version_num(), 8);
+                assert!(all.insert(key));
+                let child = Uuid::try_parse(value.as_str().unwrap()).unwrap();
+                let slot = ids.child_slot(child).unwrap();
+                assert_eq!((slot.parent, slot.key), (owner, key));
+            }
+        }
         let attrs = &parent["attributes"];
         if attrs.get("ifccad::blockInstance").is_some() {
             assert!(attrs.get(DRAW).is_none());
@@ -112,7 +125,7 @@ fn complete_orders_include_empty_layouts_and_separate_attributes() {
             &json!(paper
                 .entities
                 .iter()
-                .map(|e| ids.entity(e.id()).unwrap())
+                .map(|e| ids.child_slot(ids.entity(e.id()).unwrap()).unwrap().key)
                 .collect::<Vec<_>>())
         );
         if paper.entities.is_empty() || paper.entities.len() > 10 {
@@ -137,7 +150,11 @@ fn invalid_membership_and_missing_or_stale_orders_are_rejected_after_composition
     let doc = native(NESTED);
     let (ids, graph) = experiment(&doc);
     let parent = ids.layout(doc.model.id).unwrap().to_string();
-    let a = ids.entity(1).unwrap().to_string();
+    let a = ids
+        .child_slot(ids.entity(1).unwrap())
+        .unwrap()
+        .key
+        .to_string();
     let b = ids.entity(2).unwrap().to_string();
     for invalid in [
         json!([a, a]),
@@ -160,7 +177,9 @@ fn invalid_membership_and_missing_or_stale_orders_are_rejected_after_composition
     assert!(matches!(load(&file), Err(Error::Order { .. })));
     let mut file = graph.clone();
     node(&mut file, &parent)["children"][&a] = json!(b);
-    assert!(matches!(load(&file), Err(Error::Order { .. })));
+    assert!(
+        matches!(load(&file), Err(Error::Graph(message)) if message.contains("duplicate CAD ownership"))
+    );
     let mut file = graph;
     let mut order = node(&mut file, &parent)["attributes"][DRAW].clone();
     order.as_array_mut().unwrap().reverse();
@@ -198,4 +217,127 @@ fn failed_save_preserves_the_previous_bindings() {
     let one = ids.entity(1).unwrap().to_string();
     node(&mut graph, &one)["path"] = json!(format!("{one}/child"));
     assert!(load(&graph).is_err());
+}
+
+#[test]
+fn replacing_a_member_preserves_its_address_only_on_explicit_request() {
+    let mut doc = native(NESTED);
+    let (mut original, mut before) = experiment(&doc);
+    let previous = original.entity(6).unwrap();
+    let slot = original.child_slot(previous).unwrap();
+    assert_eq!(slot.parent, original.block(1).unwrap());
+    assert_ne!(previous, slot.key);
+    let new_id = doc.id_counters.allocate_entity_id().unwrap();
+    let change = EntityReplacement {
+        previous: 6,
+        replacement: new_id,
+    };
+    let entity = doc.blocks.iter_mut().find(|b| b.id == 1).unwrap().entities[0]
+        .as_native_mut()
+        .unwrap();
+    assert_eq!(entity.id, 6);
+    entity.id = new_id;
+    let mut automatic = original.clone();
+    automatic.encode(&doc).unwrap();
+    let fresh = automatic
+        .child_slot(automatic.entity(new_id).unwrap())
+        .unwrap();
+    assert_eq!(fresh.parent, slot.parent);
+    assert_ne!(fresh.key, slot.key);
+    let bytes = original.encode_replacing(&doc, &[change]).unwrap();
+    let (mut saved, reopened) = UuidContext::load(&bytes, Default::default()).unwrap();
+    let target = saved.entity(new_id).unwrap();
+    assert!(saved.entity(6).is_none());
+    assert_ne!(target, previous);
+    assert_eq!(saved.child_slot(target), Some(slot));
+    let mut after = serde_json::from_slice(&bytes).unwrap();
+    let parent = slot.parent.to_string();
+    assert_eq!(
+        node(&mut before, &parent)["attributes"][DRAW],
+        node(&mut after, &parent)["attributes"][DRAW]
+    );
+    assert_eq!(
+        node(&mut after, &parent)["children"][slot.key.to_string()],
+        target.to_string()
+    );
+    assert_eq!(saved.encode(&reopened).unwrap(), bytes);
+}
+
+#[test]
+fn moving_an_entity_changes_only_its_membership() {
+    let mut doc = native(include_bytes!("fixtures/ifccad/hello-paper-layouts.ifcx"));
+    let (mut ids, _) = experiment(&doc);
+    let moved = doc.model.entities.remove(0);
+    let id = moved.id();
+    let target = ids.entity(id).unwrap();
+    let old = ids.child_slot(target).unwrap();
+    let paper = ids.layout(doc.paper_layouts[0].id).unwrap();
+    doc.paper_layouts[0].entities.push(moved);
+    let mut rejected = ids.clone();
+    let mut other = doc.clone();
+    let new_id = other.id_counters.allocate_entity_id().unwrap();
+    other.paper_layouts[0]
+        .entities
+        .last_mut()
+        .unwrap()
+        .as_native_mut()
+        .unwrap()
+        .id = new_id;
+    assert!(
+        matches!(rejected.encode_replacing(&other,&[EntityReplacement{previous:id,replacement:new_id}]),Err(Error::Graph(message)) if message.contains("between parents"))
+    );
+    assert_eq!(ids, rejected);
+    let bytes = ids.encode(&doc).unwrap();
+    let (loaded, edited) = UuidContext::load(&bytes, Default::default()).unwrap();
+    let new = loaded.child_slot(target).unwrap();
+    assert_eq!(loaded.entity(id), Some(target));
+    assert_ne!(old.key, new.key);
+    assert_eq!(new.parent, paper);
+    assert_eq!(edited.paper_layouts[0].entities.last().unwrap().id(), id);
+}
+
+#[test]
+fn stronger_layer_retargets_slots_without_changing_draw_order() {
+    let (ids, mut graph) = experiment(&native(NESTED));
+    let a = ids.entity(1).unwrap();
+    let b = ids.entity(2).unwrap();
+    let left = ids.child_slot(a).unwrap();
+    let right = ids.child_slot(b).unwrap();
+    // Swap two targets so both remain owned by exactly one CAD parent.
+    graph["data"].as_array_mut().unwrap().push(json!({
+        "path":left.parent,
+        "children":{(left.key.to_string()):b,(right.key.to_string()):a}
+    }));
+    let (mut saved, doc) = load(&graph).unwrap();
+    assert_eq!(doc.model.entities[0].id(), 2);
+    assert_eq!(doc.model.entities[1].id(), 1);
+    assert_eq!(saved.child_slot(b), Some(left));
+    assert_eq!(saved.child_slot(a), Some(right));
+    let bytes = saved.encode(&doc).unwrap();
+    assert_eq!(
+        UuidContext::load(&bytes, Default::default()).unwrap().0,
+        saved
+    );
+}
+
+#[test]
+fn all_child_keys_are_distinct_from_nodes_and_other_authored_slots() {
+    let (ids, base) = experiment(&native(NESTED));
+    let model = ids.layout(1).unwrap();
+    let slot = ids.child_slot(model).unwrap();
+    let other = ids.child_slot(ids.entity(1).unwrap()).unwrap();
+    for invalid in [
+        "model".to_string(),
+        Uuid::nil().to_string(),
+        model.to_string(),
+        other.key.to_string(),
+    ] {
+        let mut graph = base.clone();
+        let children = node(&mut graph, &slot.parent.to_string())["children"]
+            .as_object_mut()
+            .unwrap();
+        let target = children.remove(&slot.key.to_string()).unwrap();
+        children.insert(invalid, target);
+        assert!(matches!(load(&graph), Err(Error::Graph(_))));
+    }
 }

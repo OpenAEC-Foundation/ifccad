@@ -33,7 +33,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
 
-const PROFILE: &str = "urn:example:ifccad:experiment:uuid-order-1";
+const PROFILE: &str = "urn:example:ifccad:experiment:uuid-slots-2";
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -69,7 +69,21 @@ fn check_uuid(path: &str) -> Result<Uuid, Error> {
     Uuid::try_parse(path)
         .ok()
         .filter(|v| !v.is_nil() && v.to_string() == path)
-        .ok_or_else(|| Error::Graph(format!("expected a canonical direct UUID, got {path}")))
+        .ok_or_else(|| Error::Graph(format!("expected a canonical non-nil UUID, got {path}")))
+}
+
+/// A child address is scoped to its parent. The key is independent of the target.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChildSlot {
+    pub parent: Uuid,
+    pub key: Uuid,
+}
+
+/// Explicit intent to keep an existing slot when changing its target entity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EntityReplacement {
+    pub previous: u64,
+    pub replacement: u64,
 }
 
 /// Persisted identities for one drawing. Keep this context with the editable
@@ -78,6 +92,9 @@ fn check_uuid(path: &str) -> Result<Uuid, Error> {
 pub struct UuidContext {
     drawing: Option<(u64, String)>,
     ids: BTreeMap<String, Uuid>,
+    // The native CAD projection has one owner per node except the drawing.
+    // Inherited occurrences are not independently authored ownership edges.
+    slots: BTreeMap<Uuid, ChildSlot>,
 }
 
 impl UuidContext {
@@ -99,9 +116,25 @@ impl UuidContext {
         self.lookup("layout", id)
     }
 
+    /// Look up the authored ownership edge of a direct target UUID.
+    pub fn child_slot(&self, target: Uuid) -> Option<ChildSlot> {
+        self.slots.get(&target).copied()
+    }
+
     /// Allocate identities only for newly encountered nodes. Failed writes leave
     /// the context unchanged. A successful write retires removed nodes.
     pub fn encode(&mut self, document: &IfccadDocument) -> Result<Vec<u8>, Error> {
+        self.encode_replacing(document, &[])
+    }
+
+    /// Preserve a slot only for a declared same-parent replacement. The old
+    /// entity must disappear and the new entity must have a fresh CAD ID.
+    /// A plain delete followed by an insertion allocates a different slot.
+    pub fn encode_replacing(
+        &mut self,
+        document: &IfccadDocument,
+        replacements: &[EntityReplacement],
+    ) -> Result<Vec<u8>, Error> {
         if self
             .drawing
             .as_ref()
@@ -111,7 +144,12 @@ impl UuidContext {
         }
         super::validate_ifccad_document(document)?;
         let mut file: File = serde_json::from_slice(&super::codec::json::encode_bytes(document)?)?;
-        let mut writer = issuer::Issuer::new(self.ids.values().copied());
+        let mut writer = issuer::Issuer::new(
+            self.ids
+                .values()
+                .copied()
+                .chain(self.slots.values().map(|slot| slot.key)),
+        );
         let mut links = Links::new();
         for node in &file.data {
             let id = match self.ids.get(&node.path) {
@@ -119,6 +157,23 @@ impl UuidContext {
                 None => writer.issue()?,
             };
             links.insert(node.path.clone(), id.to_string());
+        }
+        let mut transfers = BTreeMap::new();
+        let stem = bridge::stem(document.drawing_id, "entity");
+        for change in replacements {
+            let previous = self
+                .entity(change.previous)
+                .and_then(|id| self.child_slot(id))
+                .ok_or_else(|| {
+                    Error::Graph(format!("unknown previous entity {}", change.previous))
+                })?;
+            let next = format!("{stem}{}", change.replacement);
+            if links.contains_key(&format!("{stem}{}", change.previous))
+                || self.ids.contains_key(&next)
+                || transfers.insert(next, previous).is_some()
+            {
+                return Err(Error::Graph(format!("invalid replacement {change:?}")));
+            }
         }
         for node in &mut file.data {
             let id = bridge::native_id(node, document.drawing_id)?;
@@ -128,6 +183,35 @@ impl UuidContext {
             }
             node.attributes.insert(NATIVE_ID.into(), json!(id));
             let original = std::mem::take(&mut node.children);
+            let parent = check_uuid(&node.path)?;
+            let mut attach = |child: &Value| -> Result<String, Error> {
+                let path = key(child)?;
+                let target = bridge::resolve(&links, path)?;
+                let slot = if let Some(slot) = transfers.remove(path) {
+                    if slot.parent != parent {
+                        return Err(Error::Graph(
+                            "cannot transfer a child key between parents".into(),
+                        ));
+                    }
+                    slot.key
+                } else if let Some(slot) = self
+                    .child_slot(check_uuid(&target)?)
+                    .filter(|s| s.parent == parent)
+                {
+                    slot.key
+                } else {
+                    writer.issue()?
+                };
+                let name = slot.to_string();
+                if node
+                    .children
+                    .insert(name.clone(), Value::String(target))
+                    .is_some()
+                {
+                    return Err(Error::Graph(format!("repeated child key {name}")));
+                }
+                Ok(name)
+            };
             if let Some(field) = order::field(&node.attributes) {
                 let mut sequence = Vec::with_capacity(original.len());
                 // JSON object keys sort lexically. Position 10 comes after 9.
@@ -135,20 +219,12 @@ impl UuidContext {
                     let child = original.get(&i.to_string()).ok_or_else(|| {
                         Error::Graph(format!("{} missing native child {i}", node.path))
                     })?;
-                    let target = bridge::resolve(&links, key(child)?)?;
-                    node.children.insert(target.clone(), json!(target));
-                    sequence.push(target);
+                    sequence.push(attach(child)?);
                 }
                 node.attributes.insert(field.into(), json!(sequence));
             } else if node.attributes.contains_key(ROOT) {
-                for (role, child) in original {
-                    let target = bridge::resolve(&links, key(&child)?)?;
-                    let name = if role == "model" {
-                        role
-                    } else {
-                        target.clone()
-                    };
-                    node.children.insert(name, json!(target));
+                for child in original.values() {
+                    attach(child)?;
                 }
             } else if !original.is_empty() {
                 return Err(Error::Graph(format!(
@@ -156,6 +232,9 @@ impl UuidContext {
                     node.path
                 )));
             }
+        }
+        if !transfers.is_empty() {
+            return Err(Error::Graph("replacement target was not attached".into()));
         }
         file.imports = json!([{"uri":PROFILE}]);
         file.schemas = schemas();
@@ -212,6 +291,7 @@ fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec
                 .to_owned(),
         )),
         ids: BTreeMap::new(),
+        slots: BTreeMap::new(),
     };
     let mut links = Links::new();
     let mut roles = Links::new();
@@ -228,9 +308,27 @@ fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec
         }
         links.insert(node.path.clone(), path);
     }
+    let mut keys = HashSet::new();
     for node in &mut file.data {
         // A later IFCX child tombstone removes that key before the order is checked.
         node.children.retain(|_, v| !v.is_null());
+        let parent = check_uuid(&node.path)?;
+        for (name, value) in &node.children {
+            let slot = check_uuid(name)?;
+            if links.contains_key(name) || !keys.insert(slot) {
+                return Err(Error::Graph(format!(
+                    "child key {slot} collides with another identity"
+                )));
+            }
+            let target = check_uuid(key(value)?)?;
+            if context
+                .slots
+                .insert(target, ChildSlot { parent, key: slot })
+                .is_some()
+            {
+                return Err(Error::Graph(format!("duplicate CAD ownership of {target}")));
+            }
+        }
         let expected = order::field(&node.attributes);
         for field in [order::DRAW, order::ATTRIBUTES] {
             if Some(field) != expected && node.attributes.contains_key(field) {
@@ -241,19 +339,20 @@ fn restore(bytes: &[u8], options: IfccadReadOptions) -> Result<(UuidContext, Vec
             let value = node.attributes.remove(field);
             let sequence = order::validate(&node.path, field, &node.children, value.as_ref())?;
             let mut children = Map::new();
-            for (i, child) in sequence.iter().enumerate() {
-                children.insert(i.to_string(), json!(bridge::resolve(&links, key(child)?)?));
+            for (i, target) in sequence.into_iter().enumerate() {
+                children.insert(
+                    i.to_string(),
+                    Value::String(bridge::resolve(&links, target)?),
+                );
             }
             node.children = children;
         } else if node.attributes.contains_key(ROOT) {
             let mut seen = HashSet::new();
-            for (name, value) in std::mem::take(&mut node.children) {
+            for value in std::mem::take(&mut node.children).into_values() {
                 let target = key(&value)?;
                 let role = bridge::resolve(&roles, target)?;
-                if name != if role == "model" { "model" } else { target }
-                    || !seen.insert(role.clone())
-                {
-                    return Err(Error::Graph(format!("invalid drawing child {name}")));
+                if !seen.insert(role.clone()) {
+                    return Err(Error::Graph(format!("invalid drawing child {target}")));
                 }
                 node.children
                     .insert(role, json!(bridge::resolve(&links, target)?));

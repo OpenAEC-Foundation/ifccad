@@ -39,7 +39,12 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     }
     for (id, handle) in &existing {
         assert_eq!(first.entity_ids[handle], *id);
-        assert_eq!(identity.entity(*id).unwrap(), initial.entity(*id).unwrap());
+        let target = initial.entity(*id).unwrap();
+        assert_eq!(identity.entity(*id), Some(target));
+        assert_eq!(
+            identity.child_slot(target).unwrap(),
+            initial.child_slot(target).unwrap()
+        );
     }
 
     let Some(EntityType::Line(line)) = opened.document.get_entity_mut(existing[&1]) else {
@@ -60,6 +65,12 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     assert!(new_id >= drawing.id_counters.next_entity_id);
     let changed = save_and_reopen(&mut identity, &second.drawing);
     let new_path = identity.entity(new_id).unwrap();
+    let added_slot = identity.child_slot(new_path).unwrap();
+    assert_ne!(added_slot.key, new_path);
+    assert_eq!(
+        added_slot.parent,
+        identity.layout(changed.model.id).unwrap()
+    );
     assert_ne!(
         new_path.as_u128() >> 32,
         initial.entity(1).unwrap().as_u128() >> 32
@@ -69,7 +80,12 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     assert_eq!(ids(&changed.model.entities), expected);
     for (id, handle) in &existing {
         assert_eq!(second.entity_ids[handle], *id);
-        assert_eq!(identity.entity(*id).unwrap(), initial.entity(*id).unwrap());
+        let target = initial.entity(*id).unwrap();
+        assert_eq!(identity.entity(*id), Some(target));
+        assert_eq!(
+            identity.child_slot(target).unwrap(),
+            initial.child_slot(target).unwrap()
+        );
     }
     let third = Ifccad
         .export_ifccad_preserving(&opened.document, &mut context)
@@ -77,6 +93,7 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     assert_eq!(third.entity_ids[&created], new_id);
     let latest = save_and_reopen(&mut identity, &third.drawing);
     assert_eq!(identity.entity(new_id), Some(new_path));
+    assert_eq!(identity.child_slot(new_path), Some(added_slot));
 
     // Rebuild both contexts as after closing and reopening the editor.
     let (reopened, mut next) = Ifccad.import_ifccad_preserving(&latest).unwrap();
@@ -91,7 +108,13 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     let again = save_and_reopen(&mut identity, &fourth.drawing);
     assert_eq!(ids(&again.model.entities), expected);
     assert_eq!(identity.entity(new_id), Some(new_path));
+    assert_eq!(identity.child_slot(new_path), Some(added_slot));
     for id in existing.keys() {
-        assert_eq!(identity.entity(*id).unwrap(), initial.entity(*id).unwrap());
+        let target = initial.entity(*id).unwrap();
+        assert_eq!(identity.entity(*id), Some(target));
+        assert_eq!(
+            identity.child_slot(target).unwrap(),
+            initial.child_slot(target).unwrap()
+        );
     }
 }
