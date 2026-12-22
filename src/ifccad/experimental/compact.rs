@@ -7,7 +7,7 @@ use minicbor::{Decoder, Encoder};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 
-pub(super) const MAGIC: &[u8] = b"IFCSLOT\x01";
+pub(super) const MAGIC: &[u8] = b"IFCSLOT\x02";
 const RESTART: usize = 128;
 const MAX_BYTES: usize = 512 * 1024 * 1024;
 type Writer = Encoder<Vec<u8>>;
@@ -91,7 +91,22 @@ pub(super) fn encode(file: &File, mode: CompactCompression) -> Result<Vec<u8>, E
     let mut ids = Vec::new();
     for (i, node) in file.data.iter().enumerate() {
         paths.insert(node.path.as_str(), ordinal(i)?);
-        ids.push(check_uuid(&node.path)?);
+        if !node.path.contains('/') {
+            ids.push(check_uuid(&node.path)?);
+        }
+    }
+    let direct = ids.len();
+    let mut slot_indices = BTreeMap::new();
+    let mut inherits = Vec::new();
+    for (i, node) in file.data.iter().enumerate() {
+        if let Some(target) = node.inherits.get("block") {
+            inherits.push((
+                ordinal(i)?,
+                *paths
+                    .get(target.as_str())
+                    .ok_or_else(|| bad("unknown inherited definition"))?,
+            ));
+        }
     }
     let mut fields = BTreeMap::new();
     let mut tables: Vec<(&str, Vec<&Value>)> = Vec::new();
@@ -103,6 +118,7 @@ pub(super) fn encode(file: &File, mode: CompactCompression) -> Result<Vec<u8>, E
         records.u32(ordinal(node.children.len())?)?;
         let mut last = 0i64;
         let mut edge = |k: &str| -> Result<(), Error> {
+            slot_indices.insert(k.to_owned(), ordinal(ids.len() - direct)?);
             ids.push(check_uuid(k)?);
             let path = key(node
                 .children
@@ -152,9 +168,39 @@ pub(super) fn encode(file: &File, mode: CompactCompression) -> Result<Vec<u8>, E
     index
         .bytes(&serde_json::to_vec(&file.header)?)?
         .u32(ordinal(file.data.len())?)?
+        .u32(ordinal(direct)?)?
+        .u32(ordinal(ids.len() - direct)?)?
         .bytes(&prefixes)?
-        .bytes(&stream)?
-        .u32(ordinal(tables.len())?)?;
+        .bytes(&stream)?;
+    // Sparse path records use node ordinals and authored edge ordinals.
+    // Inheritance and overrides do not consume ownership edges.
+    for (i, node) in file.data.iter().enumerate() {
+        if let Some((root, tail)) = node.path.split_once('/') {
+            index
+                .u32(ordinal(i)?)?
+                .u32(
+                    *paths
+                        .get(root)
+                        .ok_or_else(|| bad("missing override owner"))?,
+                )?
+                .u32(ordinal(tail.split('/').count())?)?;
+            for k in tail.split('/') {
+                index.u32(
+                    *slot_indices
+                        .get(k)
+                        .ok_or_else(|| bad("unknown override key"))?,
+                )?;
+            }
+        }
+    }
+    index.u32(ordinal(inherits.len())?)?;
+    for (owner, target) in inherits {
+        index.u32(owner)?.u32(target)?;
+    }
+    for (k, i) in &slot_indices {
+        paths.insert(k.as_str(), ordinal(file.data.len() + *i as usize)?);
+    }
+    index.u32(ordinal(tables.len())?)?;
     for (name, _) in &tables {
         index.str(name)?;
     }
@@ -214,18 +260,63 @@ pub(super) fn decode(bytes: &[u8]) -> Result<File, Error> {
     if count == 0 || count > raw.len() / 2 {
         return Err(bad("invalid node count"));
     }
-    let uuids = ids::unpack(d.bytes()?, d.bytes()?, count * 2 - 1)?;
-    let paths: Vec<_> = uuids[..count].iter().map(Uuid::to_string).collect();
-    let mut slots = uuids[count..].iter();
+    let direct = d.u32()? as usize;
+    let edges = d.u32()? as usize;
+    if direct == 0 || direct > count || edges > raw.len() {
+        return Err(bad("invalid identity counts"));
+    }
+    let uuids = ids::unpack(d.bytes()?, d.bytes()?, direct + edges)?;
+    let mut slots = uuids[direct..].iter();
+    let mut overrides = BTreeMap::new();
+    for _ in direct..count {
+        let i = d.u32()? as usize;
+        let root = d.u32()? as usize;
+        let depth = d.u32()?;
+        if i >= count || root >= count || !(1..=2).contains(&depth) {
+            return Err(bad("invalid override path"));
+        }
+        let mut tail = String::new();
+        for _ in 0..depth {
+            let k = uuids[direct..]
+                .get(d.u32()? as usize)
+                .ok_or_else(|| bad("invalid path slot"))?;
+            tail.push('/');
+            tail.push_str(&k.to_string());
+        }
+        if overrides.insert(i, (root, tail)).is_some() {
+            return Err(bad("duplicate override record"));
+        }
+    }
+    let mut source = uuids[..direct].iter();
+    let mut paths: Vec<_> = (0..count)
+        .map(|i| {
+            if overrides.contains_key(&i) {
+                String::new()
+            } else {
+                source.next().unwrap().to_string()
+            }
+        })
+        .collect();
+    for (&i, (owner, tail)) in &overrides {
+        if overrides.contains_key(owner) {
+            return Err(bad("indirect override root"));
+        }
+        paths[i] = format!("{}{tail}", paths[*owner]);
+    }
+    let mut bases = BTreeMap::new();
+    for _ in 0..d.u32()? {
+        let owner = d.u32()? as usize;
+        let target = d.u32()? as usize;
+        if owner >= count || target >= count || bases.insert(owner, target).is_some() {
+            return Err(bad("invalid inherits record"));
+        }
+    }
     let types = d.u32()? as usize;
     let mut names = HashSet::new();
     let mut tables = Vec::new();
     for _ in 0..types {
         let name = d.str()?;
-        if name.len() > 1024
-            || !names.insert(name)
-            || matches!(name, order::DRAW | order::ATTRIBUTES)
-        {
+        if name.len() > 1024 || !names.insert(name) || name == order::DRAW {
             return Err(bad("invalid table name"));
         }
         tables.push((name, 0i64, Vec::new()));
@@ -256,6 +347,10 @@ pub(super) fn decode(bytes: &[u8]) -> Result<File, Error> {
         orders.push(sequence);
         data.push(Node {
             path: path.clone(),
+            inherits: bases
+                .get(&i)
+                .map(|t| BTreeMap::from([("block".to_owned(), paths[*t].clone())]))
+                .unwrap_or_default(),
             children,
             attributes: Map::new(),
         });
@@ -280,6 +375,7 @@ pub(super) fn decode(bytes: &[u8]) -> Result<File, Error> {
     if slots.len() != 0 || d.position() != raw.len() {
         return Err(bad("unused index data"));
     }
+    paths.extend(uuids[direct..].iter().map(Uuid::to_string));
     for (name, _, mut rows) in tables {
         let part = frames.next()?;
         let mut d = Decoder::new(&part);
@@ -329,9 +425,15 @@ mod tests {
             .unwrap()
             .u32(1)
             .unwrap()
+            .u32(1)
+            .unwrap()
+            .u32(0)
+            .unwrap()
             .bytes(&[7; 12])
             .unwrap()
             .bytes(&[2])
+            .unwrap()
+            .u32(0)
             .unwrap()
             .u32(1)
             .unwrap()

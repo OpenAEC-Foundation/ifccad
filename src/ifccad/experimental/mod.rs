@@ -1,7 +1,9 @@
 //! Experimental stable drawing identities and ordered collections.
 //! This opt-in adapter is independent of the released 0.15 JSON and CBOR entry points.
+mod blocks;
 mod bridge;
 mod compact;
+mod frames;
 pub use compact::CompactCompression;
 mod issuer;
 mod order;
@@ -37,7 +39,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
 
-const PROFILE: &str = "urn:example:ifccad:experiment:uuid-slots-2";
+const PROFILE: &str = "urn:example:ifccad:experiment:uuid-blocks-3";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -53,6 +55,8 @@ struct File {
 struct Node {
     path: String,
     #[serde(default)]
+    inherits: BTreeMap<String, String>,
+    #[serde(default)]
     children: Map<String, Value>,
     attributes: Map<String, Value>,
 }
@@ -63,8 +67,14 @@ impl Serialize for Node {
         // A graphics group with zero parts still needs an explicit map in 0.15.
         let children =
             !self.children.is_empty() || self.attributes.contains_key("ifccad::dimensionGraphics");
-        let mut node = serializer.serialize_struct("Node", 2 + usize::from(children))?;
+        let mut node = serializer.serialize_struct(
+            "Node",
+            2 + usize::from(children) + usize::from(!self.inherits.is_empty()),
+        )?;
         node.serialize_field("path", &self.path)?;
+        if !self.inherits.is_empty() {
+            node.serialize_field("inherits", &self.inherits)?;
+        }
         if children {
             node.serialize_field("children", &self.children)?;
         }
@@ -76,7 +86,9 @@ impl Serialize for Node {
 fn schemas() -> Value {
     let order =
         json!({"value":{"dataType":"Array","arrayRestrictions":{"value":{"dataType":"String"}}}});
-    json!({ (order::DRAW):order, (order::ATTRIBUTES):order, (NATIVE_ID):{"value":{"dataType":"Integer"}} })
+    let mut schemas = json!({ (order::DRAW):order, (order::ATTRIBUTES):order, (NATIVE_ID):{"value":{"dataType":"Integer"}} });
+    blocks::declare(&mut schemas);
+    schemas
 }
 
 fn key(value: &Value) -> Result<&str, Error> {
@@ -115,6 +127,7 @@ pub struct UuidContext {
     // The native CAD projection has one owner per node except the drawing.
     // Inherited occurrences are not independently authored ownership edges.
     slots: BTreeMap<Uuid, ChildSlot>,
+    graph: blocks::Authored,
 }
 
 impl UuidContext {
@@ -136,9 +149,27 @@ impl UuidContext {
         self.lookup("layout", id)
     }
 
+    /// Direct source of an occurrence, even after resolving inherited properties.
+    pub fn block_definition(&self, instance: Uuid) -> Option<Uuid> {
+        self.graph.instances.get(&instance).copied()
+    }
+    /// Definition members in effective drawing order, without materializing copies.
+    pub fn inherited_members(&self, instance: Uuid) -> Option<&[Uuid]> {
+        self.graph
+            .members
+            .get(&self.block_definition(instance)?)
+            .map(Vec::as_slice)
+    }
+    /// Address of a bound attribute override in the composed graph.
+    pub fn attribute_path(&self, attribute: Uuid) -> Option<&str> {
+        self.graph.paths.get(&attribute).map(String::as_str)
+    }
     /// Look up the authored ownership edge of a direct target UUID.
     pub fn child_slot(&self, target: Uuid) -> Option<ChildSlot> {
-        self.slots.get(&target).copied()
+        self.slots
+            .get(&target)
+            .copied()
+            .or_else(|| self.graph.embedded_slot(target))
     }
 
     /// Allocate identities only for newly encountered nodes. Failed writes leave
@@ -177,12 +208,22 @@ impl UuidContext {
         self.encode_as(document, replacements, Some(compression))
     }
 
-    fn encode_as(
-        &mut self,
+    /// Refresh inherited attribute values after editing a definition in the CAD
+    /// model. Changed instance properties become explicit overrides. Refresh
+    /// both objects atomically, leaving the existing pair intact on failure.
+    pub fn recompose(&mut self, document: &mut IfccadDocument) -> Result<(), Error> {
+        let (context, bytes) = restore(self.project(document, &[])?)?;
+        let resolved = super::load_ifccad_bytes(&bytes, Default::default())?.into_document();
+        *document = resolved;
+        *self = context;
+        Ok(())
+    }
+
+    fn project(
+        &self,
         document: &IfccadDocument,
         replacements: &[EntityReplacement],
-        compression: Option<CompactCompression>,
-    ) -> Result<Vec<u8>, Error> {
+    ) -> Result<File, Error> {
         if self
             .drawing
             .as_ref()
@@ -196,7 +237,8 @@ impl UuidContext {
             self.ids
                 .values()
                 .copied()
-                .chain(self.slots.values().map(|slot| slot.key)),
+                .chain(self.slots.values().map(|slot| slot.key))
+                .chain(self.graph.reserved()),
         );
         let mut links = Links::new();
         for node in &file.data {
@@ -292,6 +334,17 @@ impl UuidContext {
         file.imports = json!([{"uri":PROFILE}]);
         file.schemas = schemas();
         drop(links);
+        blocks::project(&mut file, &self.graph, &mut writer)?;
+        Ok(file)
+    }
+
+    fn encode_as(
+        &mut self,
+        document: &IfccadDocument,
+        replacements: &[EntityReplacement],
+        compression: Option<CompactCompression>,
+    ) -> Result<Vec<u8>, Error> {
+        let file = self.project(document, replacements)?;
         let (bytes, decoded) = if let Some(mode) = compression {
             let bytes = compact::encode(&file, mode)?;
             let decoded = compact::decode(&bytes)?;
@@ -364,13 +417,14 @@ fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
                 .to_owned(),
         )),
         ids: BTreeMap::new(),
-        slots: BTreeMap::new(),
+        ..Default::default()
     };
     let mut links = Links::new();
     let mut roles = Links::new();
     for n in &mut file.data {
         n.children.retain(|_, v| !v.is_null());
     }
+    blocks::resolve(&mut file, &mut context.graph)?;
     let parts = bridge::graphics_parts(&file.data)?;
     for node in &file.data {
         let id = check_uuid(&node.path)?;
@@ -463,6 +517,11 @@ fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
         node.attributes.remove(NATIVE_ID);
         for (name, value) in &mut node.attributes {
             bridge::remap(value, &links, name, "")?;
+        }
+    }
+    for reserved in context.graph.reserved() {
+        if links.contains_key(&reserved.to_string()) || !keys.insert(reserved) {
+            return Err(Error::Graph("colliding embedded identity".into()));
         }
     }
     file.imports = json!([{"uri":super::PROFILE_URI}]);

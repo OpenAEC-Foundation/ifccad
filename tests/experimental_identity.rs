@@ -47,7 +47,7 @@ fn paths_survive_reordering_reopening_and_another_session() {
     assert_ne!(ids.entity(1), ids.block(1));
     assert_ne!(ids.entity(1), ids.layout(1));
     assert_eq!(
-        node(&mut file, &insert.to_string())["attributes"]["ifccad::blockInstance"]["definition"],
+        node(&mut file, &insert.to_string())["inherits"]["block"],
         target.to_string()
     );
     let order = node(&mut file, &layout)["attributes"][DRAW]
@@ -60,7 +60,10 @@ fn paths_survive_reordering_reopening_and_another_session() {
         .reverse();
     file["data"].as_array_mut().unwrap().reverse();
     let (mut current, mut edited) = load(&file).unwrap();
-    assert_eq!(current, ids);
+    let mut reversed = ids.inherited_members(insert).unwrap().to_vec();
+    reversed.reverse();
+    assert_eq!(current.inherited_members(insert).unwrap(), reversed);
+    let reordered = current.clone();
     doc.model.entities.reverse();
     doc.blocks
         .iter_mut()
@@ -86,7 +89,7 @@ fn paths_survive_reordering_reopening_and_another_session() {
     edited.model.entities.pop();
     current.encode(&edited).unwrap();
     assert!(current.entity(id).is_none());
-    assert_eq!(current, ids);
+    assert_eq!(current, reordered);
 }
 
 #[test]
@@ -97,6 +100,9 @@ fn complete_orders_include_empty_layouts_and_separate_attributes() {
     let mut all = std::collections::HashSet::new();
     for parent in graph["data"].as_array().unwrap() {
         let path = parent["path"].as_str().unwrap();
+        if path.contains('/') {
+            continue;
+        }
         assert_eq!(uuid::Uuid::try_parse(path).unwrap().get_version_num(), 8);
         let owner = Uuid::try_parse(path).unwrap();
         assert!(all.insert(owner));
@@ -111,7 +117,8 @@ fn complete_orders_include_empty_layouts_and_separate_attributes() {
             }
         }
         let attrs = &parent["attributes"];
-        if attrs.get("ifccad::blockInstance").is_some() {
+        assert!(attrs.get("ifccad::blockInstance").is_none());
+        if parent["inherits"]["block"].is_string() {
             assert!(attrs.get(DRAW).is_none());
             assert!(attrs[ATTR].is_array());
             counts.0 += 1;
@@ -431,4 +438,219 @@ fn compact_foundation_strict_readback() {
     let src = std::fs::read(std::env::var_os("IFCCAD_FOUNDATION_JSON").unwrap()).unwrap();
     let doc = native(&src);
     compact_check(&doc, CompactCompression::Zstd);
+}
+
+const OP: &str = "usd::xformop";
+const HEIGHT: &str = "ifccad::experiment::height";
+const TAG: &str = "ifccad::experiment::tag";
+
+fn value(doc: &IfccadDocument, id: u64) -> &ifccad::IfccadAttributeValue {
+    doc.model
+        .entities
+        .iter()
+        .filter_map(|e| match &e.as_native()?.kind {
+            ifccad::IfccadEntityKind::BlockInstance { attributes, .. } => {
+                attributes.iter().find(|x| x.id == id).map(|x| &x.value)
+            }
+            _ => None,
+        })
+        .next()
+        .unwrap()
+}
+
+#[test]
+fn direct_definition_has_no_wrapper_or_repeated_geometry() {
+    let (ids, mut g) = experiment(&native(GALLERY));
+    let instance = ids.entity(1).unwrap();
+    let template = ids.entity(44).unwrap();
+    let slot = ids.child_slot(template).unwrap().key;
+    let address = format!("{instance}/{slot}");
+    assert_eq!(
+        ids.attribute_path(ids.entity(2).unwrap()),
+        Some(address.as_str())
+    );
+    assert_eq!(ids.block_definition(instance), ids.block(1));
+    assert_eq!(ids.inherited_members(instance).unwrap()[0], template);
+    let n = node(&mut g, &instance.to_string());
+    assert!(n.get("children").is_none());
+    assert!(n["attributes"].get(OP).is_none());
+    assert_eq!(n["attributes"][ATTR][0], slot.to_string());
+    let s = g.to_string();
+    for forbidden in [
+        "ifccad::geom::placement",
+        "ifccad::blockInstance",
+        "BlockPrototype",
+        "/Body/",
+    ] {
+        assert!(!s.contains(forbidden));
+    }
+    let mirrored = ids.entity(10).unwrap().to_string();
+    let op = &node(&mut g, &mirrored)["attributes"][OP]["transform"];
+    assert_eq!(op[3][0], 130.);
+    assert!(op[0][0].as_f64().unwrap() < 0.);
+    let path = ids.attribute_path(ids.entity(12).unwrap()).unwrap();
+    let local = &node(&mut g, path)["attributes"][OP]["transform"];
+    assert!(local[3][0].as_f64().unwrap().abs() > 1.);
+    assert_eq!(load(&g).unwrap().1, native(GALLERY));
+    for target in [template, instance, Uuid::nil()] {
+        let mut copy = g.clone();
+        node(&mut copy, &mirrored)["inherits"]["block"] = json!(target);
+        assert!(load(&copy).is_err());
+    }
+    node(&mut g, &address)["path"] = json!(format!(
+        "{instance}/{}",
+        ids.child_slot(ids.entity(46).unwrap()).unwrap().key
+    ));
+    assert!(load(&g).is_err());
+}
+
+#[test]
+fn sparse_properties_survive_compact_saves_and_explicit_sync_exceptions() {
+    let (ids, mut g) = experiment(&native(GALLERY));
+    let path = ids.attribute_path(ids.entity(2).unwrap()).unwrap();
+    let attrs = node(&mut g, path)["attributes"].as_object_mut().unwrap();
+    attrs.remove(TAG);
+    attrs.remove(HEIGHT);
+    let def = ids.entity(44).unwrap().to_string();
+    node(&mut g, &def)["attributes"][TAG] = json!("AFTER");
+    node(&mut g, &def)["attributes"][HEIGHT] = json!(4.);
+    let (mut current, doc) = load(&g).unwrap();
+    assert_eq!(value(&doc, 2).tag, "AFTER");
+    assert_eq!(value(&doc, 11).tag, value(&native(GALLERY), 11).tag);
+    assert_eq!(
+        value(&doc, 2).text.content,
+        value(&native(GALLERY), 2).text.content
+    );
+    let raw = current
+        .encode_compact(&doc, CompactCompression::None)
+        .unwrap();
+    let (mut saved, doc) = UuidContext::load(&raw, Default::default()).unwrap();
+    let mut round: Value = serde_json::from_slice(&saved.encode(&doc).unwrap()).unwrap();
+    let attrs = &node(&mut round, path)["attributes"];
+    assert!(attrs.get(TAG).is_none() && attrs.get(HEIGHT).is_none());
+    node(&mut round, &def)["attributes"][TAG] = json!("TWICE");
+    assert_eq!(value(&load(&round).unwrap().1, 2).tag, "TWICE");
+    let mut edited = doc;
+    let definition = edited
+        .blocks
+        .iter_mut()
+        .flat_map(|b| &mut b.entities)
+        .find(|e| e.id() == 44)
+        .unwrap();
+    let ifccad::IfccadEntityKind::AttributeDefinition(def) =
+        &mut definition.as_native_mut().unwrap().kind
+    else {
+        panic!()
+    };
+    def.tag = "EDIT".into();
+    saved.recompose(&mut edited).unwrap();
+    assert_eq!(value(&edited, 2).tag, "EDIT");
+    assert_eq!(value(&edited, 11).tag, value(&native(GALLERY), 11).tag);
+    let bytes = saved.encode(&edited).unwrap();
+    assert_eq!(
+        UuidContext::load(&bytes, Default::default()).unwrap().1,
+        edited
+    );
+    let ifccad::IfccadEntityKind::BlockInstance { attributes, .. } = &mut edited
+        .model
+        .entities
+        .iter_mut()
+        .find(|e| e.id() == 1)
+        .unwrap()
+        .as_native_mut()
+        .unwrap()
+        .kind
+    else {
+        panic!()
+    };
+    attributes[0].value.tag = "OVERRIDE".into();
+    saved.recompose(&mut edited).unwrap();
+    let mut graph: Value = serde_json::from_slice(&saved.encode(&edited).unwrap()).unwrap();
+    assert_eq!(node(&mut graph, path)["attributes"][TAG], "OVERRIDE");
+}
+
+#[test]
+fn planar_reset_preserves_mirror_and_rejects_non_rigid_multiline() {
+    let (ids, mut g) = experiment(&native(GALLERY));
+    let path = ids.attribute_path(ids.entity(11).unwrap()).unwrap();
+    node(&mut g, path)["attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove(OP);
+    let (mut c, doc) = load(&g).unwrap();
+    let t = &value(&doc, 11).text;
+    assert!(t.backward);
+    assert!((t.rotation - 0.15).abs() < 1e-12);
+    let mut again: Value = serde_json::from_slice(&c.encode(&doc).unwrap()).unwrap();
+    assert!(node(&mut again, path)["attributes"].get(OP).is_none());
+    let room = ids.attribute_path(ids.entity(12).unwrap()).unwrap();
+    node(&mut g, room)["attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove(OP);
+    assert!(matches!(load(&g),Err(Error::Graph(s)) if s.contains("MText")));
+}
+
+#[test]
+fn no_binding_is_inferred_from_matching_or_duplicate_tags() {
+    let mut raw: Value = serde_json::from_slice(GALLERY).unwrap();
+    for id in [2, 3] {
+        let a =
+            &mut node(&mut raw, &format!("/cad/d1/e{id}"))["attributes"]["ifccad::blockAttribute"];
+        a.as_object_mut().unwrap().remove("definition");
+        a["tag"] = json!("CODE");
+    }
+    let doc = native(&serde_json::to_vec(&raw).unwrap());
+    let (ids, mut g) = experiment(&doc);
+    let n = node(&mut g, &ids.entity(1).unwrap().to_string());
+    assert_eq!(n["children"].as_object().unwrap().len(), 2);
+    for id in [2, 3] {
+        assert_eq!(ids.attribute_path(ids.entity(id).unwrap()), None);
+    }
+    assert_eq!(load(&g).unwrap().1, doc);
+    compact_check(&doc, CompactCompression::None);
+}
+
+#[test]
+fn ambiguous_explicit_links_never_select_a_winner_by_order() {
+    let mut raw: Value = serde_json::from_slice(GALLERY).unwrap();
+    node(&mut raw, "/cad/d1/e4")["attributes"]["ifccad::blockAttribute"]["definition"] =
+        json!("/cad/d1/e44");
+    let mut doc = native(&serde_json::to_vec(&raw).unwrap());
+    let (mut ids, _) = experiment(&doc);
+    let before = ids.clone();
+    let ifccad::IfccadEntityKind::BlockInstance { attributes, .. } = &mut doc
+        .model
+        .entities
+        .iter_mut()
+        .find(|e| e.id() == 1)
+        .unwrap()
+        .as_native_mut()
+        .unwrap()
+        .kind
+    else {
+        panic!()
+    };
+    attributes.reverse();
+    let bytes = ids.encode_compact(&doc, CompactCompression::None).unwrap();
+    let (saved, again) = UuidContext::load(&bytes, Default::default()).unwrap();
+    assert_eq!(again, doc);
+    for id in [2, 4] {
+        let uid = ids.entity(id).unwrap();
+        assert_eq!(before.attribute_path(uid), None);
+        assert_eq!(saved.attribute_path(uid), None);
+        assert_eq!(value(&again, id).definition_id, Some(44));
+    }
+}
+
+#[test]
+fn reject_bad_matrices_and_disagreeing_signed_factors() {
+    let (ids, g) = experiment(&native(GALLERY));
+    let path = ids.entity(10).unwrap().to_string();
+    for (row, col, x) in [(0, 3, 1.), (3, 3, 0.), (0, 0, 2.), (2, 2, 0.)] {
+        let mut copy = g.clone();
+        node(&mut copy, &path)["attributes"][OP]["transform"][row as usize][col as usize] =
+            json!(x);
+        assert!(load(&copy).is_err());
+    }
 }

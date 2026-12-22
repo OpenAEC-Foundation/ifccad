@@ -1,10 +1,9 @@
 # Rust UUID and ordering experiment
 
-This opt-in path is the first Rust step after the [variant F composition
-check](../../examples/experiments/ifcx-blocks/composition.md). It exercises
-identity, ordering and binary snapshot storage. It keeps existing block-instance payloads
-and CAD placements. Inherited blocks, sparse attribute overrides and USD
-transforms remain separate stages.
+The Rust adapter now includes [variant F](../../examples/experiments/ifcx-blocks/README.md)
+in experimental JSON and compact snapshots. Use the existing native 0.15
+document as the editing and CAD exchange boundary. Its ordinary file formats
+remain unchanged.
 
 ## Using the context
 
@@ -98,7 +97,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-slots-2`.
+concurrent merge. The adapter uses `urn:example:ifccad:experiment:uuid-blocks-3`.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -117,14 +116,87 @@ The instance path supplies that context.
 When CODE is replaced with another CODE of height 7, the existing override
 still supplies A-01. Changing the tag to OTHER under that key also carries
 A-01 over. The example CAD check catches that unintended transfer and an
-orphan override after deletion. A future Rust implementation of inheritance
-will need to check override targets and role compatibility after composition.
+orphan override after deletion. The Rust adapter checks the target block, ATTDEF role and nonconstant flag.
+Tags may legitimately differ after edits without ATTSYNC. Replacing arbitrary
+inherited geometry on one instance remains a separate composer experiment.
 The single-owner constraint above applies to the native CAD projection.
 It does not prevent repeated inherited appearances of a definition member.
 
 ```sh
 python examples/experiments/ifcx-blocks/check_slots.py out-slots --ifc5 /path/to/IFC5-development
 ```
+
+## Block inheritance and attribute overrides
+
+An occurrence authors `inherits.block` pointing directly to a block UUID.
+Only the definition owns the geometry and its complete draw order. A nested
+occurrence uses exactly the same rule. After composing same-path fragments,
+`block_definition(instance)` returns that direct source and
+`inherited_members(instance)` returns the ordered member UUIDs. The adapter
+retains these links independently of the resolved CAD projection.
+
+Example with abbreviated UUIDs and irrelevant attributes omitted
+
+```json
+[
+  { "path":"D", "children":{"k1":"line","k2":"A"},
+    "attributes":{"ifccad::blockDefinition":{"basePoint":[7,9,0]},
+                  "ifccad::experiment::drawOrder":["k1","k2"]} },
+  { "path":"A", "attributes":{"ifccad::attributeDefinition":{"prompt":"Code"},
+    "ifccad::experiment::tag":"CODE","ifccad::experiment::height":2.5} },
+  { "path":"I", "inherits":{"block":"D"},
+    "attributes":{"ifccad::experiment::attributeOrder":["k2"],
+      "usd::xformop":{"transform":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[40,180,0,1]]}} },
+  { "path":"I/k2", "attributes":{"ifccad::experiment::attributeId":"V",
+    "ifccad::experiment::attributeKey":"oldKey",
+    "ifccad::experiment::height":3,
+    "ifccad::blockAttribute":{"text":{"content":[{"text":"A-01"}]}}} }
+]
+```
+
+Here the tag follows A and the height stays 3. `attribute_path(V)` is
+`I/k2`. The bridge keeps V and its native ownership slot for CAD edits.
+An embedded MText has its own node and child key on the template.
+The instance authors its concrete runs and presentation at
+`I/k2/mTextKey`. Attribute order covers the actual values, including
+detached children. Missing values are never synthesized. An unbound value,
+a constant target or an ambiguous association cannot establish a unique
+override. Preserve those values as ordinary INSERT children.
+
+On initial CAD import all available presentation values are pinned, even
+when they equal the template. An explicit ATTDEF link is required for
+inheritance. A tag, sequence number or matching style is insufficient.
+On a bound path remove a presentation opinion to follow the definition.
+This applies independently to tag, layer, style, text layout fields,
+visibility, lock, grouped appearance, effects and placement. Keep prompt,
+concrete runs, stored fields and annotation records separate. The context
+retains missing opinions across saves. Editing a resolved value authors
+a new override. After a definition edit in Rust, call
+`context.recompose(&mut drawing)?` before saving. The operation updates
+the materialized values and context together or leaves both unchanged.
+It does not run ATTSYNC. A save still checks exact native readback.
+Two values referencing the same ATTDEF both stay detached from its
+override path and retain their original explicit CAD links. An empty
+`wrapping` group explicitly pins MText with no width limit.
+
+`usd::xformop.transform` is a row-vector affine matrix. Direct members
+subtract the block base once. An outer ATTRIB is local to the INSERT and
+embedded MText is local to the outer text. Nested drawing records retain
+their own frame scope. Omitted matrices imply identity except where a
+template supplies the default. Explicit identity can mask that default.
+Signed CAD scale and rotation factors must reproduce the matrix. Sparse
+roundoff corrections record only differing coordinates and apply only
+on an exact match to the projected floating-point component. The strict
+native reader checks the recovered drawing on every save.
+
+Resetting an orthogonal planar TEXT placement can require changes to
+height, width factor, rotation and mirror flags. A shear, arbitrary 3D
+distortion or non-rigid MText reset is rejected. Imported explicit outer
+and embedded frames remain independent under a mirrored or scaled INSERT.
+The [Document adapter](../architecture/explorer-document-route.md) runs
+before this storage step. If a physical CAD reader supplies no explicit
+ATTDEF handle the value stays detached. Unsupported active MText can be
+omitted with diagnostics upstream. The Rust adapter cannot recover it.
 
 ## Compact Rust snapshots
 
@@ -149,18 +221,21 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 1
+### Physical layout, experimental revision 2
 
-* The eight bytes `IFCSLOT\x01` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x02` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.
 * The index is a CBOR sequence. It contains the JSON header as bytes, node
-  count, concatenated 12-byte prefixes, identity stream, type count, type
-  names and one record per node. The binary revision implies the experimental
-  imports and schemas. A single-owner CAD drawing with N nodes has N−1
-  child keys. The first N identities are node paths. The remaining ones are
-  explicit child keys in edge order. Referencing a node never implies its key.
+  count, direct UUID count, edge count, concatenated 12-byte prefixes and
+  the identity stream (direct UUIDs followed by authored edge keys).
+  Each remaining node has a sparse address record with node ordinal,
+  root ordinal, depth and one or two key ordinals. Next come a count and
+  pairs of occurrence and definition ordinals, followed by type count,
+  type names and one record per node. Counts are independent because
+  overrides and inheritance add no ownership edges. The binary revision
+  implies the experimental imports and schemas.
 * The [identity codec](../../src/ifccad/experimental/compact/ids.rs) splits
   the UUID bits losslessly. Each prefix has an independent previous counter,
   initially zero. With multiple prefixes, write the zero-based prefix index
@@ -173,10 +248,10 @@ Released JSON, CBOR and Zstd readers and identifiers are unchanged.
   row difference. Reset the previous row per type at every 128th node,
   starting at node zero. The first row of each type in a group is absolute.
   Each stored row is used exactly once. Numeric references are snapshot-local.
-  Ordered children follow the complete draw or attribute list. Restore those
-  lists from the keys in record order. Unordered children need no extra list.
+  Reconstruct draw order from the keys in record order. Attribute order is
+  a component because it may mix detached and inherited keys.
 * Each [component table](../../src/ifccad/experimental/compact/values.rs)
-  is a definite-length CBOR array. Intern exact node UUID strings as
+  is a definite-length CBOR array. Intern exact paths and edge keys as
   four-byte big-endian ordinals in CBOR byte strings. Expand them back to
   strings before interpreting CAD semantics. Text that happens to equal a
   UUID retains its original content. Other strings remain CBOR text.
@@ -221,8 +296,9 @@ the dependency. It uses `import_ifccad_preserving` and
 `export_ifccad_preserving`. The Document context links handles to numeric
 entity IDs. The IFCCAD context links those IDs to UUIDs. Opening the saved
 graph reconstructs the latter and importing its CAD document reconstructs
-the former. This does not qualify the OCS UI, Explorer, physical DWG/DXF
-roundtrips or identity preservation after a fresh CAD import.
+the former. A separate gallery test imports AC1032 DWG and DXF through
+Document and checks the concrete records in both snapshots. This does not
+qualify the OCS UI, Explorer or identity preservation after a fresh CAD import.
 
 ```sh
 cargo test -p ifccad --locked --lib experimental::

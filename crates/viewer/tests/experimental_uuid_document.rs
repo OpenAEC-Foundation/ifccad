@@ -1,4 +1,4 @@
-//! Exercise the real Document adapter directly. No UI, external CAD file or mock converter.
+//! Exercise the real Document adapter directly. Includes in-memory physical AC1032 files, without UI.
 use ifccad::{experimental::UuidContext, load_ifccad_bytes, IfccadDocument, IfccadEntity};
 use opencaddocument::{entities::Line, EntityType, Ifccad, Vector3};
 
@@ -121,5 +121,71 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
             identity.child_slot(target).unwrap(),
             initial.child_slot(target).unwrap()
         );
+    }
+}
+
+#[test]
+fn physical_import_retains_detached_attributes_without_guessing_an_attdef() {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    use ifccad::IfccadEntityKind;
+    fn bytes(result: serde_json::Value) -> Vec<u8> {
+        assert!(result["failure"].is_null(), "{}", result["failure"]);
+        STANDARD
+            .decode(result["export"]["download"]["base64"].as_str().unwrap())
+            .unwrap()
+    }
+    fn counts(d: &IfccadDocument) -> (usize, usize, usize, usize) {
+        let mut result = (0, 0, 0, 0);
+        for e in d
+            .model
+            .entities
+            .iter()
+            .chain(d.paper_layouts.iter().flat_map(|p| &p.entities))
+            .chain(d.blocks.iter().flat_map(|b| &b.entities))
+            .filter_map(|e| e.as_native())
+        {
+            match &e.kind {
+                IfccadEntityKind::AttributeDefinition(_) => result.0 += 1,
+                IfccadEntityKind::BlockInstance { attributes, .. } => {
+                    for attr in attributes {
+                        result.1 += 1;
+                        result.2 += usize::from(attr.value.m_text.is_some());
+                        result.3 += usize::from(attr.value.definition_id.is_some());
+                    }
+                }
+                _ => {}
+            }
+        }
+        result
+    }
+    let gallery = include_bytes!("../../../examples/ifccad/attributes.ifcx");
+    let expected = counts(
+        load_ifccad_bytes(gallery, Default::default())
+            .unwrap()
+            .document(),
+    );
+    assert_eq!(expected, (9, 32, 8, 32));
+    for format in ["dwg", "dxf"] {
+        let source = bytes(viewer::document_export_ifccad(
+            "attributes.ifcx",
+            gallery,
+            format,
+            "AC1032",
+            "{}",
+        ));
+        let native = bytes(viewer::document_cad_to_ifccad(
+            &format!("attributes.{format}"),
+            format,
+            &source,
+            "2026-12-22T08:00:00Z",
+            "{}",
+        ));
+        let drawing = load_ifccad_bytes(&native, Default::default())
+            .unwrap()
+            .into_document();
+        assert_eq!(counts(&drawing), (9, 32, 8, 0), "{format}");
+        let mut c = UuidContext::default();
+        let restored = save_and_reopen(&mut c, &drawing);
+        assert_eq!(counts(&restored), counts(&drawing));
     }
 }
