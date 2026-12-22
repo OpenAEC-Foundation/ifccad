@@ -10,7 +10,7 @@ fn a_json_file_of_profile_0_15_opens_and_saves_as_the_current_one() {
         .into_document();
     assert!(!drawing.model.entities.is_empty());
     let saved = encode_ifccad_document(&drawing).unwrap();
-    let reopened = load_ifccad_bytes(saved.as_bytes(), Default::default()).unwrap();
+    let reopened = load_ifccad_bytes(saved.bytes(), Default::default()).unwrap();
     assert_eq!(reopened.document(), &drawing);
 }
 
@@ -22,6 +22,6 @@ fn a_cbor_file_of_profile_0_15_opens_and_saves_as_the_current_one() {
         .into_document();
     assert!(!drawing.model.entities.is_empty());
     let saved = encode_ifccad_cbor_document(&drawing).unwrap();
-    let reopened = load_ifccad_cbor_bytes(saved.as_bytes(), Default::default()).unwrap();
+    let reopened = load_ifccad_cbor_bytes(saved.bytes(), Default::default()).unwrap();
     assert_eq!(reopened.document(), &drawing);
 }
