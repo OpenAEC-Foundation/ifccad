@@ -17,8 +17,7 @@ const BLOCK: &str = "ifccad::blockDefinition";
 const XREF: &str = "ifccad::xref";
 const DEF: &str = "ifccad::attributeDefinition";
 const VALUE: &str = "ifccad::blockAttribute";
-const ATTRIBUTE_ID: &str = "ifccad::bridge::attributeId";
-const SLOT: &str = "ifccad::bridge::attributeKey";
+const DETACHED: &str = "ifccad::attribute::detachedIdentity";
 const ENTITY: &str = "ifccad::entity";
 
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
@@ -178,8 +177,7 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
             let mut template = None;
             if let Some((path, slot, definition)) = owner.and_then(|o| o.binding) {
                 object(entry(a, VALUE)?)?.remove("definition");
-                a.insert(ATTRIBUTE_ID.into(), json!(id));
-                a.insert(SLOT.into(), json!(slot));
+                a.insert(DETACHED.into(), json!({"path":id,"childKey":slot}));
                 n.path = path;
                 template = Some(definition);
             }
@@ -278,17 +276,23 @@ fn bind(
             if !n.attributes.contains_key(VALUE) || k.contains('/') || !n.inherits.is_empty() {
                 return Err(bad("invalid attribute override path"));
             }
-            let id = n
+            let pair = n
                 .attributes
-                .get(ATTRIBUTE_ID)
-                .ok_or_else(|| bad("missing attribute UUID"))?;
-            let slot = n
-                .attributes
-                .get(SLOT)
+                .get(DETACHED)
+                .and_then(Value::as_object)
+                .filter(|m| m.len() == 2)
+                .ok_or_else(|| bad("invalid detached identity"))?;
+            let id = check_uuid(key(pair
+                .get("path")
+                .ok_or_else(|| bad("missing attribute UUID"))?)?)?;
+            let slot = pair
+                .get("childKey")
                 .ok_or_else(|| bad("missing attribute slot"))?;
             check_uuid(key(slot)?)?;
-            by_path.insert(n.path.clone(), check_uuid(key(id)?)?);
-            graph.paths.insert(check_uuid(key(id)?)?, n.path.clone());
+            by_path.insert(n.path.clone(), id);
+            if graph.paths.insert(id, n.path.clone()).is_some() {
+                return Err(bad("duplicate detached identity"));
+            }
             overrides
                 .entry(owner.into())
                 .or_default()
@@ -491,9 +495,8 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
                 {
                     return Err(bad("ambiguous attribute definition"));
                 }
-                n.path = key(&take(a, ATTRIBUTE_ID)?)?.to_owned();
-                take(a, SLOT)?;
-            } else if a.contains_key(ATTRIBUTE_ID) || a.contains_key(SLOT) {
+                n.path = key(&take(a, DETACHED)?["path"])?.to_owned();
+            } else if a.contains_key(DETACHED) {
                 return Err(bad("override metadata on direct node"));
             }
             a.insert(PLACEMENT.into(), outer.placement()?);
@@ -569,7 +572,7 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
         }) {
             return Err(bad("shared property on incompatible role"));
         }
-        if [OP, ROUND, FACTORS, ATTRIBUTE_ID, SLOT]
+        if [OP, ROUND, FACTORS, DETACHED]
             .iter()
             .any(|k| a.contains_key(*k))
         {

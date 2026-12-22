@@ -4,7 +4,6 @@ use super::{Error, Node};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub(super) const NATIVE_ID: &str = "ifccad::bridge::nativeId";
 pub(super) const ROOT: &str = "ifccad::drawing";
 const DOMAINS: &[(&str, &str)] = &[
     (ROOT, "drawing"),
@@ -178,13 +177,16 @@ pub(super) fn remap(
 
 // Graphics have no native handles. Preserve the owner ID and recover the
 // native /pN address from the validated order, never JSON map iteration.
-pub(super) fn graphics_parts(nodes: &[Node]) -> Result<BTreeMap<&str, (u64, usize)>, Error> {
+pub(super) fn graphics_parts<'a>(
+    nodes: &'a [Node],
+    numbers: &Numbers,
+) -> Result<BTreeMap<&'a str, (u64, usize)>, Error> {
     let mut parts = BTreeMap::new();
     for node in nodes
         .iter()
         .filter(|n| n.attributes.contains_key("ifccad::dimensionGraphics"))
     {
-        let owner = super::local_id(node)?;
+        let owner = numbers.get(node)?;
         let order = super::order::DRAW;
         let targets = super::order::validate(
             &node.path,
@@ -199,4 +201,98 @@ pub(super) fn graphics_parts(nodes: &[Node]) -> Result<BTreeMap<&str, (u64, usiz
         }
     }
     Ok(parts)
+}
+
+// The writer verifies a save against the caller's exact in-memory numbers.
+// Fresh opens reconstruct compact per-domain numbers without a sidecar.
+#[derive(Default)]
+pub(super) struct Numbers {
+    pub ids: BTreeMap<String, u64>,
+    pub fields: serde_json::Map<String, Value>,
+}
+
+const COUNTERS: &[(&str, &str)] = &[
+    ("entity", "nextEntityId"),
+    ("layer", "nextLayerId"),
+    ("layout", "nextLayoutId"),
+    ("block", "nextBlockId"),
+    ("linePattern", "nextLinePatternId"),
+    ("externalSource", "nextExternalSourceId"),
+    ("ifcView", "nextIfcViewId"),
+    ("ifcXrefDefinition", "nextIfcXrefDefinitionId"),
+    ("ucs", "nextUcsId"),
+    ("modelWindow", "nextModelWindowId"),
+    ("annotationScale", "nextAnnotationScaleId"),
+    ("multiLeaderStyle", "nextMultiLeaderStyleId"),
+    ("annotationView", "nextAnnotationViewId"),
+    ("textStyle", "nextTextStyleId"),
+    ("dimensionStyle", "nextDimensionStyleId"),
+    ("tableStyle", "nextTableStyleId"),
+    ("tableDataLink", "nextTableDataLinkId"),
+    ("dataTable", "nextDataTableId"),
+    ("preservationRecord", "nextPreservationRecordId"),
+];
+
+impl Numbers {
+    pub fn extract(&mut self, root: &mut Value) {
+        for name in COUNTERS
+            .iter()
+            .map(|(_, name)| *name)
+            .chain(["profileVersion"])
+        {
+            if let Some(value) = root.as_object_mut().unwrap().remove(name) {
+                self.fields.insert(name.into(), value);
+            }
+        }
+    }
+
+    pub fn allocate(nodes: &[Node]) -> Result<Self, Error> {
+        let mut out = Self::default();
+        let mut next = BTreeMap::new();
+        // Reordering data or changing drawOrder must not move existing bindings.
+        let mut sorted: Vec<_> = nodes.iter().collect();
+        sorted.sort_unstable_by_key(|n| &n.path);
+        for n in sorted {
+            let role = domain(n)?;
+            if matches!(role, "graphics" | "part") {
+                continue;
+            }
+            let counter = next
+                .entry(role)
+                .or_insert(if role == "linePattern" { 0 } else { 1 });
+            out.ids.insert(n.path.clone(), *counter);
+            *counter += 1;
+        }
+        for (domain, name) in COUNTERS {
+            if *domain != "preservationRecord" {
+                out.fields.insert(
+                    (*name).into(),
+                    Value::from(next.get(domain).copied().unwrap_or(1)),
+                );
+            }
+        }
+        out.fields
+            .insert("profileVersion".into(), Value::from("0.15.0"));
+        // Graphics and their ordered parts share the owning dimension's number.
+        for n in nodes
+            .iter()
+            .filter(|n| n.attributes.contains_key("ifccad::dimension"))
+        {
+            for target in n.children.values() {
+                let key = super::key(target)?;
+                let owner = out.get(n)?;
+                if out.ids.insert(key.into(), owner).is_some() {
+                    return Err(Error::Graph("invalid dimension graphics ownership".into()));
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn get(&self, n: &Node) -> Result<u64, Error> {
+        self.ids
+            .get(&n.path)
+            .copied()
+            .ok_or_else(|| Error::Graph(format!("unresolved CAD identity {}", n.path)))
+    }
 }

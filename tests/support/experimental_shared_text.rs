@@ -31,10 +31,11 @@ fn ordinary_text_and_attribute_text_share_the_same_components() {
     let doc = with_matching_labels();
     let (mut ids, mut g) = experiment(&doc);
     assert!(!g.to_string().contains("ifccad::experiment::"));
-    let draft: Value =
-        serde_json::from_str(include_str!("../../schemas/drafts/ifccad-blocks.ifcx")).unwrap();
-    assert_eq!(g["schemas"], draft["schemas"]);
-    assert_eq!(g["imports"][0]["uri"], draft["header"]["id"]);
+    assert_eq!(g["schemas"], json!({}));
+    assert_eq!(
+        g["imports"],
+        json!([{"uri":"urn:openaec:schema:ontwikkeling"}])
+    );
     let code = ids.attribute_path(ids.entity(2).unwrap()).unwrap();
     let room = ids.attribute_path(ids.entity(3).unwrap()).unwrap();
     let template = node(&mut g, &ids.entity(45).unwrap().to_string());

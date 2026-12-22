@@ -1,13 +1,21 @@
 //! USD row-vector transforms. CAD uses orthonormal text frames and separate
 //! signed INSERT factors. Do the change of basis only at the adapter boundary.
 use super::{json, Error, Map, Value};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Correction {
+    index: usize,
+    computed: f64,
+    original: f64,
+}
 
 pub(super) type Attrs = Map<String, Value>;
 pub(super) type V = [f64; 3];
 pub(super) const OP: &str = "usd::xformop";
-pub(super) const FACTORS: &str = "ifccad::bridge::factors";
-pub(super) const ROUND: &str = "ifccad::bridge::roundoff";
+pub(super) const FACTORS: &str = "ifccad::transform::factors";
+pub(super) const ROUND: &str = "ifccad::transform::roundoff";
 pub(super) const PLACEMENT: &str = "ifccad::geom::placement";
 const X: V = [1., 0., 0.];
 const Y: V = [0., 1., 0.];
@@ -150,7 +158,11 @@ impl Frame {
             .enumerate()
         {
             if x != y {
-                corrections.push((i, *x, *y));
+                corrections.push(Correction {
+                    index: i,
+                    computed: *x,
+                    original: *y,
+                });
             }
         }
         if !corrections.is_empty() {
@@ -162,9 +174,20 @@ impl Frame {
         let local = a.remove(OP).map(Self::parse).transpose()?.unwrap_or(ID);
         let mut result = local.placed(parent)?;
         if let Some(raw) = a.remove(ROUND) {
-            let fixes: Vec<(usize, f64, f64)> = serde_json::from_value(raw)?;
+            if !raw
+                .as_array()
+                .is_some_and(|items| !items.is_empty() && items.iter().all(Value::is_object))
+            {
+                return Err(bad("invalid roundoff records"));
+            }
+            let fixes: Vec<Correction> = serde_json::from_value(raw)?;
             let mut previous = None;
-            for (i, x, y) in fixes {
+            for Correction {
+                index: i,
+                computed: x,
+                original: y,
+            } in fixes
+            {
                 if i >= 12
                     || previous.is_some_and(|p| i <= p)
                     || !x.is_finite()
@@ -215,7 +238,9 @@ pub(super) fn take_insert(a: &mut Attrs, base: Frame) -> Result<(Frame, Value), 
                 t[k] = v;
             }
         }
-        f.insert("origin".into(), json!(world.0[3]));
+        if f.insert("origin".into(), json!(world.0[3])).is_some() {
+            return Err(bad("translation belongs to USD, not CAD factors"));
+        }
         t["placement"] = Value::Object(f);
         let factors: Transform = serde_json::from_value(t.clone())?;
         let check = Frame::from_placement(factors.placement).scaled(

@@ -4,11 +4,16 @@ use opencaddocument::{entities::Line, EntityType, Ifccad, Vector3};
 
 const INPUT: &[u8] = include_bytes!("../../../tests/fixtures/ifccad/hello-nested-blocks.ifcx");
 
-fn ids(entities: &[IfccadEntity]) -> Vec<u64> {
-    entities.iter().map(IfccadEntity::id).collect()
+fn paths(c: &UuidContext, entities: &[IfccadEntity]) -> Vec<ifccad::experimental::Uuid> {
+    entities.iter().map(|e| c.entity(e.id()).unwrap()).collect()
 }
 
-fn save_and_reopen(identity: &mut UuidContext, drawing: &IfccadDocument) -> IfccadDocument {
+// The live Document adapter retains its own handles. Only use fresh numbers
+// with the new document that was opened alongside them.
+fn save_and_reopen(
+    identity: &mut UuidContext,
+    drawing: &IfccadDocument,
+) -> (UuidContext, IfccadDocument) {
     let json = identity.encode(drawing).unwrap();
     let from_json = UuidContext::load(&json, Default::default()).unwrap();
     let bytes = identity
@@ -16,9 +21,19 @@ fn save_and_reopen(identity: &mut UuidContext, drawing: &IfccadDocument) -> Ifcc
         .unwrap();
     let (fresh, doc) = UuidContext::load(&bytes, Default::default()).unwrap();
     assert_eq!(from_json, (fresh.clone(), doc.clone()));
-    assert_eq!(*identity, fresh);
-    *identity = fresh;
-    doc
+    let by_path = |bytes: &[u8]| {
+        let mut g: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+        g["data"]
+            .as_array_mut()
+            .unwrap()
+            .sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
+        g
+    };
+    assert_eq!(
+        by_path(&fresh.clone().encode(&doc).unwrap()),
+        by_path(&json)
+    );
+    (fresh, doc)
 }
 
 #[test]
@@ -26,8 +41,7 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     let original = load_ifccad_bytes(INPUT, Default::default())
         .unwrap()
         .into_document();
-    let mut identity = UuidContext::default();
-    let drawing = save_and_reopen(&mut identity, &original);
+    let (mut identity, drawing) = save_and_reopen(&mut UuidContext::default(), &original);
     let initial = identity.clone();
     let (mut opened, mut context) = Ifccad.import_ifccad_preserving(&drawing).unwrap();
     let existing = opened.entity_handles;
@@ -35,11 +49,25 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     let first = Ifccad
         .export_ifccad_preserving(&opened.document, &mut context)
         .unwrap();
-    let unchanged = save_and_reopen(&mut identity, &first.drawing);
-    assert_eq!(ids(&unchanged.model.entities), ids(&drawing.model.entities));
+    let (checked, unchanged) = save_and_reopen(&mut identity, &first.drawing);
+    assert_eq!(
+        paths(&checked, &unchanged.model.entities),
+        paths(&initial, &drawing.model.entities)
+    );
+    assert_eq!(
+        checked.layout(unchanged.model.id),
+        initial.layout(drawing.model.id)
+    );
     for block in &drawing.blocks {
-        let saved = unchanged.blocks.iter().find(|b| b.id == block.id).unwrap();
-        assert_eq!(ids(&saved.entities), ids(&block.entities));
+        let saved = unchanged
+            .blocks
+            .iter()
+            .find(|b| checked.block(b.id) == initial.block(block.id))
+            .unwrap();
+        assert_eq!(
+            paths(&checked, &saved.entities),
+            paths(&initial, &block.entities)
+        );
         assert_eq!(identity.block(block.id), initial.block(block.id));
     }
     for (id, handle) in &existing {
@@ -68,21 +96,19 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
         .unwrap();
     let new_id = second.entity_ids[&created];
     assert!(new_id >= drawing.id_counters.next_entity_id);
-    let changed = save_and_reopen(&mut identity, &second.drawing);
+    let (saved, changed) = save_and_reopen(&mut identity, &second.drawing);
     let new_path = identity.entity(new_id).unwrap();
     let added_slot = identity.child_slot(new_path).unwrap();
     assert_ne!(added_slot.key, new_path);
-    assert_eq!(
-        added_slot.parent,
-        identity.layout(changed.model.id).unwrap()
-    );
+    assert_eq!(added_slot.parent, saved.layout(changed.model.id).unwrap());
     assert_ne!(
         new_path.as_u128() >> 32,
         initial.entity(1).unwrap().as_u128() >> 32
     );
-    let mut expected = ids(&drawing.model.entities);
-    expected.push(new_id);
-    assert_eq!(ids(&changed.model.entities), expected);
+    let mut expected = paths(&initial, &drawing.model.entities);
+    expected.push(new_path);
+    assert_eq!(paths(&saved, &changed.model.entities), expected);
+    assert_eq!(saved.child_slot(new_path), Some(added_slot));
     for (id, handle) in &existing {
         assert_eq!(second.entity_ids[handle], *id);
         let target = initial.entity(*id).unwrap();
@@ -96,13 +122,17 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
         .export_ifccad_preserving(&opened.document, &mut context)
         .unwrap();
     assert_eq!(third.entity_ids[&created], new_id);
-    let latest = save_and_reopen(&mut identity, &third.drawing);
-    assert_eq!(identity.entity(new_id), Some(new_path));
+    let (mut identity, latest) = save_and_reopen(&mut identity, &third.drawing);
+    assert_eq!(paths(&identity, &latest.model.entities), expected);
     assert_eq!(identity.child_slot(new_path), Some(added_slot));
 
     // Rebuild both contexts as after closing and reopening the editor.
     let (reopened, mut next) = Ifccad.import_ifccad_preserving(&latest).unwrap();
-    let Some(EntityType::Line(edited)) = reopened.document.get_entity(reopened.entity_handles[&1])
+    let local_line = |id: &&u64| identity.entity(**id) == initial.entity(1);
+    let line_id = reopened.entity_handles.keys().find(local_line).unwrap();
+    let Some(EntityType::Line(edited)) = reopened
+        .document
+        .get_entity(reopened.entity_handles[line_id])
     else {
         panic!("lost edited line");
     };
@@ -110,13 +140,17 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     let fourth = Ifccad
         .export_ifccad_preserving(&reopened.document, &mut next)
         .unwrap();
-    let again = save_and_reopen(&mut identity, &fourth.drawing);
-    assert_eq!(ids(&again.model.entities), expected);
-    assert_eq!(identity.entity(new_id), Some(new_path));
+    let (last, again) = save_and_reopen(&mut identity, &fourth.drawing);
+    assert_eq!(paths(&last, &again.model.entities), expected);
+    assert_eq!(last.child_slot(new_path), Some(added_slot));
     assert_eq!(identity.child_slot(new_path), Some(added_slot));
     for id in existing.keys() {
         let target = initial.entity(*id).unwrap();
-        assert_eq!(identity.entity(*id), Some(target));
+        assert_eq!(last.child_slot(target), initial.child_slot(target));
+        assert!(reopened
+            .entity_handles
+            .keys()
+            .any(|local| identity.entity(*local) == Some(target)));
         assert_eq!(
             identity.child_slot(target).unwrap(),
             initial.child_slot(target).unwrap()
@@ -185,7 +219,7 @@ fn physical_import_retains_detached_attributes_without_guessing_an_attdef() {
             .into_document();
         assert_eq!(counts(&drawing), (9, 32, 8, 0), "{format}");
         let mut c = UuidContext::default();
-        let restored = save_and_reopen(&mut c, &drawing);
+        let (_, restored) = save_and_reopen(&mut c, &drawing);
         assert_eq!(counts(&restored), counts(&drawing));
     }
 }

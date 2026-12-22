@@ -7,6 +7,9 @@ mod frames;
 pub use compact::CompactCompression;
 mod issuer;
 mod order;
+mod tables;
+mod week;
+pub use week::WeekSchema;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -33,13 +36,11 @@ pub enum Error {
 }
 
 use super::{IfccadDocument, IfccadReadOptions};
-use bridge::{Links, NATIVE_ID, ROOT};
+use bridge::{Links, Numbers, ROOT};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 pub use uuid::Uuid;
-
-const PROFILE: &str = "urn:example:ifccad:uuid-blocks-7";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -83,19 +84,6 @@ impl Serialize for Node {
     }
 }
 
-// The same draft declarations travel inline in JSON and are implied by
-// the compact revision. The published 0.15 profile is unchanged.
-fn schemas() -> Value {
-    static DECLARATIONS: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
-        let mut draft: Value =
-            serde_json::from_str(include_str!("../../../schemas/drafts/ifccad-blocks.ifcx"))
-                .expect("valid IFCCAD draft");
-        assert_eq!(draft["header"]["id"], PROFILE);
-        draft["schemas"].take()
-    });
-    DECLARATIONS.clone()
-}
-
 fn key(value: &Value) -> Result<&str, Error> {
     value
         .as_str()
@@ -127,6 +115,7 @@ pub struct EntityReplacement {
 /// CAD projection and use a new context for an unrelated drawing or fresh import.
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct UuidContext {
+    schema: WeekSchema,
     drawing: Option<(u64, String)>,
     ids: BTreeMap<String, Uuid>,
     // The native CAD projection has one owner per node except the drawing.
@@ -136,6 +125,18 @@ pub struct UuidContext {
 }
 
 impl UuidContext {
+    /// Start a fresh drawing with a verified release instead of the development import.
+    pub fn with_schema(schema: WeekSchema) -> Self {
+        Self {
+            schema,
+            ..Default::default()
+        }
+    }
+
+    pub fn schema(&self) -> &WeekSchema {
+        &self.schema
+    }
+
     fn lookup(&self, domain: &str, id: u64) -> Option<Uuid> {
         self.ids
             .get(&format!(
@@ -220,7 +221,8 @@ impl UuidContext {
     /// model. Changed instance properties become explicit overrides. Refresh
     /// both objects atomically, leaving the existing pair intact on failure.
     pub fn recompose(&mut self, document: &mut IfccadDocument) -> Result<(), Error> {
-        let (context, bytes) = restore(self.project(document, &[])?)?;
+        let (file, numbers) = self.project(document, &[])?;
+        let (context, bytes) = restore(file, &self.schema, Some(numbers))?;
         let resolved = super::load_ifccad_bytes(&bytes, Default::default())?.into_document();
         *document = resolved;
         *self = context;
@@ -231,7 +233,7 @@ impl UuidContext {
         &self,
         document: &IfccadDocument,
         replacements: &[EntityReplacement],
-    ) -> Result<File, Error> {
+    ) -> Result<(File, Numbers), Error> {
         if self
             .drawing
             .as_ref()
@@ -249,11 +251,20 @@ impl UuidContext {
                 .chain(self.graph.reserved()),
         );
         let mut links = Links::new();
+        let mut numbers = Numbers::default();
+        // Issue fresh UUIDs in native number order within each domain. These
+        // numbers never form part of a path or a serialized component.
+        let mut records = Vec::with_capacity(file.data.len());
         for node in &file.data {
+            records.push((bridge::native_id(node, document.drawing_id)?, node));
+        }
+        records.sort_by_key(|(local, _)| *local);
+        for (local, node) in records {
             let id = match self.ids.get(&node.path) {
                 Some(id) => *id,
                 None => writer.issue()?,
             };
+            numbers.ids.insert(id.to_string(), local);
             links.insert(node.path.clone(), id.to_string());
         }
         let mut transfers = BTreeMap::new();
@@ -274,12 +285,14 @@ impl UuidContext {
             }
         }
         for node in &mut file.data {
-            let id = bridge::native_id(node, document.drawing_id)?;
+            if let Some(root) = node.attributes.get_mut(ROOT) {
+                numbers.extract(root);
+            }
             node.path = bridge::resolve(&links, &node.path)?;
             for (name, value) in &mut node.attributes {
                 bridge::remap(value, &links, name, "")?;
+                tables::write(name, value, &links, document.drawing_id)?;
             }
-            node.attributes.insert(NATIVE_ID.into(), json!(id));
             let original = std::mem::take(&mut node.children);
             let parent = check_uuid(&node.path)?;
             let mut attach = |child: &Value| -> Result<String, Error> {
@@ -339,11 +352,10 @@ impl UuidContext {
         if !transfers.is_empty() {
             return Err(Error::Graph("replacement target was not attached".into()));
         }
-        file.imports = json!([{"uri":PROFILE}]);
-        file.schemas = schemas();
+        file.imports = json!([{"uri":self.schema.uri()}]);
         drop(links);
         blocks::project(&mut file, &self.graph, &mut writer)?;
-        Ok(file)
+        Ok((file, numbers))
     }
 
     fn encode_as(
@@ -352,7 +364,7 @@ impl UuidContext {
         replacements: &[EntityReplacement],
         compression: Option<CompactCompression>,
     ) -> Result<Vec<u8>, Error> {
-        let file = self.project(document, replacements)?;
+        let (file, numbers) = self.project(document, replacements)?;
         let (bytes, decoded) = if let Some(mode) = compression {
             let bytes = compact::encode(&file, mode)?;
             let decoded = compact::decode(&bytes)?;
@@ -366,27 +378,30 @@ impl UuidContext {
             (bytes, decoded)
         };
         drop(file);
-        let (candidate, native) = restore(decoded)?;
+        let (candidate, native) = restore(decoded, &self.schema, Some(numbers))?;
         super::encode::verify_readback(&native, document)?;
         *self = candidate;
         Ok(bytes)
     }
 
-    /// Load either a composed binary snapshot or experimental JSON. The composition
+    /// Load a development snapshot or development IFCX JSON. The composition
     /// policy applies to JSON fragments. Both inputs require complete orders.
-    /// The released reader validates the recovered CAD document.
+    /// The released reader validates the recovered CAD document. Use
+    /// [Self::load_with_schema] for numbered releases.
     pub fn load(bytes: &[u8], options: IfccadReadOptions) -> Result<(Self, IfccadDocument), Error> {
-        let (context, native) = restore(parse(bytes, options)?)?;
+        Self::load_with_schema(bytes, options, &WeekSchema::default())
+    }
+
+    /// Open a drawing with an explicitly checked schema. Imports must match exactly.
+    pub fn load_with_schema(
+        bytes: &[u8],
+        options: IfccadReadOptions,
+        schema: &WeekSchema,
+    ) -> Result<(Self, IfccadDocument), Error> {
+        let (context, native) = restore(parse(bytes, options)?, schema, None)?;
         let document = super::load_ifccad_bytes(&native, Default::default())?.into_document();
         Ok((context, document))
     }
-}
-
-fn local_id(node: &Node) -> Result<u64, Error> {
-    node.attributes
-        .get(NATIVE_ID)
-        .and_then(Value::as_u64)
-        .ok_or_else(|| Error::Graph(format!("missing or invalid {NATIVE_ID} on {}", node.path)))
 }
 
 fn parse(bytes: &[u8], options: IfccadReadOptions) -> Result<File, Error> {
@@ -399,63 +414,81 @@ fn parse(bytes: &[u8], options: IfccadReadOptions) -> Result<File, Error> {
     )?)?)
 }
 
-fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
-    if file.imports != json!([{"uri":PROFILE}]) || file.schemas != schemas() {
-        return Err(Error::Graph(
-            "expected the experimental UUID/order profile".into(),
-        ));
+fn restore(
+    mut file: File,
+    schema: &WeekSchema,
+    numbers: Option<Numbers>,
+) -> Result<(UuidContext, Vec<u8>), Error> {
+    if file.imports != json!([{"uri":schema.uri()}]) || file.schemas != json!({}) {
+        return Err(Error::Graph(format!(
+            "expected the OpenAEC import {} and empty inline schemas",
+            schema.uri()
+        )));
     }
-    let mut roots = file
-        .data
-        .iter()
-        .filter(|node| node.attributes.contains_key(ROOT));
-    let root = roots
-        .next()
-        .ok_or_else(|| Error::Graph("missing drawing".into()))?;
-    let drawing = local_id(root)?;
-    if roots.next().is_some() {
-        return Err(Error::Graph("multiple drawing roots".into()));
-    }
-    let mut context = UuidContext {
-        drawing: Some((
-            drawing,
-            file.header["id"]
-                .as_str()
-                .ok_or_else(|| Error::Graph("missing header ID".into()))?
-                .to_owned(),
-        )),
-        ids: BTreeMap::new(),
-        ..Default::default()
-    };
+    let mut context = UuidContext::with_schema(schema.clone());
     let mut links = Links::new();
     let mut roles = Links::new();
     for n in &mut file.data {
         n.children.retain(|_, v| !v.is_null());
         for name in n.attributes.keys() {
-            if name
-                .strip_prefix("ifccad::")
-                .is_some_and(|suffix| suffix.contains("::") && !suffix.starts_with("geom::"))
-                && file.schemas.get(name).is_none()
-            {
+            if week::DEFINITIONS.get(name).is_none() {
                 return Err(Error::Graph(format!("undeclared CAD property {name}")));
             }
         }
     }
     blocks::resolve(&mut file, &mut context.graph)?;
-    let parts = bridge::graphics_parts(&file.data)?;
+    let numbers = match numbers {
+        Some(numbers) => numbers,
+        None => Numbers::allocate(&file.data)?,
+    };
+    let mut roots = file
+        .data
+        .iter_mut()
+        .filter(|n| n.attributes.contains_key(ROOT));
+    let root = roots
+        .next()
+        .ok_or_else(|| Error::Graph("missing drawing".into()))?;
+    if roots.next().is_some() {
+        return Err(Error::Graph("multiple drawing roots".into()));
+    }
+    let drawing = numbers.get(root)?;
+    let fields = root
+        .attributes
+        .get_mut(ROOT)
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| Error::Graph("invalid drawing".into()))?;
+    if fields
+        .keys()
+        .any(|k| k == "profileVersion" || k.starts_with("next"))
+    {
+        return Err(Error::Graph(
+            "legacy drawing metadata in week schema".into(),
+        ));
+    }
+    fields.extend(numbers.fields.clone());
+    context.drawing = Some((
+        drawing,
+        file.header["id"]
+            .as_str()
+            .ok_or_else(|| Error::Graph("missing header ID".into()))?
+            .to_owned(),
+    ));
+    let parts = bridge::graphics_parts(&file.data, &numbers)?;
     for node in &file.data {
         let id = check_uuid(&node.path)?;
-        let local = local_id(node)?;
         let domain = bridge::domain(node)?;
+        let local = if domain == "part" {
+            parts
+                .get(node.path.as_str())
+                .ok_or_else(|| Error::Graph("orphan graphics part".into()))?
+                .0
+        } else {
+            numbers.get(node)?
+        };
         let path = match domain {
             "graphics" => format!("/cad/d{drawing}/e{local}/graphics"),
             "part" => {
-                let &(owner, index) = parts
-                    .get(node.path.as_str())
-                    .ok_or_else(|| Error::Graph("orphan graphics part".into()))?;
-                if owner != local {
-                    return Err(Error::Graph("wrong graphics owner".into()));
-                }
+                let index = parts[node.path.as_str()].1;
                 format!("/cad/d{drawing}/e{local}/graphics/p{index}")
             }
             _ => format!("{}{local}", bridge::stem(drawing, domain)),
@@ -531,8 +564,8 @@ fn restore(mut file: File) -> Result<(UuidContext, Vec<u8>), Error> {
             )));
         }
         node.path = bridge::resolve(&links, &node.path)?;
-        node.attributes.remove(NATIVE_ID);
         for (name, value) in &mut node.attributes {
+            tables::read(name, value, &links, drawing)?;
             bridge::remap(value, &links, name, "")?;
         }
     }

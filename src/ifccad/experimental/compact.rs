@@ -2,12 +2,12 @@
 //! individually framed, optionally with a checksummed Zstd stream.
 mod ids;
 mod values;
-use super::{check_uuid, key, order, schemas, Error, File, Node, Uuid, PROFILE};
+use super::{check_uuid, key, order, Error, File, Node, Uuid};
 use minicbor::{Decoder, Encoder};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
 
-pub(super) const MAGIC: &[u8] = b"IFCSLOT\x06";
+pub(super) const MAGIC: &[u8] = b"IFCSLOT\x07";
 const RESTART: usize = 128;
 const MAX_BYTES: usize = 512 * 1024 * 1024;
 type Writer = Encoder<Vec<u8>>;
@@ -167,6 +167,7 @@ pub(super) fn encode(file: &File, mode: CompactCompression) -> Result<Vec<u8>, E
     let mut index = Writer::new(Vec::new());
     index
         .bytes(&serde_json::to_vec(&file.header)?)?
+        .bytes(&serde_json::to_vec(&file.imports)?)?
         .u32(ordinal(file.data.len())?)?
         .u32(ordinal(direct)?)?
         .u32(ordinal(ids.len() - direct)?)?
@@ -256,6 +257,7 @@ pub(super) fn decode(bytes: &[u8]) -> Result<File, Error> {
     let raw = frames.next()?;
     let mut d = Decoder::new(&raw);
     let header = serde_json::from_slice(d.bytes()?)?;
+    let imports = serde_json::from_slice(d.bytes()?)?;
     let count = d.u32()? as usize;
     if count == 0 || count > raw.len() / 2 {
         return Err(bad("invalid node count"));
@@ -407,8 +409,8 @@ pub(super) fn decode(bytes: &[u8]) -> Result<File, Error> {
     }
     Ok(File {
         header,
-        imports: json!([{"uri":PROFILE}]),
-        schemas: schemas(),
+        imports,
+        schemas: json!({}),
         data,
     })
 }
@@ -422,6 +424,8 @@ mod tests {
         let mut index = Writer::new(Vec::new());
         index
             .bytes(b"{}")
+            .unwrap()
+            .bytes(b"[]")
             .unwrap()
             .u32(1)
             .unwrap()

@@ -26,8 +26,44 @@ A successful save drops removed bindings. Failed encoding leaves the previous
 context intact. Applications that need to commit several contexts and a file
 atomically can stage updates on clones and publish them after successful I/O.
 
-The [reader and writer](../../src/ifccad/experimental/mod.rs) use a distinct
-experimental import URI. Direct nodes have canonical UUID paths.
+## OpenAEC week schema
+
+The [reader and writer](../../src/ifccad/experimental/mod.rs) target
+[ifcx-schema e676123](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/e67612399ccd177412dd59babbeab93c713672e6).
+The default development import is `urn:openaec:schema:ontwikkeling`, as in
+the [house](../../tests/fixtures/week/ifccad-huis.ifcx) and
+[block attributes](../../tests/fixtures/week/ifccad-blokattributen.ifcx)
+examples. The files have empty inline `schemas`. The drawing's own
+`header.dataVersion` is separate from the schema version.
+
+For a numbered week, supply a trusted local copy of that release's
+`openaec.ifcx`. The reader checks the version, release URL and pinned
+declarations offline. Existing releases through 2026.52.1 predate this
+profile. The selected import survives JSON and compact saves.
+
+```rust
+use ifccad::experimental::{UuidContext, WeekSchema};
+
+let schema = WeekSchema::from_ifcx(&schema_bytes)?;
+let (mut ctx, drawing) =
+    UuidContext::load_with_schema(&drawing_bytes, Default::default(), &schema)?;
+let updated = ctx.encode(&drawing)?;
+let mut other = UuidContext::with_schema(schema);
+let first_save = other.encode(&another_drawing)?;
+```
+
+The [pin](../../schemas/drafts/ifccad-week.ifcx) is a generated subset of
+`schemas/openaec.ifcx` at the revision above. Keep the header, empty imports
+and data, all 110 names starting with `ifccad::` and `usd::xformop` when
+refreshing it. Copy the two corresponding examples unchanged. The shared
+repository owns those definitions. Checking a schema does not add new CAD
+types to the 0.15 editing model. In particular the mesh and raster entities
+from [PR 45](https://github.com/OpenAEC-Foundation/ifccad/pull/45) are
+outside this branch's editing coverage. Unsupported drawings fail on open.
+
+## Identity and local handles
+
+Direct nodes have canonical UUID paths.
 An override addresses the occurrence followed by one or two child keys.
 The generated v8 UUID reserves 90 random bits for a writing session, the
 version and variant bits, and a 32-bit big-endian suffix starting at 1.
@@ -35,14 +71,31 @@ The next save allocates a fresh prefix only for new node or child identities.
 The issuer also changes prefix on overflow. Opening a file keeps its existing
 canonical non-nil UUIDs, including UUIDs issued elsewhere.
 
-For this transitional adapter each native CAD record also carries
-`ifccad::bridge::nativeId`. This integer and the 0.15 drawing watermarks
-allow reconstruction of the original CAD IDs from the file alone. They never
-serve as IFCX child keys or references. This differs from the Python proof,
-which held the mapping in memory. Parallel branches could allocate the same
-native number for different UUIDs. The reader rejects duplicate native
-identities within a domain. A future merge needs to reconcile local handles
-before reconstructing the CAD projection.
+On a fresh open the reader assigns dense local numbers per CAD domain in
+UUID order. Graphics use the owning dimension's number and the part order.
+Neither native object numbers nor allocation counters are persisted. A save
+and recompose use the live bindings for strict readback so the caller can
+keep editing the same native drawing. A fresh open can assign different
+numbers after deletion or another writing session. Rebuild any
+OpenCadDocument handle map from the reopened drawing. Compare UUIDs and
+child keys across sessions. A UUID suffix alone is never a local handle.
+
+### Drawing references in tables
+
+The [table mapping](../../src/ifccad/experimental/tables.rs) translates
+numeric CAD links to UUIDs using the same domain-specific bindings as
+other entities. A grid's `styleId` references the table style. A cell,
+row or column's `styleId` is a local cell style number. A cell value of
+kind `object` references an entity. Literal text and numeric cell values
+stay unchanged. The reader rejects missing targets, wrong target domains
+and old integer references to drawing objects.
+
+During a preserving Document session repeated exports can allocate new
+text style IDs. Each saved graph resolves its own style links even after
+renumbering. Reusing the same style UUID across consecutive exports when
+the upstream handle mapping changes requires preserving that resource
+mapping at the Document boundary. The reader does not infer a match by
+style name or appearance.
 
 ## Child keys and order
 
@@ -98,7 +151,7 @@ The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
 if last-writer-wins is inappropriate. This phase provides no automatic
-concurrent merge. The adapter uses `urn:example:ifccad:uuid-blocks-7`.
+concurrent merge.
 Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
@@ -150,8 +203,7 @@ Example with abbreviated UUIDs and irrelevant attributes omitted
   { "path":"I", "inherits":{"block":"D"},
     "attributes":{"ifccad::attributeOrder":["k2"],
       "usd::xformop":{"transform":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[40,180,0,1]]}} },
-  { "path":"I/k2", "attributes":{"ifccad::bridge::attributeId":"V",
-    "ifccad::bridge::attributeKey":"oldKey",
+  { "path":"I/k2", "attributes":{"ifccad::attribute::detachedIdentity":{"path":"V","childKey":"oldKey"},
     "ifccad::text::height":3,
     "ifccad::blockAttribute":{"fieldLength":16},
     "ifccad::text":{"layout":{"kind":"anchored"}},
@@ -160,7 +212,7 @@ Example with abbreviated UUIDs and irrelevant attributes omitted
 ```
 
 Here the tag follows A and the height stays 3. `attribute_path(V)` is
-`I/k2`. The bridge keeps V and its native ownership slot for CAD edits.
+`I/k2`. The pair reserves V and its slot for detaching the attribute.
 An embedded MText has its own node and child key on the template.
 The instance authors its concrete runs and presentation at
 `I/k2/mTextKey`. Attribute order covers the actual values, including
@@ -228,12 +280,6 @@ object denotes identity. An explicit identity matrix remains meaningful
 on an override that would otherwise inherit another frame.
 
 ### Shared text roles
-
-The [draft declarations](../../schemas/drafts/ifccad-blocks.ifcx) specify
-the changed components of the branch profile. The Rust writer includes
-these declarations in JSON. The compact reader uses the same file.
-This is a proposal for the CAD profile. It is independent of the released
-0.15 schema and has not been published in the shared OpenAEC schema.
 
 Ordinary labels, graphics parts, attribute definitions and instance values
 use the same `ifccad::text` or `ifccad::mText` component. The branch splits
@@ -319,7 +365,6 @@ line pattern UUID references a resource elsewhere in the drawing.
   {
     "path": "b88434e4-f605-86f3-9e42-0cb00000000c",
     "attributes": {
-      "ifccad::bridge::nativeId": 2,
       "ifccad::layer::color": {"rgb": [40, 100, 180]},
       "ifccad::layer::linePattern": "b88434e4-f605-86f3-9e42-0cb00000000a",
       "ifccad::layer::lineWeight": 0.25,
@@ -330,7 +375,6 @@ line pattern UUID references a resource elsewhere in the drawing.
   {
     "path": "b88434e4-f605-86f3-9e42-0cb000000021",
     "attributes": {
-      "ifccad::bridge::nativeId": 19,
       "ifccad::entity::layer": "b88434e4-f605-86f3-9e42-0cb00000000c",
       "ifccad::entity::lineWeight": {"mode": "Explicit", "value": 0.5},
       "ifccad::geom::lineSegment": {"end": [12.5, -175], "start": [0, -175]}
@@ -369,19 +413,14 @@ Visibility and the CAD attribute's invisible flag remain separate.
 The layer reference does not add a child or an inheritance link. Geometry,
 hatch and dimension records retain their existing component boundaries.
 
-### Temporary CAD bridge
+### Attribute identities and placement fidelity
 
-Five fields remain under `ifccad::bridge::`. These carry roundtrip state
-for the existing native model. They are separate from drawing semantics.
-`nativeId` reconnects numeric object IDs and allocation counters.
-`attributeId` and `attributeKey` preserve an override's independent value ID
-and ownership slot when the association is removed. `factors` retains the
-CAD decomposition of signed scales and rotation. `roundoff` retains sparse
-coordinate corrections for exact readback.
-
-The former experiment namespace is absent from both encodings. Regenerate
-earlier experimental snapshots from the native drawing. Public file
-identifiers and the published schema remain unchanged.
+`ifccad::attribute::detachedIdentity` carries both UUIDs as one opinion.
+`ifccad::transform::factors` keeps the decomposition of signed scales
+and rotation. Each item in `ifccad::transform::roundoff` has an `index`,
+a `computed` value and the `original` coordinate. Only a bitwise match of
+the recomputed component permits a correction. Regenerate earlier private
+snapshots from the native drawing. Neither encoding uses bridge attributes.
 
 ## Compact Rust snapshots
 
@@ -406,21 +445,20 @@ With the existing `ifccad-cbor-zstd` feature, use
 context. A reader built without Zstd rejects compressed snapshots.
 Released JSON, CBOR and Zstd readers and identifiers are unchanged.
 
-### Physical layout, experimental revision 6
+### Physical layout, experimental revision 7
 
-* The eight bytes `IFCSLOT\x06` are followed by compression mode 0 (plain)
+* The eight bytes `IFCSLOT\x07` are followed by compression mode 0 (plain)
   or 1 (Zstd). The first frame holds a binary index. A frame for each
   component type follows in dictionary order. Each frame has a four-byte
   little-endian stored length. Compressed frames have their own checksum.
-* The index is a CBOR sequence. It contains the JSON header as bytes, node
+* The index is a CBOR sequence. It contains the JSON header and imports as separate byte strings, node
   count, direct UUID count, edge count, concatenated 12-byte prefixes and
   the identity stream (direct UUIDs followed by authored edge keys).
   Each remaining node has a sparse address record with node ordinal,
   root ordinal, depth and one or two key ordinals. Next come a count and
   pairs of occurrence and definition ordinals, followed by type count,
   type names and one record per node. Counts are independent because
-  overrides and inheritance add no ownership edges. The binary revision
-  implies the experimental imports and schemas.
+  overrides and inheritance add no ownership edges. Inline schemas are empty.
 * The [identity codec](../../src/ifccad/experimental/compact/ids.rs) splits
   the UUID bits losslessly. Each prefix has an independent previous counter,
   initially zero. With multiple prefixes, write the zero-based prefix index

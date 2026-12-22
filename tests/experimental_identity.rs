@@ -71,7 +71,12 @@ fn paths_survive_reordering_reopening_and_another_session() {
         .unwrap()
         .entities
         .reverse();
-    assert_eq!(edited, doc);
+    let expected = ids.clone().encode(&doc).unwrap();
+    week::assert_graph(&file, &serde_json::from_slice(&expected).unwrap());
+    week::assert_graph(
+        &file,
+        &serde_json::from_slice(&current.encode(&edited).unwrap()).unwrap(),
+    );
     let mut extra = edited.model.entities.last().unwrap().clone();
     let id = edited.id_counters.allocate_entity_id().unwrap();
     extra.as_native_mut().unwrap().id = id;
@@ -83,8 +88,11 @@ fn paths_survive_reordering_reopening_and_another_session() {
     assert_eq!(created.as_u128() & 0xffff_ffff, 1);
     assert_ne!(created.as_u128() >> 32, insert.as_u128() >> 32);
     let (mut reopened, again) = UuidContext::load(&next, Default::default()).unwrap();
-    assert_eq!(reopened, current);
-    assert_eq!(again, edited);
+    assert_eq!(
+        reopened.entity(again.model.entities.last().unwrap().id()),
+        Some(created)
+    );
+    assert_eq!(reopened.child_slot(created), current.child_slot(created));
     assert_eq!(reopened.encode(&again).unwrap(), next);
     edited.model.entities.pop();
     current.encode(&edited).unwrap();
@@ -216,7 +224,7 @@ fn failed_save_preserves_the_previous_bindings() {
     node(&mut duplicate, &ids.entity(1).unwrap().to_string())["attributes"]
         ["ifccad::bridge::nativeId"] = json!(2);
     assert!(
-        matches!(load(&duplicate),Err(Error::Graph(message)) if message.contains("duplicate native identity"))
+        matches!(load(&duplicate),Err(Error::Graph(message)) if message.contains("undeclared CAD property"))
     );
     doc.model.entities.push(doc.model.entities[0].clone());
     assert!(ids.encode(&doc).is_err());
@@ -256,15 +264,13 @@ fn replacing_a_member_preserves_its_address_only_on_explicit_request() {
         .encode_compact_replacing(&doc, &[change], CompactCompression::None)
         .unwrap();
     let (binary, _) = UuidContext::load(&raw, Default::default()).unwrap();
-    assert_eq!(binary, other);
-    assert_eq!(
-        binary.child_slot(binary.entity(new_id).unwrap()),
-        Some(slot)
-    );
+    let target = other.entity(new_id).unwrap();
+    assert_eq!(binary.child_slot(target), Some(slot));
     let bytes = original.encode_replacing(&doc, &[change]).unwrap();
     let (mut saved, reopened) = UuidContext::load(&bytes, Default::default()).unwrap();
-    let target = saved.entity(new_id).unwrap();
-    assert!(saved.entity(6).is_none());
+    // Independent edits issue independent UUIDs, both retaining the requested slot.
+    let target = original.entity(new_id).unwrap();
+    assert!(saved.child_slot(previous).is_none());
     assert_ne!(target, previous);
     assert_eq!(saved.child_slot(target), Some(slot));
     let mut after = serde_json::from_slice(&bytes).unwrap();
@@ -363,11 +369,10 @@ fn compact_check(doc: &IfccadDocument, compression: CompactCompression) {
     let mut ids = UuidContext::default();
     let raw = ids.encode_compact(doc, compression).unwrap();
     let (mut again, restored) = UuidContext::load(&raw, Default::default()).unwrap();
-    assert_eq!(again, ids);
     assert_eq!(again.encode_compact(&restored, compression).unwrap(), raw);
     let json = again.encode(&restored).unwrap();
     let (parsed, as_json) = UuidContext::load(&json, Default::default()).unwrap();
-    assert_eq!(parsed, ids);
+    assert_eq!(parsed, again);
     assert_eq!(as_json, restored);
 }
 
@@ -387,7 +392,7 @@ fn compact_preserves_attributes_and_ordered_dimension_parts() {
 #[test]
 fn compact_crosses_restarts_reorders_and_keeps_mixed_prefixes() {
     let mut doc = native(NESTED);
-    let (mut context, _) = experiment(&doc);
+    let (mut context, original) = experiment(&doc);
     let initial = context.clone();
     for _ in 0..260 {
         let mut entity = doc.model.entities[0].clone();
@@ -399,8 +404,15 @@ fn compact_crosses_restarts_reorders_and_keeps_mixed_prefixes() {
         .encode_compact(&doc, CompactCompression::None)
         .unwrap();
     let (mut reopened, mut restored) = UuidContext::load(&raw, Default::default()).unwrap();
-    assert_eq!(restored, doc);
-    assert_eq!(reopened, context);
+    assert_eq!(
+        reopened
+            .encode_compact(&restored, CompactCompression::None)
+            .unwrap(),
+        raw
+    );
+    for (a, b) in doc.model.entities.iter().zip(&restored.model.entities) {
+        assert_eq!(context.entity(a.id()), reopened.entity(b.id()));
+    }
     let first = initial.entity(1).unwrap();
     assert_eq!(reopened.child_slot(first), initial.child_slot(first));
     restored.model.entities.reverse();
@@ -408,7 +420,10 @@ fn compact_crosses_restarts_reorders_and_keeps_mixed_prefixes() {
     reopened
         .encode_compact(&restored, CompactCompression::None)
         .unwrap();
-    assert_eq!(reopened, initial);
+    week::assert_graph(
+        &original,
+        &serde_json::from_slice(&reopened.encode(&restored).unwrap()).unwrap(),
+    );
 }
 
 #[test]
@@ -694,9 +709,10 @@ fn payload_recovers_identity_without_a_marker() {
     assert!(!bytes
         .windows(OLD_PLACED.len())
         .any(|w| w == OLD_PLACED.as_bytes()));
-    assert_eq!(
-        UuidContext::load(&bytes, Default::default()).unwrap().1,
-        doc
+    let (mut current, reopened) = UuidContext::load(&bytes, Default::default()).unwrap();
+    week::assert_graph(
+        &g,
+        &serde_json::from_slice(&current.encode(&reopened).unwrap()).unwrap(),
     );
     let p = ids.entity(1).unwrap().to_string();
     node(&mut g, &p)["attributes"][OP] =
@@ -748,3 +764,6 @@ mod shared_text;
 
 #[path = "support/experimental_presentation.rs"]
 mod presentation;
+
+#[path = "support/experimental_week.rs"]
+mod week;
