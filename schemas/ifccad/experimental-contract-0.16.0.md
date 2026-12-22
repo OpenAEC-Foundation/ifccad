@@ -13,7 +13,10 @@ unknown fields and malformed present values remain invalid. Placement/axis and
 spatial-vertex requirements are unchanged. Existing fully expanded input remains
 valid; older experimental readers can reject new compact output.
 
-The ordinary IFCX module describes the available field shapes. The normative
+The ordinary IFCX module describes the available field shapes. IFCX has no
+unions, so it lists the discriminator as an Enum and the fields of every variant
+as optional. It omits a field whose type depends on the variant, such as the
+`value` of a table cell. The normative
 [profile rules](profile-rules-0.16.0.md) identify additional local-value, graph and
 domain obligations for all current attribute families. The bundled offline reader
 uses [JSON Schema supplements](supplemental-values-0.16.0.schema.json) at consumed
