@@ -269,8 +269,10 @@ impl Numbers {
         for name in COUNTERS {
             out.fields.insert((*name).into(), Value::from(next));
         }
-        out.fields
-            .insert("profileVersion".into(), Value::from("0.15.0"));
+        out.fields.insert(
+            "profileVersion".into(),
+            Value::from(crate::ifccad::profile::PROFILE_VERSION),
+        );
         // Graphics and their ordered parts share the owning dimension's number.
         for n in nodes
             .iter()

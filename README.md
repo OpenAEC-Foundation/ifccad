@@ -9,8 +9,8 @@ reads and writes standalone files, and exchanges supported content with DXF/DWG
 with conversion messages and explicit coverage limits.
 
 The profile and its encodings are still experimental, not a published standard.
-During alpha, later releases may be unable to open earlier IFCCAD files;
-backward compatibility and migration are not guaranteed. See the
+Later releases open files from profile 0.15.0 onwards; earlier alpha files need the
+release that wrote them. See the
 [alpha compatibility policy](docs/alpha-compatibility.md) and
 [release/version policy](docs/releases.md). The current native source alpha is
 [2026.48.0](https://github.com/OpenAEC-Foundation/ifccad/releases/tag/v2026.48.0).
@@ -54,8 +54,12 @@ Release 2026.50.0 expands XREF placement to
 signed nonuniform XYZ scales, oblique owner frames and Paper/local-block
 ownership in profile 0.14.0 and CBOR 14. It includes shared SHX/font, CTB/STB and
 table-file sources and [instance clips](docs/instance-clips.md).
-The development profile 0.15.0 / CBOR 15 adds direct Model IFC XREFs with a
-stored view recipe, accepted comparison packet and line anchors for dimensions.
+Release 2026.51.0 adds direct Model IFC XREFs with a stored view recipe,
+accepted comparison packet and line anchors for dimensions in profile 0.15.0 and
+CBOR 15. See the [release notes](docs/releases/2026.51.0.md).
+The development profile 0.16.0 / CBOR 16 keeps everything else in an IFCX file:
+foreign nodes, attributes, schemas and imports return on saving. It also adds
+native meshes and raster images.
 See the [external-source contract](docs/external-sources.md).
 Release 2026.46.1 adds native tables and shared MLINE preservation in profile
 0.10.0 and CBOR mapping 10. See the [release notes](docs/releases/2026.46.1.md).
@@ -72,8 +76,7 @@ Rust module `ifccad::experimental`. Call
 `context.encode(&drawing)` on save to retain UUIDs and
 [additional IFCX content](docs/experiments/uuid-drawing-context.md#additional-content-in-one-json-file)
 across edits. Read and edit that content through `drawing.ifcx`. Keep the
-context for identity bindings and fragment history. Drawings with
-additional content currently require this JSON adapter. A fresh
+context for identity bindings and fragment history. A fresh
 import starts with a new context. The API is provisional and requires no
 Cargo feature. The ordinary reader and writer, CLI and Explorer keep their
 existing file format and dependency pins.
@@ -217,7 +220,7 @@ cargo run -p viewer -- export-ifccad examples/ifccad/house.ifcx dxf
 CAD input defaults to IFCCAD. `--drawing-format ifccad` remains accepted;
 `--drawing-format ocdraw` reports `OCDRAW_PARKED` before reading the input.
 See the [IFCCAD lifecycle and API conventions](docs/experiments/ifccad-document-lifecycle.md),
-[experimental contract](schemas/ifccad/experimental-contract-0.15.0.md) and
+[experimental contract](schemas/ifccad/experimental-contract-0.16.0.md) and
 [CBOR experiment](docs/experiments/ifccad-cbor.md).
 
 ## Verification

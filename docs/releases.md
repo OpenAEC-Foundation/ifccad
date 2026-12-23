@@ -1,9 +1,8 @@
 # IFCCAD alpha releases and file versions
 
 The [alpha compatibility policy](alpha-compatibility.md) applies to every
-release. A public application integration does not promise that files saved
-today will open weeks later. Old readers and automatic or manual migrations
-are optional. Reassess this when the format is more complete and mature.
+release: files from profile 0.15.0 / CBOR 15 onwards open in every later release,
+earlier ones need the release that wrote them.
 
 ## Software numbering
 
@@ -62,8 +61,8 @@ constitute that publication. For development after a published contract:
   restore the unchanged contract need no file-version change.
 - A normative CBOR change, including a changed embedded logical profile, advances
   its integer mapping revision. Update the single active mapping, codec and
-  `conformance/next` together. Historical mappings/readers need not remain in
-  the active tree; the previous release tag retains its exact sources.
+  `conformance/next` together. The reader keeps accepting the revisions named
+  in the compatibility policy; the previous release tag retains its exact sources.
 - A changed Zstd framing/acceptance contract advances its documented transport
   revision **and the inner CBOR mapping revision**, so changed acceptance is
   identifiable on wire. Compression-level tuning and dependency upgrades that
@@ -144,10 +143,8 @@ Update the downstream pins together when the changes are available.
 Use it only for an authorized deployment. Ordinary pushes leave the production
 site on the previously deployed build.
 
-Readers may reject unsupported identifiers; no fallback reader or migration is
-required. A software/API fix alone advances only the software number. A new
-feature can preserve existing files, but this creates no general compatibility
-guarantee. Numbered released conformance collections remain immutable. Develop
+Readers reject identifiers they do not support. A software/API fix alone advances
+only the software number. Numbered released conformance collections remain immutable. Develop
 in `conformance/next`; tagged alpha snapshots identify this evolving corpus
 without claiming that historical `conformance/1.0.0` is an IFCCAD stable release.
 

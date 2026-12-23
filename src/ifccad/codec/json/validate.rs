@@ -443,29 +443,20 @@ pub(crate) fn project(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         })
         .and_then(|node| node["path"].as_str())
         .unwrap_or("/");
-    project_inner(raw)
+    super::content::separate(raw)
+        .and_then(|(cad, content)| project_inner(&cad, content))
         .map_err(|report| crate::ifccad::diagnostics::context(report, "IFCCAD-WIRE-004", owner))
 }
 
-fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
+fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, IfccadReport> {
     let imports = raw
         .get("imports")
         .and_then(Value::as_array)
         .ok_or_else(|| problem("IFCX imports must be an array"))?;
-    let imported_profile = imports
-        .iter()
-        .any(|item| item.get("uri").and_then(Value::as_str) == Some(PROFILE_URI));
     let schemas = raw
         .get("schemas")
         .and_then(Value::as_object)
         .ok_or_else(|| problem("IFCX schemas must be an object"))?;
-    let profile_module: Value = serde_json::from_str(include_str!(
-        "../../../../schemas/ifccad/ifccad-profile-0.15.0.ifcx"
-    ))
-    .map_err(|e| problem(format!("invalid built-in CAD schema module: {e}")))?;
-    let known = profile_module["schemas"]
-        .as_object()
-        .expect("built-in schema module has schemas");
     for node in raw["data"]
         .as_array()
         .ok_or_else(|| problem("IFCX data must be an array"))?
@@ -486,18 +477,15 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
                 ));
             }
             for key in attributes.keys().filter(|key| key.starts_with("ifccad::")) {
-                if let Some(expected) = known.get(key) {
-                    if schemas.get(key).is_some_and(|actual| actual != expected)
-                        || (schemas.get(key).is_none() && !imported_profile)
-                    {
-                        return Err(crate::ifccad::diagnostics::failure(
-                            "IFCCAD-WIRE-001",
-                            &format!("/schemas/{key}"),
-                            "missing or changed CAD schema",
-                        ));
-                    }
-                } else {
+                if !profile::defines(key) {
                     return Err(problem(format!("unsupported CAD profile attribute {key}")));
+                }
+                if !profile::is_declared(key, imports, schemas) {
+                    return Err(crate::ifccad::diagnostics::failure(
+                        "IFCCAD-WIRE-001",
+                        &format!("/schemas/{key}"),
+                        "missing or changed CAD schema",
+                    ));
                 }
             }
         }
@@ -531,7 +519,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
     let drawing_id = numbered(drawing_path, "/cad/d")?;
     let prefix = drawing_prefix(drawing_id);
     let drawing: DrawingValue = required(drawing_node, "ifccad::drawing")?;
-    if drawing.profile_version != "0.15.0" {
+    if !profile::is_version(&drawing.profile_version) {
         return Err(crate::ifccad::diagnostics::failure(
             "IFCCAD-WIRE-001",
             &format!("{drawing_path}/ifccad::drawing/profileVersion"),
@@ -653,7 +641,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         None if text_styles.is_empty() => 1,
         None => return Err(problem("text styles require nextTextStyleId")),
     };
-    text_styles.sort_by_key(|style| style.id);
     let mut line_patterns = Vec::new();
     for (path, node) in &nodes {
         if let Some(value) = attr(node, "ifccad::linePattern") {
@@ -774,7 +761,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
             dimension_styles.push(super::dimension_style::decode_style(v, id, &prefix, path)?);
         }
     }
-    dimension_styles.sort_by_key(|s| s.id);
     let mut multi_leader_paths = BTreeMap::new();
     let mut multi_leader_styles = Vec::new();
     for (path, node) in &nodes {
@@ -796,7 +782,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
             multi_leader_styles.push(super::leader_graph::read_style(value, id, &prefix, path)?);
         }
     }
-    multi_leader_styles.sort_by_key(|style| style.id);
     let mut table_resource_paths = BTreeSet::new();
     let table_styles =
         table_resource_nodes(&nodes, &prefix, "tableStyle", &mut table_resource_paths)?
@@ -988,7 +973,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
             entities: parse_owner(&path)?,
         });
     }
-    paper_layouts.sort_by_key(|layout| layout.tab_index);
     let mut blocks = Vec::new();
     for (path, id) in &block_paths {
         let node = nodes[path];
@@ -1093,8 +1077,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         }) {
             return Err(problem("unowned preservation record"));
         }
-        // Collection membership is unordered; match the encoder's numeric ID order.
-        records.sort_by_key(|record| record.id.0);
         Some(IfccadPreservation {
             version: collection.version,
             sources: collection.sources,
@@ -1121,7 +1103,6 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         _ => return Err(problem("preservation requires allocation watermark")),
     };
     let mut document = IfccadDocument {
-        ifcx: Default::default(),
         instance_clip_frame: drawing.instance_clip_frame,
         table_data_links,
         data_tables,
@@ -1185,10 +1166,12 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         model,
         paper_layouts,
         blocks,
+        ifcx,
     };
     super::workspace::decode_document(raw, &mut document)?;
     super::annotation::decode_scales(raw, &mut document)?;
     super::annotation::decode_views(raw, &mut document)?;
+    document.sort_by_id();
     validate_ifccad_document(&document)?;
     Ok(document)
 }
@@ -1215,6 +1198,7 @@ pub(super) fn decode_payload(
         "ifccad::multiLeader",
         "ifccad::tolerance",
         "ifccad::xref",
+        "ifccad::image",
         "ifccad::table",
     ]);
     let present: Vec<_> = payloads
@@ -1235,6 +1219,10 @@ pub(super) fn decode_payload(
     }
     let mut kind = match *present[0] {
         "ifccad::xref" => super::external_sources::decode_xref(attrs, prefix, path)?,
+        "ifccad::image" => {
+            super::supplemental::validate_value("ifccad::image", &attrs["ifccad::image"], path)?;
+            super::image::decode(attrs, prefix, path)?
+        }
         "ifccad::table" => {
             let placement = super::geometry::decode(
                 attrs

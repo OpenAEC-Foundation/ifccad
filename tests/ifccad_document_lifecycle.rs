@@ -352,7 +352,7 @@ fn typed_document_encoding_keeps_history_and_supported_semantics() {
 }
 
 #[test]
-fn cad_profile_encoding_does_not_claim_source_graph_writeback() {
+fn edited_drawing_keeps_other_ifcx_content() {
     let bytes = foreign_source();
     let (source, mut document) = load_ifccad_bytes(&bytes, Default::default())
         .unwrap()
@@ -361,17 +361,111 @@ fn cad_profile_encoding_does_not_claim_source_graph_writeback() {
     let encoded = encode_ifccad_document(&document).unwrap();
     let rebuilt = load_ifccad_bytes(encoded.bytes(), Default::default()).unwrap();
     assert_eq!(rebuilt.document(), &document);
-    assert!(!rebuilt.graph().composed_ifcx()["data"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|n| n["path"] == "foreign"));
-    assert_eq!(
-        rebuilt.graph().composed_ifcx()["imports"]
+    let composed = rebuilt.graph().composed_ifcx();
+    let node = |path: &str| {
+        composed["data"]
             .as_array()
             .unwrap()
-            .len(),
-        1
+            .iter()
+            .find(|n| n["path"] == path)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        node("foreign")["attributes"]["example::counter"],
+        9007199254740993_u64
     );
+    assert_eq!(node("foreign")["children"]["drawing"], "/cad/d1");
+    assert_eq!(
+        node("/cad/d1/e1")["attributes"]["example::note"],
+        "authored fragment"
+    );
+    assert!(composed["imports"]
+        .as_array()
+        .unwrap()
+        .contains(&json!({"uri":"urn:example:foreign"})));
+    assert_eq!(composed["schemas"]["example::note"]["dataType"], "String");
     assert_eq!(source.source_bytes(), bytes);
+}
+
+#[test]
+fn every_cad_node_takes_content_of_another_schema() {
+    let gallery = include_bytes!("../tests/fixtures/ifccad/dimension-kinds-gallery.ifcx");
+    let mut drawing = load_ifccad_bytes(gallery, Default::default())
+        .unwrap()
+        .into_document();
+    let id = drawing
+        .id_counters
+        .allocate_multi_leader_style_id()
+        .unwrap();
+    drawing
+        .multi_leader_styles
+        .push(IfccadMultiLeaderStyle::new(id, "Leader"));
+    let encoded = encode_ifccad_document(&drawing).unwrap();
+    let mut file: Value = serde_json::from_slice(encoded.bytes()).unwrap();
+    let nodes = file["data"].as_array_mut().unwrap();
+    for node in nodes.iter_mut() {
+        let note = node["path"].clone();
+        node["attributes"]["example::note"] = note;
+        node["children"]["example"] = json!("example");
+    }
+    nodes.push(json!({"path":"example","attributes":{"example::note":"shared"}}));
+    let count = nodes.len();
+    let bytes = serde_json::to_vec(&file).unwrap();
+    let read = load_ifccad_bytes(&bytes, Default::default())
+        .unwrap()
+        .into_document();
+    assert_eq!(read.ifcx.nodes.len(), count);
+    let written = encode_ifccad_document(&read).unwrap();
+    assert_eq!(
+        load_ifccad_bytes(written.bytes(), Default::default())
+            .unwrap()
+            .document(),
+        &read
+    );
+}
+
+/// A link on a CAD object that the drawing is not made of stays with whoever
+/// added it, also with a number for a name or another CAD object as target.
+#[test]
+fn links_added_to_cad_nodes_return_whatever_their_name_and_target() {
+    let hello = include_bytes!("../tests/fixtures/ifccad/hello-cad.ifcx");
+    let source: Value = serde_json::from_slice(hello).unwrap();
+    let paths = |attribute: &str| -> Vec<String> {
+        let nodes = source["data"].as_array().unwrap().iter();
+        nodes
+            .filter(|n| n["attributes"].get(attribute).is_some())
+            .map(|n| n["path"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let entities = paths("ifccad::entity");
+    let links = json!({"75": "external", "extra": entities[1], "named": "offline"});
+    let mut file = source.clone();
+    let nodes = file["data"].as_array_mut().unwrap();
+    for path in [&entities[0], &paths("ifccad::layer")[0]] {
+        nodes.push(json!({"path": path, "children": links}));
+    }
+    for path in [&paths("ifccad::layout")[0], &paths("ifccad::drawing")[0]] {
+        nodes.push(json!({"path": path, "children": {"extra": entities[1]}}));
+    }
+    let read = |bytes: &[u8]| {
+        load_ifccad_bytes(bytes, Default::default())
+            .unwrap()
+            .into_document()
+    };
+    let drawing = read(&serde_json::to_vec(&file).unwrap());
+    let kept = |path: &str| json!(drawing.ifcx.nodes[path].children);
+    assert_eq!(kept(&entities[0]), links);
+    assert_eq!(kept(&paths("ifccad::layer")[0]), links);
+    let extra = json!({"extra": entities[1]});
+    assert_eq!(kept(&paths("ifccad::layout")[0]), extra);
+    assert_eq!(kept(&paths("ifccad::drawing")[0]), extra);
+    let written = encode_ifccad_document(&drawing).unwrap();
+    assert_eq!(read(written.bytes()).ifcx, drawing.ifcx);
+
+    let layer = &paths("ifccad::layer")[0];
+    let second_name = json!({"path": paths("ifccad::drawing")[0], "children": {"extra": layer}});
+    file["data"].as_array_mut().unwrap().push(second_name);
+    let bytes = serde_json::to_vec(&file).unwrap();
+    assert!(load_ifccad_bytes(&bytes, Default::default()).is_err());
 }

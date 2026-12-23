@@ -69,6 +69,7 @@ impl CborValue for IfccadExternalSourceContent {
             (6, "Stb"),
             (7, "DataFile"),
             (8, "Ifc"),
+            (9, "Image"),
         ]
     }
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
@@ -87,6 +88,7 @@ impl CborValue for IfccadExternalSourceContent {
             Self::Ctb { .. } => Some(5),
             Self::Stb { .. } => Some(6),
             Self::DataFile {} => Some(7),
+            Self::Image {} => Some(9),
             _ => None,
         };
         if let Some(code) = file_code {
@@ -121,7 +123,8 @@ impl CborValue for IfccadExternalSourceContent {
             | Self::Font {}
             | Self::Ctb { .. }
             | Self::Stb { .. }
-            | Self::DataFile {} => unreachable!("file resources encoded above"),
+            | Self::DataFile {}
+            | Self::Image {} => unreachable!("file resources encoded above"),
         };
         w.map(2)?;
         w.u64(0)?;
@@ -143,7 +146,7 @@ impl CborValue for IfccadExternalSourceContent {
     fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
         let mut f = RecordFields::new(r, &[(0, "kind"), (1, "body")])?;
         let code: u64 = f.take(0, None)?;
-        if code > 8 {
+        if code > 9 {
             return Err(r.error("unknown external source format"));
         }
         let body = f.span(1)?;
@@ -175,6 +178,7 @@ impl CborValue for IfccadExternalSourceContent {
                 5 => Self::Ctb { sha256 },
                 6 => Self::Stb { sha256 },
                 7 => Self::DataFile {},
+                9 => Self::Image {},
                 _ => unreachable!(),
             });
         }

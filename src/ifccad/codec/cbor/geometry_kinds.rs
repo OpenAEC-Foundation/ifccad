@@ -41,6 +41,8 @@ impl CborValue for IfccadEntityKind {
             (20, "Spline"),
             (21, "Table"),
             (22, "Xref"),
+            (23, "Mesh"),
+            (24, "Image"),
         ]
     }
     fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
@@ -225,6 +227,8 @@ impl CborValue for IfccadEntityKind {
             (Self::Spline(a), Self::Spline(b)) => a.exact(b),
             (Self::Table(a), Self::Table(b)) => a.exact(b),
             (Self::Xref(a), Self::Xref(b)) => a.exact(b),
+            (Self::Mesh(a), Self::Mesh(b)) => a.exact(b),
+            (Self::Image(a), Self::Image(b)) => a.exact(b),
             (
                 Self::BlockInstance {
                     definition_id,
@@ -282,6 +286,8 @@ impl IfccadEntityKind {
             Self::Spline(_) => 20,
             Self::Table(_) => 21,
             Self::Xref(_) => 22,
+            Self::Mesh(_) => 23,
+            Self::Image(_) => 24,
             Self::BlockInstance { .. } => 8,
             Self::Viewport(..) => 9,
             Self::Text(..) => 10,
@@ -300,6 +306,8 @@ impl IfccadEntityKind {
             Self::Spline(value) => encode_boxed_body(value, w),
             Self::Table(value) => encode_boxed_body(value, w),
             Self::Xref(value) => encode_boxed_body(value, w),
+            Self::Mesh(value) => encode_boxed_body(value, w),
+            Self::Image(value) => encode_boxed_body(value, w),
             Self::AttributeDefinition(v) => {
                 w.map(1)?;
                 w.u64(0)?;
@@ -887,6 +895,8 @@ impl IfccadEntityKind {
             20 => Ok(Self::Spline(decode_boxed_body(r)?)),
             21 => Ok(Self::Table(decode_boxed_body(r)?)),
             22 => Ok(Self::Xref(decode_boxed_body(r)?)),
+            23 => Ok(Self::Mesh(decode_boxed_body(r)?)),
+            24 => Ok(Self::Image(decode_boxed_body(r)?)),
             _ => Err(r.error("unknown entity kind")),
         }
     }

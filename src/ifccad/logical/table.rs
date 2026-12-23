@@ -738,37 +738,52 @@ pub(super) fn validate_styles(document: &IfccadDocument) -> Result<(), IfccadRep
     let mut ids = BTreeSet::new();
     let mut names = BTreeSet::new();
     for style in &document.table_styles {
-        let path = format!("/cad/d{}/tableStyle/{}", document.drawing_id, style.id.0);
-        let settings = &style.settings;
-        if style.id.0 == 0
-            || !ids.insert(style.id)
-            || settings.name.trim().is_empty()
-            || !names.insert(settings.name.to_lowercase())
-        {
+        if !ids.insert(style.id) || !names.insert(style.settings.name.to_lowercase()) {
             return Err(table_error(
-                &path,
+                &style_path(document, style),
                 "invalid or duplicate table style ID or name",
             ));
         }
-        if let Some(margins) = &settings.margins {
-            margins.validate_at(&path)?;
+        validate_ifccad_table_style(document, style)?;
+    }
+    Ok(())
+}
+
+fn style_path(document: &IfccadDocument, style: &IfccadTableStyle) -> String {
+    format!("/cad/d{}/tableStyle/{}", document.drawing_id, style.id.0)
+}
+
+/// Whether `document` can hold `style`, apart from the styles it already has.
+pub fn validate_ifccad_table_style(
+    document: &IfccadDocument,
+    style: &IfccadTableStyle,
+) -> Result<(), IfccadReport> {
+    let path = style_path(document, style);
+    let settings = &style.settings;
+    if style.id.0 == 0 || settings.name.trim().is_empty() {
+        return Err(table_error(
+            &path,
+            "invalid or duplicate table style ID or name",
+        ));
+    }
+    if let Some(margins) = &settings.margins {
+        margins.validate_at(&path)?;
+    }
+    let mut cell_ids = BTreeSet::new();
+    let mut cell_names = BTreeSet::new();
+    let mut roles = BTreeSet::new();
+    for cell in settings.base_style.iter().chain(&settings.cell_styles) {
+        if !cell_ids.insert(cell.id)
+            || cell.name.trim().is_empty()
+            || !cell_names.insert(cell.name.to_lowercase())
+            || cell.role.is_some_and(|role| !roles.insert(role))
+        {
+            return Err(table_error(&path, "invalid or duplicate named cell style"));
         }
-        let mut cell_ids = BTreeSet::new();
-        let mut cell_names = BTreeSet::new();
-        let mut roles = BTreeSet::new();
-        for cell in settings.base_style.iter().chain(&settings.cell_styles) {
-            if !cell_ids.insert(cell.id)
-                || cell.name.trim().is_empty()
-                || !cell_names.insert(cell.name.to_lowercase())
-                || cell.role.is_some_and(|role| !roles.insert(role))
-            {
-                return Err(table_error(&path, "invalid or duplicate named cell style"));
-            }
-            cell.format.validate_at(document, &path)?;
-        }
-        if let Some(template) = &settings.template {
-            template.validate_at(document, Some(style.id), &format!("{path}/template"))?;
-        }
+        cell.format.validate_at(document, &path)?;
+    }
+    if let Some(template) = &settings.template {
+        template.validate_at(document, Some(style.id), &format!("{path}/template"))?;
     }
     Ok(())
 }

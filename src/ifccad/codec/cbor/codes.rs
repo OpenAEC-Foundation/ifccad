@@ -1,6 +1,6 @@
 //! Contract checks for explicit revision-1 mapping declarations.
 #[cfg(test)]
-pub(super) const MAPPING: &str = include_str!("../../../../schemas/ifccad/cbor-mapping-15.json");
+pub(super) const MAPPING: &str = include_str!("../../../../schemas/ifccad/cbor-mapping-16.json");
 #[cfg(test)]
 mod tests {
     use super::super::*;
@@ -30,6 +30,10 @@ mod tests {
         let r: serde_json::Value = serde_json::from_str(super::MAPPING).unwrap();
         check::<IfccadExternalSource>(&r, "IfccadExternalSource");
         check::<IfccadXref>(&r, "IfccadXref");
+        check::<IfccadMesh>(&r, "IfccadMesh");
+        check::<IfccadMeshCrease>(&r, "IfccadMeshCrease");
+        check::<IfccadImage>(&r, "IfccadImage");
+        check::<IfccadImageClip>(&r, "IfccadImageClip");
         check::<IfccadIfcView>(&r, "IfccadIfcView");
         check::<IfccadIfcXrefDefinition>(&r, "IfccadIfcXrefDefinition");
         check::<IfccadIfcContinuity>(&r, "IfccadIfcContinuity");

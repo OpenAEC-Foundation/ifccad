@@ -32,6 +32,7 @@ mod presentation;
 mod preservation;
 mod record;
 mod spline;
+mod surfaces;
 mod table;
 mod text;
 mod text_columns;
@@ -55,7 +56,7 @@ pub(crate) fn encode_bytes(
     w.u64(0)?;
     w.str("IFCCAD-CBOR")?;
     w.u64(1)?;
-    w.u64(15)?;
+    w.u64(u64::from(*profile::MAPPING_REVISIONS.end()))?;
     w.u64(2)?;
     document.encode(&mut w)?;
     w.finish()
@@ -75,10 +76,10 @@ pub(crate) fn decode_bytes(
         return Err(r.error("incorrect format identifier"));
     }
     let revision: u32 = fields.take(1, None)?;
-    if revision != 15 {
+    if !profile::MAPPING_REVISIONS.contains(&revision) {
         return Err(IfccadCborReadError::UnsupportedRevision {
             found: revision,
-            supported: 15,
+            supported: *profile::MAPPING_REVISIONS.end(),
         });
     }
     let document = fields.take(2, None)?;
@@ -145,7 +146,7 @@ mod tests {
     #[test]
     fn registry_remains_explicit() {
         let registry: serde_json::Value = serde_json::from_str(codes::MAPPING).unwrap();
-        assert_eq!(registry["mappingRevision"], 15);
+        assert_eq!(registry["mappingRevision"], 16);
     }
     #[test]
     fn unregistered_dimension_definitions_are_rejected() {

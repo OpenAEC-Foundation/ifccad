@@ -4,8 +4,9 @@
 //! IFCX composition, nodes, schema imports and CAD attributes stay in this module.
 //!
 //! The native reader returns a CAD projection and a [`LoadedIfccadGraph`] with
-//! the complete immutable source. The [`experimental::UuidContext`] JSON
-//! adapter keeps additional editable content in [`IfccadDocument::ifcx`].
+//! the complete immutable source. [`IfccadDocument::ifcx`] keeps the additional
+//! content of the file editable. Content bound to persistent UUIDs is saved with
+//! the JSON adapter [`experimental::UuidContext`].
 //!
 //! ```
 //! use ifccad::{load_ifccad_bytes, validate_ifccad_document,
@@ -49,10 +50,10 @@ pub use drawing::*;
 mod encode;
 pub mod experimental;
 mod logical;
+mod profile;
 mod read;
 mod source;
 mod storage;
-pub(crate) const PROFILE_URI: &str = "urn:example:ifccad:0.15.0";
 pub use encode::{encode_ifccad_cbor_document, IfccadCborEncodeError};
 #[cfg(feature = "ifccad-cbor-zstd")]
 pub use encode::{
@@ -60,6 +61,7 @@ pub use encode::{
 };
 pub use encode::{encode_ifccad_document, IfccadEncodeError};
 pub use logical::*;
+pub(crate) use profile::PROFILE_URI;
 pub use read::{load_ifccad_bytes, IfccadReadError, IfccadReadOptions, ValidatedIfccad};
 pub use read::{
     load_ifccad_cbor_bytes, IfccadCborReadError, IfccadCborReadLimits, IfccadCborReadOptions,

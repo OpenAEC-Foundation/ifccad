@@ -8,7 +8,7 @@
   },
   "imports": [
     {
-      "uri": "urn:example:ifccad:0.15.0"
+      "uri": "urn:example:ifccad:0.16.0"
     }
   ],
   "schemas": {},
@@ -38,6 +38,7 @@
         "textStyle0": "/cad/d1/textStyle/0"
       },
       "attributes": {
+        "example::id": "explorer-house-ground-floor",
         "ifccad::drawing": {
           "attributeVisibility": "Normal",
           "lengthUnit": "mm",
@@ -58,7 +59,7 @@
           "nextMultiLeaderStyleId": 1,
           "nextTextStyleId": 1,
           "nextUcsId": 1,
-          "profileVersion": "0.15.0"
+          "profileVersion": "0.16.0"
         },
         "ifccad::drawingWorkspace": {
           "activeLayout": "/cad/d1/layout/1",

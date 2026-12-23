@@ -22,8 +22,10 @@ The [adapter guide](../experiments/uuid-drawing-context.md#additional-content-in
 describes the boundary and save errors. The [regressions](../../tests/support/experimental_content.rs)
 exercise the two child cases below in drawings with UUIDs, fresh CAD handles,
 empty targets, edits, block occurrences and unsupported saves. The observations
-below still apply to the pinned PRs. The Document roundtrip and independent
-files remain separate follow-ups.
+below apply to the pinned PR revisions. The native reader and writer of
+profile 0.16 have since adopted the same split by owner, which resolves the
+first of the three cases. The Document roundtrip and independent files remain
+separate follow-ups.
 
 The current Document pin needs the
 [resource initializer patch](../../patches/opencaddocument-ifcx-content/README.md)

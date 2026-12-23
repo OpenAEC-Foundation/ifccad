@@ -248,26 +248,27 @@ fn document_owns_extra_content_and_is_the_only_source_for_saves() {
 }
 
 #[test]
-fn direct_content_edits_are_validated_and_unsupported_writers_refuse_loss() {
+fn direct_content_edits_are_validated_and_writers_keep_or_refuse_them() {
     let mut doc = native(HELLO);
     assert!(doc.ifcx.is_empty());
     let (mut context, _) = experiment(&doc);
     doc.ifcx.nodes.entry("external".into()).or_default();
-    assert!(ifccad::encode_ifccad_document(&doc).is_err());
-    assert!(ifccad::encode_ifccad_cbor_document(&doc).is_err());
-    #[cfg(feature = "ifccad-cbor-zstd")]
-    assert!(ifccad::encode_ifccad_cbor_zstd_document(&doc, Default::default()).is_err());
+    let json = ifccad::encode_ifccad_document(&doc).unwrap();
+    assert_eq!(native(json.bytes()).ifcx, doc.ifcx);
+    let cbor = ifccad::encode_ifccad_cbor_document(&doc).unwrap();
+    let cbor = ifccad::load_ifccad_cbor_bytes(cbor.bytes(), Default::default()).unwrap();
+    assert_eq!(cbor.document().ifcx, doc.ifcx);
     assert!(context
         .encode_compact(&doc, CompactCompression::None)
         .is_err());
     let bytes = context.encode(&doc).unwrap();
-    assert_eq!(
-        UuidContext::load(&bytes, Default::default())
-            .unwrap()
-            .1
-            .ifcx,
-        doc.ifcx
-    );
+    let (_, bound) = UuidContext::load(&bytes, Default::default()).unwrap();
+    assert_eq!(bound.ifcx, doc.ifcx);
+    // Its paths are UUIDs, which the ordinary formats do not write.
+    assert!(ifccad::encode_ifccad_document(&bound).is_err());
+    assert!(ifccad::encode_ifccad_cbor_document(&bound).is_err());
+    #[cfg(feature = "ifccad-cbor-zstd")]
+    assert!(ifccad::encode_ifccad_cbor_zstd_document(&bound, Default::default()).is_err());
     let before = context.clone();
     doc.ifcx.header.insert("id".into(), json!("shadow"));
     assert!(ifccad::validate_ifccad_document(&doc).is_err());
