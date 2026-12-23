@@ -46,6 +46,7 @@ mod diagnostics;
 mod drawing;
 pub use drawing::*;
 mod encode;
+pub mod experimental;
 mod logical;
 mod profile;
 mod read;

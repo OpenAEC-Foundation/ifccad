@@ -1131,6 +1131,7 @@ fn project_inner(raw: &Value, ifcx: IfcxContent) -> Result<IfccadDocument, Ifcca
         header,
         drawing_id,
         id_counters: IfccadIdCounters {
+            allocation: Default::default(),
             next_table_data_link_id: drawing.next_table_data_link_id,
             next_data_table_id: drawing.next_data_table_id,
             next_table_style_id: drawing.next_table_style_id,

@@ -6,7 +6,7 @@ record!(IfccadHeader;
 2 => author: String = None,
 3 => timestamp: String = None,
 );
-record!(IfccadIdCounters;
+record!(IfccadIdCounters; session(allocation);
 0 => next_entity_id: u64 = None,
 1 => next_layer_id: u64 = None,
 2 => next_layout_id: u64 = None,

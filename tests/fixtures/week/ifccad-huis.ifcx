@@ -1,0 +1,6431 @@
+{
+  "header": {
+    "author": "OpenAEC",
+    "dataVersion": "0.1.0",
+    "id": "explorer-house-ground-floor",
+    "ifcxVersion": "ifcx_alpha",
+    "timestamp": "2026-10-20T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:schema:ontwikkeling"
+    }
+  ],
+  "schemas": {},
+  "data": [
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000001",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b14000000a7": "c7186ff4-7dad-8393-94e4-6b1400000010",
+        "c7186ff4-7dad-8393-94e4-6b14000000a8": "c7186ff4-7dad-8393-94e4-6b1400000011",
+        "c7186ff4-7dad-8393-94e4-6b14000000a9": "c7186ff4-7dad-8393-94e4-6b1400000012",
+        "c7186ff4-7dad-8393-94e4-6b14000000aa": "c7186ff4-7dad-8393-94e4-6b1400000013",
+        "c7186ff4-7dad-8393-94e4-6b14000000ab": "c7186ff4-7dad-8393-94e4-6b1400000014",
+        "c7186ff4-7dad-8393-94e4-6b14000000ac": "c7186ff4-7dad-8393-94e4-6b1400000015",
+        "c7186ff4-7dad-8393-94e4-6b14000000ad": "c7186ff4-7dad-8393-94e4-6b1400000003",
+        "c7186ff4-7dad-8393-94e4-6b14000000ae": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "c7186ff4-7dad-8393-94e4-6b14000000af": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "c7186ff4-7dad-8393-94e4-6b14000000b0": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "c7186ff4-7dad-8393-94e4-6b14000000b1": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "c7186ff4-7dad-8393-94e4-6b14000000b2": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "c7186ff4-7dad-8393-94e4-6b14000000b3": "c7186ff4-7dad-8393-94e4-6b140000000e",
+        "c7186ff4-7dad-8393-94e4-6b14000000b4": "c7186ff4-7dad-8393-94e4-6b140000000f",
+        "c7186ff4-7dad-8393-94e4-6b14000000b5": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "c7186ff4-7dad-8393-94e4-6b14000000b6": "c7186ff4-7dad-8393-94e4-6b1400000008",
+        "c7186ff4-7dad-8393-94e4-6b14000000b7": "c7186ff4-7dad-8393-94e4-6b1400000005",
+        "c7186ff4-7dad-8393-94e4-6b14000000b8": "c7186ff4-7dad-8393-94e4-6b1400000006",
+        "c7186ff4-7dad-8393-94e4-6b14000000b9": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "c7186ff4-7dad-8393-94e4-6b14000000ba": "c7186ff4-7dad-8393-94e4-6b1400000004"
+      },
+      "attributes": {
+        "ifccad::drawing": {
+          "attributeVisibility": "Normal",
+          "lengthUnit": "mm",
+          "modelWindows": [
+            "c7186ff4-7dad-8393-94e4-6b1400000004"
+          ]
+        },
+        "ifccad::drawingWorkspace": {
+          "activeLayout": "c7186ff4-7dad-8393-94e4-6b1400000005",
+          "currentLayer": "c7186ff4-7dad-8393-94e4-6b1400000009"
+        },
+        "ifccad::modelViewState": {
+          "activeModelWindow": "c7186ff4-7dad-8393-94e4-6b1400000004"
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000002",
+      "attributes": {
+        "ifccad::textStyle": {
+          "font": {
+            "cadFontName": "Arial"
+          },
+          "name": "Drawing labels"
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000003",
+      "attributes": {
+        "ifccad::dimensionStyle": {
+          "name": "Millimetres",
+          "settings": {
+            "arrows": {
+              "centerMark": {
+                "kind": "none"
+              },
+              "first": {
+                "kind": "closedFilled"
+              },
+              "flipFirst": false,
+              "flipSecond": false,
+              "second": {
+                "kind": "closedFilled"
+              },
+              "size": 2.5,
+              "tickSize": 0.0
+            },
+            "dimensionLine": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "extension": 0.0,
+              "suppressFirst": false,
+              "suppressSecond": false
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 1.25,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 0.625,
+                "suppressed": false
+              },
+              "second": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 1.25,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 0.625,
+                "suppressed": false
+              }
+            },
+            "fit": {
+              "forceTextInside": false,
+              "keepDimensionLineOutside": true,
+              "preferredPlacement": "bestFit"
+            },
+            "numbers": {
+              "primary": {
+                "angleFormat": "decimalDegrees",
+                "application": "allOwners",
+                "arcSymbol": "before",
+                "decimalSeparator": ".",
+                "format": "decimal",
+                "fractionLayout": "inline",
+                "fractionScale": 1.0,
+                "measurementFactor": 1.0,
+                "precision": 0,
+                "prefix": "",
+                "roundingIncrement": 0.0,
+                "suffix": "",
+                "zeroSuppression": {
+                  "leading": false,
+                  "trailing": true,
+                  "zeroFeet": false,
+                  "zeroInches": false
+                }
+              },
+              "tolerance": {
+                "kind": "none"
+              }
+            },
+            "presentationScale": {
+              "factor": 1.0,
+              "kind": "fixed"
+            },
+            "text": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "attachment": "middleCenter",
+              "background": {
+                "kind": "none"
+              },
+              "gap": 0.625,
+              "height": 2.5,
+              "insideOrientation": "aligned",
+              "lineSpacing": {
+                "factor": 1.0,
+                "kind": "atLeast"
+              },
+              "movement": "addLeader",
+              "outsideOrientation": "horizontal",
+              "style": "c7186ff4-7dad-8393-94e4-6b1400000002"
+            }
+          },
+          "typeOverrides": {}
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000004",
+      "attributes": {
+        "ifccad::modelWindow": {
+          "aspectRatio": 1.5,
+          "grid": {
+            "adaptive": false,
+            "beyondLimits": false,
+            "enabled": false,
+            "followsWorkplane": false,
+            "majorLineFrequency": 5,
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Lines",
+            "subdivision": false
+          },
+          "rectangle": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "renderMode": "TwoDimensional",
+          "snap": {
+            "angle": 0.0,
+            "base": [
+              0.0,
+              0.0
+            ],
+            "enabled": false,
+            "isometricPlane": "Top",
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Rectangular"
+          },
+          "storedUcs": {
+            "kind": "World"
+          },
+          "useStoredUcs": false,
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              6100.0,
+              5800.0
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 20000.0,
+            "projection": "Orthographic",
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "twist": 0.0
+          }
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000005",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b14000000bb": "c7186ff4-7dad-8393-94e4-6b1400000016",
+        "c7186ff4-7dad-8393-94e4-6b14000000bc": "c7186ff4-7dad-8393-94e4-6b1400000017",
+        "c7186ff4-7dad-8393-94e4-6b14000000bd": "c7186ff4-7dad-8393-94e4-6b1400000018",
+        "c7186ff4-7dad-8393-94e4-6b14000000be": "c7186ff4-7dad-8393-94e4-6b1400000019",
+        "c7186ff4-7dad-8393-94e4-6b14000000bf": "c7186ff4-7dad-8393-94e4-6b140000001a",
+        "c7186ff4-7dad-8393-94e4-6b14000000c0": "c7186ff4-7dad-8393-94e4-6b140000001b",
+        "c7186ff4-7dad-8393-94e4-6b14000000c1": "c7186ff4-7dad-8393-94e4-6b140000001c",
+        "c7186ff4-7dad-8393-94e4-6b14000000c2": "c7186ff4-7dad-8393-94e4-6b140000001d",
+        "c7186ff4-7dad-8393-94e4-6b14000000c3": "c7186ff4-7dad-8393-94e4-6b140000001e",
+        "c7186ff4-7dad-8393-94e4-6b14000000c4": "c7186ff4-7dad-8393-94e4-6b140000001f",
+        "c7186ff4-7dad-8393-94e4-6b14000000c5": "c7186ff4-7dad-8393-94e4-6b1400000020",
+        "c7186ff4-7dad-8393-94e4-6b14000000c6": "c7186ff4-7dad-8393-94e4-6b1400000021",
+        "c7186ff4-7dad-8393-94e4-6b14000000c7": "c7186ff4-7dad-8393-94e4-6b1400000022",
+        "c7186ff4-7dad-8393-94e4-6b14000000c8": "c7186ff4-7dad-8393-94e4-6b1400000023",
+        "c7186ff4-7dad-8393-94e4-6b14000000c9": "c7186ff4-7dad-8393-94e4-6b1400000024",
+        "c7186ff4-7dad-8393-94e4-6b14000000ca": "c7186ff4-7dad-8393-94e4-6b1400000025",
+        "c7186ff4-7dad-8393-94e4-6b14000000cb": "c7186ff4-7dad-8393-94e4-6b1400000026",
+        "c7186ff4-7dad-8393-94e4-6b14000000cc": "c7186ff4-7dad-8393-94e4-6b1400000027",
+        "c7186ff4-7dad-8393-94e4-6b14000000cd": "c7186ff4-7dad-8393-94e4-6b1400000028",
+        "c7186ff4-7dad-8393-94e4-6b14000000ce": "c7186ff4-7dad-8393-94e4-6b1400000029",
+        "c7186ff4-7dad-8393-94e4-6b14000000cf": "c7186ff4-7dad-8393-94e4-6b140000002a",
+        "c7186ff4-7dad-8393-94e4-6b14000000d0": "c7186ff4-7dad-8393-94e4-6b140000002b",
+        "c7186ff4-7dad-8393-94e4-6b14000000d1": "c7186ff4-7dad-8393-94e4-6b140000002c",
+        "c7186ff4-7dad-8393-94e4-6b14000000d2": "c7186ff4-7dad-8393-94e4-6b140000002d",
+        "c7186ff4-7dad-8393-94e4-6b14000000d3": "c7186ff4-7dad-8393-94e4-6b140000002e",
+        "c7186ff4-7dad-8393-94e4-6b14000000d4": "c7186ff4-7dad-8393-94e4-6b140000002f",
+        "c7186ff4-7dad-8393-94e4-6b14000000d5": "c7186ff4-7dad-8393-94e4-6b1400000030",
+        "c7186ff4-7dad-8393-94e4-6b14000000d6": "c7186ff4-7dad-8393-94e4-6b1400000031",
+        "c7186ff4-7dad-8393-94e4-6b14000000d7": "c7186ff4-7dad-8393-94e4-6b1400000032",
+        "c7186ff4-7dad-8393-94e4-6b14000000d8": "c7186ff4-7dad-8393-94e4-6b1400000033",
+        "c7186ff4-7dad-8393-94e4-6b14000000d9": "c7186ff4-7dad-8393-94e4-6b1400000034",
+        "c7186ff4-7dad-8393-94e4-6b14000000da": "c7186ff4-7dad-8393-94e4-6b1400000035",
+        "c7186ff4-7dad-8393-94e4-6b14000000db": "c7186ff4-7dad-8393-94e4-6b1400000036",
+        "c7186ff4-7dad-8393-94e4-6b14000000dc": "c7186ff4-7dad-8393-94e4-6b1400000037",
+        "c7186ff4-7dad-8393-94e4-6b14000000dd": "c7186ff4-7dad-8393-94e4-6b1400000038",
+        "c7186ff4-7dad-8393-94e4-6b14000000de": "c7186ff4-7dad-8393-94e4-6b1400000039",
+        "c7186ff4-7dad-8393-94e4-6b14000000df": "c7186ff4-7dad-8393-94e4-6b140000003a",
+        "c7186ff4-7dad-8393-94e4-6b14000000e0": "c7186ff4-7dad-8393-94e4-6b140000003b",
+        "c7186ff4-7dad-8393-94e4-6b14000000e1": "c7186ff4-7dad-8393-94e4-6b140000003c",
+        "c7186ff4-7dad-8393-94e4-6b14000000e2": "c7186ff4-7dad-8393-94e4-6b140000003d",
+        "c7186ff4-7dad-8393-94e4-6b14000000e3": "c7186ff4-7dad-8393-94e4-6b140000003e",
+        "c7186ff4-7dad-8393-94e4-6b14000000e4": "c7186ff4-7dad-8393-94e4-6b140000003f",
+        "c7186ff4-7dad-8393-94e4-6b14000000e5": "c7186ff4-7dad-8393-94e4-6b1400000040",
+        "c7186ff4-7dad-8393-94e4-6b14000000e6": "c7186ff4-7dad-8393-94e4-6b1400000041",
+        "c7186ff4-7dad-8393-94e4-6b14000000e7": "c7186ff4-7dad-8393-94e4-6b1400000042",
+        "c7186ff4-7dad-8393-94e4-6b14000000e8": "c7186ff4-7dad-8393-94e4-6b1400000043",
+        "c7186ff4-7dad-8393-94e4-6b14000000e9": "c7186ff4-7dad-8393-94e4-6b1400000044",
+        "c7186ff4-7dad-8393-94e4-6b14000000ea": "c7186ff4-7dad-8393-94e4-6b1400000045",
+        "c7186ff4-7dad-8393-94e4-6b14000000eb": "c7186ff4-7dad-8393-94e4-6b1400000046",
+        "c7186ff4-7dad-8393-94e4-6b14000000ec": "c7186ff4-7dad-8393-94e4-6b1400000047",
+        "c7186ff4-7dad-8393-94e4-6b14000000ed": "c7186ff4-7dad-8393-94e4-6b1400000048",
+        "c7186ff4-7dad-8393-94e4-6b14000000ee": "c7186ff4-7dad-8393-94e4-6b1400000049",
+        "c7186ff4-7dad-8393-94e4-6b14000000ef": "c7186ff4-7dad-8393-94e4-6b140000004a",
+        "c7186ff4-7dad-8393-94e4-6b14000000f0": "c7186ff4-7dad-8393-94e4-6b140000004b",
+        "c7186ff4-7dad-8393-94e4-6b14000000f1": "c7186ff4-7dad-8393-94e4-6b140000004c",
+        "c7186ff4-7dad-8393-94e4-6b14000000f2": "c7186ff4-7dad-8393-94e4-6b140000004d",
+        "c7186ff4-7dad-8393-94e4-6b14000000f3": "c7186ff4-7dad-8393-94e4-6b140000004e",
+        "c7186ff4-7dad-8393-94e4-6b14000000f4": "c7186ff4-7dad-8393-94e4-6b140000004f",
+        "c7186ff4-7dad-8393-94e4-6b14000000f5": "c7186ff4-7dad-8393-94e4-6b1400000050",
+        "c7186ff4-7dad-8393-94e4-6b14000000f6": "c7186ff4-7dad-8393-94e4-6b1400000051",
+        "c7186ff4-7dad-8393-94e4-6b14000000f7": "c7186ff4-7dad-8393-94e4-6b1400000052",
+        "c7186ff4-7dad-8393-94e4-6b14000000f8": "c7186ff4-7dad-8393-94e4-6b1400000053",
+        "c7186ff4-7dad-8393-94e4-6b14000000f9": "c7186ff4-7dad-8393-94e4-6b1400000054",
+        "c7186ff4-7dad-8393-94e4-6b14000000fa": "c7186ff4-7dad-8393-94e4-6b1400000055",
+        "c7186ff4-7dad-8393-94e4-6b14000000fb": "c7186ff4-7dad-8393-94e4-6b1400000056",
+        "c7186ff4-7dad-8393-94e4-6b14000000fc": "c7186ff4-7dad-8393-94e4-6b1400000057",
+        "c7186ff4-7dad-8393-94e4-6b14000000fd": "c7186ff4-7dad-8393-94e4-6b1400000058",
+        "c7186ff4-7dad-8393-94e4-6b14000000fe": "c7186ff4-7dad-8393-94e4-6b1400000059",
+        "c7186ff4-7dad-8393-94e4-6b14000000ff": "c7186ff4-7dad-8393-94e4-6b140000005a",
+        "c7186ff4-7dad-8393-94e4-6b1400000100": "c7186ff4-7dad-8393-94e4-6b140000005b",
+        "c7186ff4-7dad-8393-94e4-6b1400000101": "c7186ff4-7dad-8393-94e4-6b140000005c",
+        "c7186ff4-7dad-8393-94e4-6b1400000102": "c7186ff4-7dad-8393-94e4-6b140000005d",
+        "c7186ff4-7dad-8393-94e4-6b1400000103": "c7186ff4-7dad-8393-94e4-6b140000005e",
+        "c7186ff4-7dad-8393-94e4-6b1400000104": "c7186ff4-7dad-8393-94e4-6b140000005f",
+        "c7186ff4-7dad-8393-94e4-6b1400000105": "c7186ff4-7dad-8393-94e4-6b1400000060",
+        "c7186ff4-7dad-8393-94e4-6b1400000106": "c7186ff4-7dad-8393-94e4-6b1400000061",
+        "c7186ff4-7dad-8393-94e4-6b1400000107": "c7186ff4-7dad-8393-94e4-6b1400000062",
+        "c7186ff4-7dad-8393-94e4-6b1400000108": "c7186ff4-7dad-8393-94e4-6b1400000063",
+        "c7186ff4-7dad-8393-94e4-6b1400000109": "c7186ff4-7dad-8393-94e4-6b1400000064",
+        "c7186ff4-7dad-8393-94e4-6b140000010a": "c7186ff4-7dad-8393-94e4-6b1400000065",
+        "c7186ff4-7dad-8393-94e4-6b140000010b": "c7186ff4-7dad-8393-94e4-6b1400000066",
+        "c7186ff4-7dad-8393-94e4-6b140000010c": "c7186ff4-7dad-8393-94e4-6b1400000067",
+        "c7186ff4-7dad-8393-94e4-6b140000010d": "c7186ff4-7dad-8393-94e4-6b1400000068",
+        "c7186ff4-7dad-8393-94e4-6b140000010e": "c7186ff4-7dad-8393-94e4-6b1400000069",
+        "c7186ff4-7dad-8393-94e4-6b140000010f": "c7186ff4-7dad-8393-94e4-6b140000006a",
+        "c7186ff4-7dad-8393-94e4-6b1400000110": "c7186ff4-7dad-8393-94e4-6b140000006b",
+        "c7186ff4-7dad-8393-94e4-6b1400000111": "c7186ff4-7dad-8393-94e4-6b140000006c",
+        "c7186ff4-7dad-8393-94e4-6b1400000112": "c7186ff4-7dad-8393-94e4-6b140000006d",
+        "c7186ff4-7dad-8393-94e4-6b1400000113": "c7186ff4-7dad-8393-94e4-6b140000006e",
+        "c7186ff4-7dad-8393-94e4-6b1400000114": "c7186ff4-7dad-8393-94e4-6b140000006f",
+        "c7186ff4-7dad-8393-94e4-6b1400000115": "c7186ff4-7dad-8393-94e4-6b1400000070"
+      },
+      "attributes": {
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b14000000bb",
+          "c7186ff4-7dad-8393-94e4-6b14000000bc",
+          "c7186ff4-7dad-8393-94e4-6b14000000bd",
+          "c7186ff4-7dad-8393-94e4-6b14000000be",
+          "c7186ff4-7dad-8393-94e4-6b14000000bf",
+          "c7186ff4-7dad-8393-94e4-6b14000000c0",
+          "c7186ff4-7dad-8393-94e4-6b14000000c1",
+          "c7186ff4-7dad-8393-94e4-6b14000000c2",
+          "c7186ff4-7dad-8393-94e4-6b14000000c3",
+          "c7186ff4-7dad-8393-94e4-6b14000000c4",
+          "c7186ff4-7dad-8393-94e4-6b14000000c5",
+          "c7186ff4-7dad-8393-94e4-6b14000000c6",
+          "c7186ff4-7dad-8393-94e4-6b14000000c7",
+          "c7186ff4-7dad-8393-94e4-6b14000000c8",
+          "c7186ff4-7dad-8393-94e4-6b14000000c9",
+          "c7186ff4-7dad-8393-94e4-6b14000000ca",
+          "c7186ff4-7dad-8393-94e4-6b14000000cb",
+          "c7186ff4-7dad-8393-94e4-6b14000000cc",
+          "c7186ff4-7dad-8393-94e4-6b14000000cd",
+          "c7186ff4-7dad-8393-94e4-6b14000000ce",
+          "c7186ff4-7dad-8393-94e4-6b14000000cf",
+          "c7186ff4-7dad-8393-94e4-6b14000000d0",
+          "c7186ff4-7dad-8393-94e4-6b14000000d1",
+          "c7186ff4-7dad-8393-94e4-6b14000000d2",
+          "c7186ff4-7dad-8393-94e4-6b14000000d3",
+          "c7186ff4-7dad-8393-94e4-6b14000000d4",
+          "c7186ff4-7dad-8393-94e4-6b14000000d5",
+          "c7186ff4-7dad-8393-94e4-6b14000000d6",
+          "c7186ff4-7dad-8393-94e4-6b14000000d7",
+          "c7186ff4-7dad-8393-94e4-6b14000000d8",
+          "c7186ff4-7dad-8393-94e4-6b14000000d9",
+          "c7186ff4-7dad-8393-94e4-6b14000000da",
+          "c7186ff4-7dad-8393-94e4-6b14000000db",
+          "c7186ff4-7dad-8393-94e4-6b14000000dc",
+          "c7186ff4-7dad-8393-94e4-6b14000000dd",
+          "c7186ff4-7dad-8393-94e4-6b14000000de",
+          "c7186ff4-7dad-8393-94e4-6b14000000df",
+          "c7186ff4-7dad-8393-94e4-6b14000000e0",
+          "c7186ff4-7dad-8393-94e4-6b14000000e1",
+          "c7186ff4-7dad-8393-94e4-6b14000000e2",
+          "c7186ff4-7dad-8393-94e4-6b14000000e3",
+          "c7186ff4-7dad-8393-94e4-6b14000000e4",
+          "c7186ff4-7dad-8393-94e4-6b14000000e5",
+          "c7186ff4-7dad-8393-94e4-6b14000000e6",
+          "c7186ff4-7dad-8393-94e4-6b14000000e7",
+          "c7186ff4-7dad-8393-94e4-6b14000000e8",
+          "c7186ff4-7dad-8393-94e4-6b14000000e9",
+          "c7186ff4-7dad-8393-94e4-6b14000000ea",
+          "c7186ff4-7dad-8393-94e4-6b14000000eb",
+          "c7186ff4-7dad-8393-94e4-6b14000000ec",
+          "c7186ff4-7dad-8393-94e4-6b14000000ed",
+          "c7186ff4-7dad-8393-94e4-6b14000000ee",
+          "c7186ff4-7dad-8393-94e4-6b14000000ef",
+          "c7186ff4-7dad-8393-94e4-6b14000000f0",
+          "c7186ff4-7dad-8393-94e4-6b14000000f1",
+          "c7186ff4-7dad-8393-94e4-6b14000000f2",
+          "c7186ff4-7dad-8393-94e4-6b14000000f3",
+          "c7186ff4-7dad-8393-94e4-6b14000000f4",
+          "c7186ff4-7dad-8393-94e4-6b14000000f5",
+          "c7186ff4-7dad-8393-94e4-6b14000000f6",
+          "c7186ff4-7dad-8393-94e4-6b14000000f7",
+          "c7186ff4-7dad-8393-94e4-6b14000000f8",
+          "c7186ff4-7dad-8393-94e4-6b14000000f9",
+          "c7186ff4-7dad-8393-94e4-6b14000000fa",
+          "c7186ff4-7dad-8393-94e4-6b14000000fb",
+          "c7186ff4-7dad-8393-94e4-6b14000000fc",
+          "c7186ff4-7dad-8393-94e4-6b14000000fd",
+          "c7186ff4-7dad-8393-94e4-6b14000000fe",
+          "c7186ff4-7dad-8393-94e4-6b14000000ff",
+          "c7186ff4-7dad-8393-94e4-6b1400000100",
+          "c7186ff4-7dad-8393-94e4-6b1400000101",
+          "c7186ff4-7dad-8393-94e4-6b1400000102",
+          "c7186ff4-7dad-8393-94e4-6b1400000103",
+          "c7186ff4-7dad-8393-94e4-6b1400000104",
+          "c7186ff4-7dad-8393-94e4-6b1400000105",
+          "c7186ff4-7dad-8393-94e4-6b1400000106",
+          "c7186ff4-7dad-8393-94e4-6b1400000107",
+          "c7186ff4-7dad-8393-94e4-6b1400000108",
+          "c7186ff4-7dad-8393-94e4-6b1400000109",
+          "c7186ff4-7dad-8393-94e4-6b140000010a",
+          "c7186ff4-7dad-8393-94e4-6b140000010b",
+          "c7186ff4-7dad-8393-94e4-6b140000010c",
+          "c7186ff4-7dad-8393-94e4-6b140000010d",
+          "c7186ff4-7dad-8393-94e4-6b140000010e",
+          "c7186ff4-7dad-8393-94e4-6b140000010f",
+          "c7186ff4-7dad-8393-94e4-6b1400000110",
+          "c7186ff4-7dad-8393-94e4-6b1400000111",
+          "c7186ff4-7dad-8393-94e4-6b1400000112",
+          "c7186ff4-7dad-8393-94e4-6b1400000113",
+          "c7186ff4-7dad-8393-94e4-6b1400000114",
+          "c7186ff4-7dad-8393-94e4-6b1400000115"
+        ],
+        "ifccad::layout": {
+          "kind": "Model",
+          "tabIndex": 0
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000006",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b1400000116": "c7186ff4-7dad-8393-94e4-6b1400000071",
+        "c7186ff4-7dad-8393-94e4-6b1400000117": "c7186ff4-7dad-8393-94e4-6b1400000072",
+        "c7186ff4-7dad-8393-94e4-6b1400000118": "c7186ff4-7dad-8393-94e4-6b1400000073",
+        "c7186ff4-7dad-8393-94e4-6b1400000119": "c7186ff4-7dad-8393-94e4-6b1400000074",
+        "c7186ff4-7dad-8393-94e4-6b140000011a": "c7186ff4-7dad-8393-94e4-6b1400000075",
+        "c7186ff4-7dad-8393-94e4-6b140000011b": "c7186ff4-7dad-8393-94e4-6b1400000076",
+        "c7186ff4-7dad-8393-94e4-6b140000011c": "c7186ff4-7dad-8393-94e4-6b1400000077",
+        "c7186ff4-7dad-8393-94e4-6b140000011d": "c7186ff4-7dad-8393-94e4-6b1400000078",
+        "c7186ff4-7dad-8393-94e4-6b140000011e": "c7186ff4-7dad-8393-94e4-6b1400000079",
+        "c7186ff4-7dad-8393-94e4-6b140000011f": "c7186ff4-7dad-8393-94e4-6b140000007a",
+        "c7186ff4-7dad-8393-94e4-6b1400000120": "c7186ff4-7dad-8393-94e4-6b140000007b",
+        "c7186ff4-7dad-8393-94e4-6b1400000121": "c7186ff4-7dad-8393-94e4-6b140000007c",
+        "c7186ff4-7dad-8393-94e4-6b1400000122": "c7186ff4-7dad-8393-94e4-6b140000007d",
+        "c7186ff4-7dad-8393-94e4-6b1400000123": "c7186ff4-7dad-8393-94e4-6b140000007e",
+        "c7186ff4-7dad-8393-94e4-6b1400000124": "c7186ff4-7dad-8393-94e4-6b140000007f",
+        "c7186ff4-7dad-8393-94e4-6b1400000125": "c7186ff4-7dad-8393-94e4-6b1400000080",
+        "c7186ff4-7dad-8393-94e4-6b1400000126": "c7186ff4-7dad-8393-94e4-6b1400000081",
+        "c7186ff4-7dad-8393-94e4-6b1400000127": "c7186ff4-7dad-8393-94e4-6b1400000082",
+        "c7186ff4-7dad-8393-94e4-6b1400000128": "c7186ff4-7dad-8393-94e4-6b1400000083",
+        "c7186ff4-7dad-8393-94e4-6b1400000129": "c7186ff4-7dad-8393-94e4-6b1400000084"
+      },
+      "attributes": {
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b1400000116",
+          "c7186ff4-7dad-8393-94e4-6b1400000117",
+          "c7186ff4-7dad-8393-94e4-6b1400000118",
+          "c7186ff4-7dad-8393-94e4-6b1400000119",
+          "c7186ff4-7dad-8393-94e4-6b140000011a",
+          "c7186ff4-7dad-8393-94e4-6b140000011b",
+          "c7186ff4-7dad-8393-94e4-6b140000011c",
+          "c7186ff4-7dad-8393-94e4-6b140000011d",
+          "c7186ff4-7dad-8393-94e4-6b140000011e",
+          "c7186ff4-7dad-8393-94e4-6b140000011f",
+          "c7186ff4-7dad-8393-94e4-6b1400000120",
+          "c7186ff4-7dad-8393-94e4-6b1400000121",
+          "c7186ff4-7dad-8393-94e4-6b1400000122",
+          "c7186ff4-7dad-8393-94e4-6b1400000123",
+          "c7186ff4-7dad-8393-94e4-6b1400000124",
+          "c7186ff4-7dad-8393-94e4-6b1400000125",
+          "c7186ff4-7dad-8393-94e4-6b1400000126",
+          "c7186ff4-7dad-8393-94e4-6b1400000127",
+          "c7186ff4-7dad-8393-94e4-6b1400000128",
+          "c7186ff4-7dad-8393-94e4-6b1400000129"
+        ],
+        "ifccad::layout": {
+          "bounds": {
+            "max": [
+              441.00000000000006,
+              287.0,
+              0.0
+            ],
+            "min": [
+              10.0,
+              10.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "estimated",
+          "kind": "Paper",
+          "media": {
+            "height": 297.0,
+            "unit": "mm",
+            "width": 420.0
+          },
+          "name": "A3 - Ground floor - 1 to 100",
+          "plotSettings": {
+            "area": {
+              "mode": "Layout"
+            },
+            "mapping": {
+              "placement": {
+                "mode": "Offset",
+                "reference": "Media",
+                "x": 0.0,
+                "y": 0.0
+              },
+              "scale": {
+                "mode": "Fixed",
+                "outputLength": 1.0,
+                "scopeLength": 1.0
+              }
+            },
+            "options": {
+              "hidePaperSpaceObjects": false,
+              "plotLineWeights": true,
+              "plotPaperSpaceLast": false,
+              "plotTransparency": false,
+              "plotViewportBorders": false,
+              "scaleLineWeights": false
+            },
+            "output": {
+              "applyPlotStyles": false,
+              "shadedPlot": {
+                "mode": "AsDisplayed",
+                "quality": {
+                  "mode": "Normal"
+                }
+              }
+            },
+            "page": {
+              "printableArea": {
+                "maxX": 420.0,
+                "maxY": 297.0,
+                "minX": 0.0,
+                "minY": 0.0
+              },
+              "rotation": "none"
+            },
+            "plotUnit": "mm"
+          },
+          "tabIndex": 1
+        },
+        "ifccad::paperCanvas": {
+          "grid": {
+            "adaptive": false,
+            "beyondLimits": false,
+            "enabled": false,
+            "followsWorkplane": false,
+            "majorLineFrequency": 5,
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Lines",
+            "subdivision": false
+          },
+          "snap": {
+            "angle": 0.0,
+            "base": [
+              0.0,
+              0.0
+            ],
+            "enabled": false,
+            "isometricPlane": "Top",
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Rectangular"
+          },
+          "storedUcs": {
+            "kind": "World"
+          },
+          "useStoredUcs": false,
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              210.0,
+              148.5
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 350.0,
+            "projection": "Orthographic",
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "twist": 0.0
+          }
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000007",
+      "attributes": {
+        "ifccad::linePattern": {
+          "name": "Continuous",
+          "pattern": []
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000008",
+      "attributes": {
+        "ifccad::linePattern": {
+          "name": "Dashed",
+          "pattern": [
+            8.0,
+            -4.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000009",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.18,
+        "ifccad::layer::name": "0"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000a",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.5,
+        "ifccad::layer::name": "A-Walls"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000b",
+      "attributes": {
+        "ifccad::layer::color": {
+          "rgb": [
+            60,
+            150,
+            180
+          ]
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.25,
+        "ifccad::layer::name": "A-Openings"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000c",
+      "attributes": {
+        "ifccad::layer::color": {
+          "rgb": [
+            130,
+            150,
+            155
+          ]
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.18,
+        "ifccad::layer::name": "A-Furniture"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000d",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.18,
+        "ifccad::layer::name": "A-Text"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000e",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.18,
+        "ifccad::layer::name": "A-Dimensions"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000000f",
+      "attributes": {
+        "ifccad::layer::color": {
+          "rgb": [
+            105,
+            125,
+            135
+          ]
+        },
+        "ifccad::layer::linePattern": "c7186ff4-7dad-8393-94e4-6b1400000007",
+        "ifccad::layer::lineWeight": 0.13,
+        "ifccad::layer::name": "A-Reference"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000010",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b140000012a": "c7186ff4-7dad-8393-94e4-6b1400000085",
+        "c7186ff4-7dad-8393-94e4-6b140000012b": "c7186ff4-7dad-8393-94e4-6b1400000086",
+        "c7186ff4-7dad-8393-94e4-6b140000012c": "c7186ff4-7dad-8393-94e4-6b1400000087",
+        "c7186ff4-7dad-8393-94e4-6b140000012d": "c7186ff4-7dad-8393-94e4-6b1400000088",
+        "c7186ff4-7dad-8393-94e4-6b140000012e": "c7186ff4-7dad-8393-94e4-6b1400000089",
+        "c7186ff4-7dad-8393-94e4-6b140000012f": "c7186ff4-7dad-8393-94e4-6b140000008a",
+        "c7186ff4-7dad-8393-94e4-6b1400000130": "c7186ff4-7dad-8393-94e4-6b140000008b",
+        "c7186ff4-7dad-8393-94e4-6b1400000131": "c7186ff4-7dad-8393-94e4-6b140000008c"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              3000.0,
+              300.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "Window - 3000 x 300"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b140000012a",
+          "c7186ff4-7dad-8393-94e4-6b140000012b",
+          "c7186ff4-7dad-8393-94e4-6b140000012c",
+          "c7186ff4-7dad-8393-94e4-6b140000012d",
+          "c7186ff4-7dad-8393-94e4-6b140000012e",
+          "c7186ff4-7dad-8393-94e4-6b140000012f",
+          "c7186ff4-7dad-8393-94e4-6b1400000130",
+          "c7186ff4-7dad-8393-94e4-6b1400000131"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000011",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b1400000132": "c7186ff4-7dad-8393-94e4-6b140000008d",
+        "c7186ff4-7dad-8393-94e4-6b1400000133": "c7186ff4-7dad-8393-94e4-6b140000008e"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              1000.0000000000005,
+              1000.0000000000005,
+              0.0
+            ],
+            "min": [
+              0.0,
+              -2e-323,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "Door - 1000 with swing"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b1400000132",
+          "c7186ff4-7dad-8393-94e4-6b1400000133"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000012",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b1400000134": "c7186ff4-7dad-8393-94e4-6b140000008f",
+        "c7186ff4-7dad-8393-94e4-6b1400000135": "c7186ff4-7dad-8393-94e4-6b1400000090",
+        "c7186ff4-7dad-8393-94e4-6b1400000136": "c7186ff4-7dad-8393-94e4-6b1400000091",
+        "c7186ff4-7dad-8393-94e4-6b1400000137": "c7186ff4-7dad-8393-94e4-6b1400000092",
+        "c7186ff4-7dad-8393-94e4-6b1400000138": "c7186ff4-7dad-8393-94e4-6b1400000093",
+        "c7186ff4-7dad-8393-94e4-6b1400000139": "c7186ff4-7dad-8393-94e4-6b1400000094",
+        "c7186ff4-7dad-8393-94e4-6b140000013a": "c7186ff4-7dad-8393-94e4-6b1400000095",
+        "c7186ff4-7dad-8393-94e4-6b140000013b": "c7186ff4-7dad-8393-94e4-6b1400000096",
+        "c7186ff4-7dad-8393-94e4-6b140000013c": "c7186ff4-7dad-8393-94e4-6b1400000097",
+        "c7186ff4-7dad-8393-94e4-6b140000013d": "c7186ff4-7dad-8393-94e4-6b1400000098",
+        "c7186ff4-7dad-8393-94e4-6b140000013e": "c7186ff4-7dad-8393-94e4-6b1400000099",
+        "c7186ff4-7dad-8393-94e4-6b140000013f": "c7186ff4-7dad-8393-94e4-6b140000009a",
+        "c7186ff4-7dad-8393-94e4-6b1400000140": "c7186ff4-7dad-8393-94e4-6b140000009b",
+        "c7186ff4-7dad-8393-94e4-6b1400000141": "c7186ff4-7dad-8393-94e4-6b140000009c",
+        "c7186ff4-7dad-8393-94e4-6b1400000142": "c7186ff4-7dad-8393-94e4-6b140000009d",
+        "c7186ff4-7dad-8393-94e4-6b1400000143": "c7186ff4-7dad-8393-94e4-6b140000009e"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              1100.0,
+              3500.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "Stair - 14 treads"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b1400000134",
+          "c7186ff4-7dad-8393-94e4-6b1400000135",
+          "c7186ff4-7dad-8393-94e4-6b1400000136",
+          "c7186ff4-7dad-8393-94e4-6b1400000137",
+          "c7186ff4-7dad-8393-94e4-6b1400000138",
+          "c7186ff4-7dad-8393-94e4-6b1400000139",
+          "c7186ff4-7dad-8393-94e4-6b140000013a",
+          "c7186ff4-7dad-8393-94e4-6b140000013b",
+          "c7186ff4-7dad-8393-94e4-6b140000013c",
+          "c7186ff4-7dad-8393-94e4-6b140000013d",
+          "c7186ff4-7dad-8393-94e4-6b140000013e",
+          "c7186ff4-7dad-8393-94e4-6b140000013f",
+          "c7186ff4-7dad-8393-94e4-6b1400000140",
+          "c7186ff4-7dad-8393-94e4-6b1400000141",
+          "c7186ff4-7dad-8393-94e4-6b1400000142",
+          "c7186ff4-7dad-8393-94e4-6b1400000143"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000013",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b1400000144": "c7186ff4-7dad-8393-94e4-6b140000009f",
+        "c7186ff4-7dad-8393-94e4-6b1400000145": "c7186ff4-7dad-8393-94e4-6b14000000a0",
+        "c7186ff4-7dad-8393-94e4-6b1400000146": "c7186ff4-7dad-8393-94e4-6b14000000a1",
+        "c7186ff4-7dad-8393-94e4-6b1400000147": "c7186ff4-7dad-8393-94e4-6b14000000a2"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              2400.0,
+              900.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "Sofa - 2400 x 900"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b1400000144",
+          "c7186ff4-7dad-8393-94e4-6b1400000145",
+          "c7186ff4-7dad-8393-94e4-6b1400000146",
+          "c7186ff4-7dad-8393-94e4-6b1400000147"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000014",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b1400000148": "c7186ff4-7dad-8393-94e4-6b14000000a3",
+        "c7186ff4-7dad-8393-94e4-6b1400000149": "c7186ff4-7dad-8393-94e4-6b14000000a4"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              450.0,
+              450.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "Dining chair"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b1400000148",
+          "c7186ff4-7dad-8393-94e4-6b1400000149"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000015",
+      "children": {
+        "c7186ff4-7dad-8393-94e4-6b140000014a": "c7186ff4-7dad-8393-94e4-6b14000000a5",
+        "c7186ff4-7dad-8393-94e4-6b140000014b": "c7186ff4-7dad-8393-94e4-6b14000000a6"
+      },
+      "attributes": {
+        "ifccad::blockDefinition": {
+          "basePoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bounds": {
+            "max": [
+              300.0000000000002,
+              650.0000000000005,
+              0.0
+            ],
+            "min": [
+              -300.0000000000002,
+              0.0,
+              0.0
+            ]
+          },
+          "boundsQuality": "enclosing",
+          "insertionUnit": "mm",
+          "name": "WC"
+        },
+        "ifccad::drawOrder": [
+          "c7186ff4-7dad-8393-94e4-6b140000014a",
+          "c7186ff4-7dad-8393-94e4-6b140000014b"
+        ]
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000016",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1500.0,
+                    0.0
+                  ],
+                  [
+                    1500.0,
+                    300.0
+                  ],
+                  [
+                    0.0,
+                    300.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000017",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1500.0,
+              0.0
+            ],
+            [
+              1500.0,
+              300.0
+            ],
+            [
+              0.0,
+              300.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000018",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    4500.0,
+                    0.0
+                  ],
+                  [
+                    6500.0,
+                    0.0
+                  ],
+                  [
+                    6500.0,
+                    300.0
+                  ],
+                  [
+                    4500.0,
+                    300.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000019",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              4500.0,
+              0.0
+            ],
+            [
+              6500.0,
+              0.0
+            ],
+            [
+              6500.0,
+              300.0
+            ],
+            [
+              4500.0,
+              300.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    7500.0,
+                    0.0
+                  ],
+                  [
+                    10000.0,
+                    0.0
+                  ],
+                  [
+                    10000.0,
+                    300.0
+                  ],
+                  [
+                    7500.0,
+                    300.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              7500.0,
+              0.0
+            ],
+            [
+              10000.0,
+              0.0
+            ],
+            [
+              10000.0,
+              300.0
+            ],
+            [
+              7500.0,
+              300.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    0.0,
+                    11700.0
+                  ],
+                  [
+                    1500.0,
+                    11700.0
+                  ],
+                  [
+                    1500.0,
+                    12000.0
+                  ],
+                  [
+                    0.0,
+                    12000.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              11700.0
+            ],
+            [
+              1500.0,
+              11700.0
+            ],
+            [
+              1500.0,
+              12000.0
+            ],
+            [
+              0.0,
+              12000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    4500.0,
+                    11700.0
+                  ],
+                  [
+                    6500.0,
+                    11700.0
+                  ],
+                  [
+                    6500.0,
+                    12000.0
+                  ],
+                  [
+                    4500.0,
+                    12000.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000001f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              4500.0,
+              11700.0
+            ],
+            [
+              6500.0,
+              11700.0
+            ],
+            [
+              6500.0,
+              12000.0
+            ],
+            [
+              4500.0,
+              12000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000020",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    8500.0,
+                    11700.0
+                  ],
+                  [
+                    10000.0,
+                    11700.0
+                  ],
+                  [
+                    10000.0,
+                    12000.0
+                  ],
+                  [
+                    8500.0,
+                    12000.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000021",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              8500.0,
+              11700.0
+            ],
+            [
+              10000.0,
+              11700.0
+            ],
+            [
+              10000.0,
+              12000.0
+            ],
+            [
+              8500.0,
+              12000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000022",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    0.0,
+                    300.0
+                  ],
+                  [
+                    300.0,
+                    300.0
+                  ],
+                  [
+                    300.0,
+                    2500.0
+                  ],
+                  [
+                    0.0,
+                    2500.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000023",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              300.0
+            ],
+            [
+              300.0,
+              300.0
+            ],
+            [
+              300.0,
+              2500.0
+            ],
+            [
+              0.0,
+              2500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000024",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    0.0,
+                    5500.0
+                  ],
+                  [
+                    300.0,
+                    5500.0
+                  ],
+                  [
+                    300.0,
+                    8500.0
+                  ],
+                  [
+                    0.0,
+                    8500.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000025",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              5500.0
+            ],
+            [
+              300.0,
+              5500.0
+            ],
+            [
+              300.0,
+              8500.0
+            ],
+            [
+              0.0,
+              8500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000026",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    0.0,
+                    10500.0
+                  ],
+                  [
+                    300.0,
+                    10500.0
+                  ],
+                  [
+                    300.0,
+                    11700.0
+                  ],
+                  [
+                    0.0,
+                    11700.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000027",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              10500.0
+            ],
+            [
+              300.0,
+              10500.0
+            ],
+            [
+              300.0,
+              11700.0
+            ],
+            [
+              0.0,
+              11700.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000028",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    9700.0,
+                    300.0
+                  ],
+                  [
+                    10000.0,
+                    300.0
+                  ],
+                  [
+                    10000.0,
+                    2500.0
+                  ],
+                  [
+                    9700.0,
+                    2500.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000029",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              9700.0,
+              300.0
+            ],
+            [
+              10000.0,
+              300.0
+            ],
+            [
+              10000.0,
+              2500.0
+            ],
+            [
+              9700.0,
+              2500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    9700.0,
+                    4500.0
+                  ],
+                  [
+                    10000.0,
+                    4500.0
+                  ],
+                  [
+                    10000.0,
+                    8500.0
+                  ],
+                  [
+                    9700.0,
+                    8500.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              9700.0,
+              4500.0
+            ],
+            [
+              10000.0,
+              4500.0
+            ],
+            [
+              10000.0,
+              8500.0
+            ],
+            [
+              9700.0,
+              8500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    9700.0,
+                    10500.0
+                  ],
+                  [
+                    10000.0,
+                    10500.0
+                  ],
+                  [
+                    10000.0,
+                    11700.0
+                  ],
+                  [
+                    9700.0,
+                    11700.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              9700.0,
+              10500.0
+            ],
+            [
+              10000.0,
+              10500.0
+            ],
+            [
+              10000.0,
+              11700.0
+            ],
+            [
+              9700.0,
+              11700.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    6100.0,
+                    300.0
+                  ],
+                  [
+                    6250.0,
+                    300.0
+                  ],
+                  [
+                    6250.0,
+                    3000.0
+                  ],
+                  [
+                    6100.0,
+                    3000.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000002f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              6100.0,
+              300.0
+            ],
+            [
+              6250.0,
+              300.0
+            ],
+            [
+              6250.0,
+              3000.0
+            ],
+            [
+              6100.0,
+              3000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000030",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    6100.0,
+                    4000.0
+                  ],
+                  [
+                    6250.0,
+                    4000.0
+                  ],
+                  [
+                    6250.0,
+                    7500.0
+                  ],
+                  [
+                    6100.0,
+                    7500.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000031",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              6100.0,
+              4000.0
+            ],
+            [
+              6250.0,
+              4000.0
+            ],
+            [
+              6250.0,
+              7500.0
+            ],
+            [
+              6100.0,
+              7500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000032",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    6250.0,
+                    7500.0
+                  ],
+                  [
+                    9700.0,
+                    7500.0
+                  ],
+                  [
+                    9700.0,
+                    7650.0
+                  ],
+                  [
+                    6250.0,
+                    7650.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000033",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              6250.0,
+              7500.0
+            ],
+            [
+              9700.0,
+              7500.0
+            ],
+            [
+              9700.0,
+              7650.0
+            ],
+            [
+              6250.0,
+              7650.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000034",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    7900.0,
+                    300.0
+                  ],
+                  [
+                    8050.0,
+                    300.0
+                  ],
+                  [
+                    8050.0,
+                    1000.0
+                  ],
+                  [
+                    7900.0,
+                    1000.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000035",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              7900.0,
+              300.0
+            ],
+            [
+              8050.0,
+              300.0
+            ],
+            [
+              8050.0,
+              1000.0
+            ],
+            [
+              7900.0,
+              1000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000036",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    7900.0,
+                    1900.0
+                  ],
+                  [
+                    8050.0,
+                    1900.0
+                  ],
+                  [
+                    8050.0,
+                    2800.0
+                  ],
+                  [
+                    7900.0,
+                    2800.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000037",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              7900.0,
+              1900.0
+            ],
+            [
+              8050.0,
+              1900.0
+            ],
+            [
+              8050.0,
+              2800.0
+            ],
+            [
+              7900.0,
+              2800.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000038",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::hatch": {
+          "areaRule": "normal",
+          "fill": {
+            "description": "45 degree material hatch",
+            "families": [
+              {
+                "angle": 0.7853981633974483,
+                "basePoint": [
+                  0.0,
+                  0.0
+                ],
+                "dashes": [],
+                "offset": [
+                  0.0,
+                  110.0
+                ]
+              }
+            ],
+            "kind": "linePattern",
+            "name": "Diagonal"
+          },
+          "joinTolerance": 1e-09,
+          "loops": [
+            {
+              "boundary": {
+                "bulges": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "polyline",
+                "vertices": [
+                  [
+                    8050.0,
+                    2650.0
+                  ],
+                  [
+                    9700.0,
+                    2650.0
+                  ],
+                  [
+                    9700.0,
+                    2800.0
+                  ],
+                  [
+                    8050.0,
+                    2800.0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000039",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000a",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              8050.0,
+              2650.0
+            ],
+            [
+              9700.0,
+              2650.0
+            ],
+            [
+              9700.0,
+              2800.0
+            ],
+            [
+              8050.0,
+              2800.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003a",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1500.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003b",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1500.0,
+              11700.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003c",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              0.6666666666666666,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6500.0,
+              11700.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "scale": [
+            0.6666666666666666,
+            1.0,
+            1.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003d",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              6.123233995736766e-17,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              6.123233995736766e-17,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              300.0,
+              2500.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003e",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              4.082155997157844e-17,
+              0.6666666666666666,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              6.123233995736766e-17,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              300.0,
+              8500.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "scale": [
+            0.6666666666666666,
+            1.0,
+            1.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000003f",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              4.082155997157844e-17,
+              0.6666666666666666,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              6.123233995736766e-17,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              10000.0,
+              2500.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "scale": [
+            0.6666666666666666,
+            1.0,
+            1.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000040",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000010"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              4.082155997157844e-17,
+              0.6666666666666666,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              6.123233995736766e-17,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              10000.0,
+              8500.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "scale": [
+            0.6666666666666666,
+            1.0,
+            1.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000041",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000011"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6500.0,
+              300.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000042",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000011"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              6.123233995736766e-17,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              6.123233995736766e-17,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6250.0,
+              3000.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000043",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000011"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000b",
+        "usd::xformop": {
+          "transform": [
+            [
+              5.5109105961630896e-17,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              -6.123233995736766e-17,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              8050.0,
+              1000.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 1.5707963267948966,
+          "scale": [
+            0.9,
+            -1.0,
+            1.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000044",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000012"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6650.0,
+              3850.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000045",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000013"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              900.0,
+              1300.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000046",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              1400.0,
+              3000.0
+            ],
+            [
+              2800.0,
+              3000.0
+            ],
+            [
+              2800.0,
+              3650.0
+            ],
+            [
+              1400.0,
+              3650.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000047",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              4500.0,
+              1300.0
+            ],
+            [
+              4950.0,
+              1300.0
+            ],
+            [
+              4950.0,
+              3500.0
+            ],
+            [
+              4500.0,
+              3500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000048",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              1000.0,
+              6500.0
+            ],
+            [
+              3200.0,
+              6500.0
+            ],
+            [
+              3200.0,
+              7500.0
+            ],
+            [
+              1000.0,
+              7500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000049",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1100.0,
+              5950.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004a",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              -1.0,
+              1.2246467991473532e-16,
+              0.0,
+              0.0
+            ],
+            [
+              -1.2246467991473532e-16,
+              -1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1550.0,
+              8050.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 3.141592653589793,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004b",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1900.0,
+              5950.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004c",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              -1.0,
+              1.2246467991473532e-16,
+              0.0,
+              0.0
+            ],
+            [
+              -1.2246467991473532e-16,
+              -1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              2350.0,
+              8050.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 3.141592653589793,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004d",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              2700.0,
+              5950.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004e",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000014"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              -1.0,
+              1.2246467991473532e-16,
+              0.0,
+              0.0
+            ],
+            [
+              -1.2246467991473532e-16,
+              -1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              3150.0,
+              8050.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 3.141592653589793,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000004f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              6450.0,
+              11050.0
+            ],
+            [
+              9100.0,
+              11050.0
+            ],
+            [
+              9100.0,
+              8200.0
+            ],
+            [
+              9700.0,
+              8200.0
+            ],
+            [
+              9700.0,
+              11650.0
+            ],
+            [
+              6450.0,
+              11650.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000050",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            9700.0,
+            8800.0
+          ],
+          "start": [
+            9100.0,
+            8800.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000051",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            9700.0,
+            9400.0
+          ],
+          "start": [
+            9100.0,
+            9400.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000052",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            9700.0,
+            10000.0
+          ],
+          "start": [
+            9100.0,
+            10000.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000053",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            9700.0,
+            10600.0
+          ],
+          "start": [
+            9100.0,
+            10600.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000054",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              7300.0,
+              11150.0
+            ],
+            [
+              8000.0,
+              11150.0
+            ],
+            [
+              8000.0,
+              11550.0
+            ],
+            [
+              7300.0,
+              11550.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000055",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 45.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              7650.0,
+              11350.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000056",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              9200.0,
+              9500.0
+            ],
+            [
+              9600.0,
+              9500.0
+            ],
+            [
+              9600.0,
+              10050.0
+            ],
+            [
+              9200.0,
+              10050.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000057",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 65.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              9300.0,
+              9630.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000058",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 65.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              9300.0,
+              9910.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000059",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 65.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              9500.0,
+              9630.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 65.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              9500.0,
+              9910.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              6400.0,
+              8700.0
+            ],
+            [
+              7100.0,
+              8700.0
+            ],
+            [
+              7100.0,
+              9700.0
+            ],
+            [
+              6400.0,
+              9700.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005c",
+      "inherits": {
+        "block": "c7186ff4-7dad-8393-94e4-6b1400000015"
+      },
+      "attributes": {
+        "ifccad::attributeOrder": [],
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "usd::xformop": {
+          "transform": [
+            [
+              -1.0,
+              1.2246467991473532e-16,
+              0.0,
+              0.0
+            ],
+            [
+              -1.2246467991473532e-16,
+              -1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              8850.0,
+              2400.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ifccad::transform::factors": {
+          "rotation": 3.141592653589793,
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              9200.0,
+              700.0
+            ],
+            [
+              9600.0,
+              700.0
+            ],
+            [
+              9600.0,
+              1150.0
+            ],
+            [
+              9200.0,
+              1150.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000c",
+        "ifccad::geom::circle": {
+          "radius": 105.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              9400.0,
+              925.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000005f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "Living room",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 270.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1500.0,
+              4800.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000060",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "living and dining area",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 160.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1500.0,
+              4470.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000061",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "Kitchen",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 270.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6600.0,
+              10200.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000062",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "open kitchen",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 160.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6600.0,
+              9870.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000063",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "Hall",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 270.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6550.0,
+              2100.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000064",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "entrance",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 160.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6550.0,
+              1770.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000065",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "WC",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 270.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              8350.0,
+              1500.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000066",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "washroom",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 160.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              8350.0,
+              1170.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000067",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "UP",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 150.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              6800.0,
+              7550.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000068",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [],
+          "definition": {
+            "dimensionLinePoint": [
+              0.0,
+              -1500.0
+            ],
+            "directionAngle": 0.0,
+            "firstPoint": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              10000.0,
+              0.0,
+              0.0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {
+              "size": 230.0
+            },
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              },
+              "second": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 57.5,
+              "height": 230.0
+            }
+          },
+          "style": "c7186ff4-7dad-8393-94e4-6b1400000003",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000e"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000069",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [],
+          "definition": {
+            "dimensionLinePoint": [
+              0.0,
+              -800.0
+            ],
+            "directionAngle": 0.0,
+            "firstPoint": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              6100.0,
+              0.0,
+              0.0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {
+              "size": 230.0
+            },
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              },
+              "second": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 57.5,
+              "height": 230.0
+            }
+          },
+          "style": "c7186ff4-7dad-8393-94e4-6b1400000003",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000e"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006a",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [],
+          "definition": {
+            "dimensionLinePoint": [
+              6100.0,
+              -800.0
+            ],
+            "directionAngle": 0.0,
+            "firstPoint": [
+              6100.0,
+              0.0,
+              0.0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              10000.0,
+              0.0,
+              0.0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {
+              "size": 230.0
+            },
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              },
+              "second": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 57.5,
+              "height": 230.0
+            }
+          },
+          "style": "c7186ff4-7dad-8393-94e4-6b1400000003",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000e"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006b",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [],
+          "definition": {
+            "dimensionLinePoint": [
+              11500.0,
+              0.0
+            ],
+            "directionAngle": 1.5707963267948966,
+            "firstPoint": [
+              10000.0,
+              0.0,
+              0.0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              10000.0,
+              12000.0,
+              0.0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {
+              "size": 230.0
+            },
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              },
+              "second": {
+                "appearance": {},
+                "extension": 115.0,
+                "offset": 57.5
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 57.5,
+              "height": 230.0
+            }
+          },
+          "style": "c7186ff4-7dad-8393-94e4-6b1400000003",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000e"
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "HOUSE / GROUND FLOOR",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 470.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              13100.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "Fictitious design / dimensions in mm / overall size 10000 x 12000",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 210.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              12550.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000f",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            11100.0,
+            11600.0
+          ],
+          "start": [
+            11100.0,
+            10200.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000006f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000f",
+        "ifccad::geom::planarPolyline": {
+          "vertices": [
+            [
+              10850.0,
+              11100.0
+            ],
+            [
+              11100.0,
+              11600.0
+            ],
+            [
+              11350.0,
+              11100.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000070",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b140000000d",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "N",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 280.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              10980.0,
+              11900.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000071",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::viewport": {
+          "frame": {
+            "center": [
+              210.0,
+              158.0
+            ],
+            "height": 200.0,
+            "width": 370.0
+          },
+          "layerOverrides": [],
+          "model": "c7186ff4-7dad-8393-94e4-6b1400000005",
+          "paperClip": {
+            "enabled": false
+          },
+          "renderMode": "TwoDimensional",
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              0.0,
+              0.0
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 20000.0,
+            "lensLengthMm": 50.0,
+            "projection": "Orthographic",
+            "target": [
+              5200.0,
+              5700.0,
+              0.0
+            ],
+            "twist": 0.0
+          },
+          "viewEnabled": true,
+          "viewLocked": true
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000072",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              10.0,
+              10.0
+            ],
+            [
+              410.0,
+              10.0
+            ],
+            [
+              410.0,
+              287.0
+            ],
+            [
+              10.0,
+              287.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000073",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              10.0,
+              10.0
+            ],
+            [
+              410.0,
+              10.0
+            ],
+            [
+              410.0,
+              45.0
+            ],
+            [
+              10.0,
+              45.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000074",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            275.0,
+            45.0
+          ],
+          "start": [
+            275.0,
+            10.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000075",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            345.0,
+            45.0
+          ],
+          "start": [
+            345.0,
+            10.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000076",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "HOUSE / GROUND FLOOR",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 4.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              16.0,
+              34.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000077",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "OpenAEC / IFCCAD example / fictitious design",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.8,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              16.0,
+              25.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000078",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "All dimensions in millimetres / External walls: 300 / Internal walls: 150",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              16.0,
+              17.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000079",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "SCALE / SHEET",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              281.0,
+              34.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "1:100 / A3",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 4.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              281.0,
+              24.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "Units: mm",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              281.0,
+              16.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "DRAWING / REVISION",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              351.0,
+              34.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "A-101 / 01",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 4.0,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              351.0,
+              24.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "20-10-2026",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              351.0,
+              16.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000007f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              20.0,
+              54.0
+            ],
+            [
+              30.0,
+              54.0
+            ],
+            [
+              30.0,
+              57.0
+            ],
+            [
+              20.0,
+              57.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000080",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              30.0,
+              54.0
+            ],
+            [
+              40.0,
+              54.0
+            ],
+            [
+              40.0,
+              57.0
+            ],
+            [
+              30.0,
+              57.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000081",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              40.0,
+              54.0
+            ],
+            [
+              50.0,
+              54.0
+            ],
+            [
+              50.0,
+              57.0
+            ],
+            [
+              40.0,
+              57.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000082",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              50.0,
+              54.0
+            ],
+            [
+              60.0,
+              54.0
+            ],
+            [
+              60.0,
+              57.0
+            ],
+            [
+              50.0,
+              57.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000083",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              60.0,
+              54.0
+            ],
+            [
+              70.0,
+              54.0
+            ],
+            [
+              70.0,
+              57.0
+            ],
+            [
+              60.0,
+              57.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000084",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "overline": false,
+            "strikeThrough": false,
+            "text": "0           2           4   5 m",
+            "underline": false
+          }
+        ],
+        "ifccad::text::height": 2.5,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "c7186ff4-7dad-8393-94e4-6b1400000002",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              20.0,
+              61.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000085",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            3000.0,
+            0.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000086",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            3000.0,
+            90.0
+          ],
+          "start": [
+            0.0,
+            90.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000087",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            3000.0,
+            210.0
+          ],
+          "start": [
+            0.0,
+            210.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000088",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            3000.0,
+            300.0
+          ],
+          "start": [
+            0.0,
+            300.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000089",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            0.0,
+            300.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1000.0,
+            300.0
+          ],
+          "start": [
+            1000.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            2000.0,
+            300.0
+          ],
+          "start": [
+            2000.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            3000.0,
+            300.0
+          ],
+          "start": [
+            3000.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            0.0,
+            1000.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::arc": {
+          "radius": 1000.0,
+          "startParameter": 0.0,
+          "sweepParameter": 1.5707963267948966
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000008f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1100.0,
+              0.0
+            ],
+            [
+              1100.0,
+              3500.0
+            ],
+            [
+              0.0,
+              3500.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000090",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            250.0
+          ],
+          "start": [
+            0.0,
+            250.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000091",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            500.0
+          ],
+          "start": [
+            0.0,
+            500.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000092",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            750.0
+          ],
+          "start": [
+            0.0,
+            750.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000093",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            1000.0
+          ],
+          "start": [
+            0.0,
+            1000.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000094",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            1250.0
+          ],
+          "start": [
+            0.0,
+            1250.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000095",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            1500.0
+          ],
+          "start": [
+            0.0,
+            1500.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000096",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            1750.0
+          ],
+          "start": [
+            0.0,
+            1750.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000097",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            2000.0
+          ],
+          "start": [
+            0.0,
+            2000.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000098",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            2250.0
+          ],
+          "start": [
+            0.0,
+            2250.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b1400000099",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            2500.0
+          ],
+          "start": [
+            0.0,
+            2500.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009a",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            2750.0
+          ],
+          "start": [
+            0.0,
+            2750.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009b",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            3000.0
+          ],
+          "start": [
+            0.0,
+            3000.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009c",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1100.0,
+            3250.0
+          ],
+          "start": [
+            0.0,
+            3250.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009d",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            550.0,
+            3200.0
+          ],
+          "start": [
+            550.0,
+            250.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009e",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "vertices": [
+            [
+              400.0,
+              3000.0
+            ],
+            [
+              550.0,
+              3200.0
+            ],
+            [
+              700.0,
+              3000.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b140000009f",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              2400.0,
+              0.0
+            ],
+            [
+              2400.0,
+              900.0
+            ],
+            [
+              0.0,
+              900.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a0",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              100.0,
+              100.0
+            ],
+            [
+              2300.0,
+              100.0
+            ],
+            [
+              2300.0,
+              750.0
+            ],
+            [
+              100.0,
+              750.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a1",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            833.0,
+            750.0
+          ],
+          "start": [
+            833.0,
+            100.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a2",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            1566.0,
+            750.0
+          ],
+          "start": [
+            1566.0,
+            100.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a3",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              450.0,
+              0.0
+            ],
+            [
+              450.0,
+              450.0
+            ],
+            [
+              0.0,
+              450.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a4",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::lineSegment": {
+          "end": [
+            450.0,
+            350.0
+          ],
+          "start": [
+            0.0,
+            350.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a5",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::planarPolyline": {
+          "closed": true,
+          "vertices": [
+            [
+              -220.0,
+              0.0
+            ],
+            [
+              220.0,
+              0.0
+            ],
+            [
+              220.0,
+              200.0
+            ],
+            [
+              -220.0,
+              200.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "c7186ff4-7dad-8393-94e4-6b14000000a6",
+      "attributes": {
+        "ifccad::entity::layer": "c7186ff4-7dad-8393-94e4-6b1400000009",
+        "ifccad::geom::ellipse": {
+          "semiMajorRadius": 300.0,
+          "semiMinorRadius": 190.0
+        },
+        "usd::xformop": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              460.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

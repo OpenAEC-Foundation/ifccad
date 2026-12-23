@@ -84,7 +84,7 @@ pub(crate) fn parse_unique(text: &[u8]) -> Result<Value, serde_json::Error> {
     serde_json::from_slice::<UniqueValue>(text).map(|value| value.0)
 }
 
-pub(super) fn compose(
+pub(in crate::ifccad) fn compose(
     bytes: &[u8],
     policy: IfccadCompositionPolicy,
 ) -> Result<Value, IfccadReport> {

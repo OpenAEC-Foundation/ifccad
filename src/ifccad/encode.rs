@@ -44,11 +44,16 @@ pub fn encode_ifccad_document(
     Ok(EncodedIfccad::from_bytes(bytes))
 }
 
-fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), IfccadEncodeError> {
+pub(super) fn verify_readback(
+    bytes: &[u8],
+    document: &IfccadDocument,
+) -> Result<(), IfccadEncodeError> {
     let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
         .map_err(IfccadEncodeError::Readback)?;
     let mut expected = document.clone();
     expected.sort_by_id();
+    // Only the watermarks are encoded in the native 0.15 projection.
+    expected.id_counters.allocation = Default::default();
     if loaded.document() != &expected {
         return Err(IfccadEncodeError::SemanticMismatch(
             crate::ifccad::diagnostics::failure(

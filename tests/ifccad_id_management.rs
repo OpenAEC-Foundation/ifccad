@@ -34,6 +34,7 @@ fn graph() -> Value {
         entity.as_native_mut().unwrap().id = id;
     }
     document.id_counters = IfccadIdCounters {
+        allocation: Default::default(),
         next_multi_leader_style_id: 1,
         next_table_style_id: 1,
         next_table_data_link_id: 1,
@@ -381,6 +382,7 @@ fn wire_roundtrip_preserves_full_width_counters_and_rejects_maximum_ids() {
     for next in [9_007_199_254_740_993, 9_223_372_036_854_775_809, u64::MAX] {
         let mut document = read(&graph()).unwrap().document().clone();
         document.id_counters = IfccadIdCounters {
+            allocation: Default::default(),
             next_multi_leader_style_id: 1,
             next_table_style_id: 1,
             next_table_data_link_id: 1,

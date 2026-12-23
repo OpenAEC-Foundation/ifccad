@@ -1,6 +1,6 @@
 use super::{IfccadLinePatternId, IfccadTextStyleId};
 
-/// Drawing-local domains with independent allocation watermarks.
+/// Drawing-local domains with typed allocation watermarks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IfccadIdDomain {
     TableDataLink,
@@ -31,6 +31,16 @@ pub struct IfccadIdAllocationError {
     pub domain: IfccadIdDomain,
 }
 
+/// Runtime allocation policy. Native 0.15 files store only the numeric watermarks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum IfccadIdAllocation {
+    /// Preserve the independent number ranges of a native drawing.
+    #[default]
+    PerDomain,
+    /// Reserve each new number across the entire editable UUID projection.
+    DrawingWide,
+}
+
 /// Persistent allocation watermarks; deletion never lowers them.
 ///
 /// Allocation reserves an ID but does not insert an object into a document.
@@ -46,6 +56,8 @@ pub struct IfccadIdAllocationError {
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IfccadIdCounters {
+    /// Selected when opening a drawing. Changing policy does not renumber existing objects.
+    pub allocation: IfccadIdAllocation,
     pub next_table_data_link_id: u64,
     pub next_data_table_id: u64,
     pub next_table_style_id: u64,
@@ -70,6 +82,7 @@ pub struct IfccadIdCounters {
 impl Default for IfccadIdCounters {
     fn default() -> Self {
         Self {
+            allocation: IfccadIdAllocation::default(),
             next_table_style_id: 1,
             next_table_data_link_id: 1,
             next_data_table_id: 1,
@@ -93,98 +106,138 @@ impl Default for IfccadIdCounters {
     }
 }
 
-fn allocate(next: &mut u64, domain: IfccadIdDomain) -> Result<u64, IfccadIdAllocationError> {
-    let id = *next;
-    *next = id
-        .checked_add(1)
-        .ok_or(IfccadIdAllocationError { domain })?;
-    Ok(id)
-}
-
 impl IfccadIdCounters {
+    // All native watermarks stay usable by consumers that copy the counters.
+    // Taking the maximum also protects IDs reserved by a caller in just one domain.
+    fn watermarks(&mut self) -> [&mut u64; 19] {
+        [
+            &mut self.next_table_data_link_id,
+            &mut self.next_data_table_id,
+            &mut self.next_table_style_id,
+            &mut self.next_multi_leader_style_id,
+            &mut self.next_annotation_view_id,
+            &mut self.next_annotation_scale_id,
+            &mut self.next_dimension_style_id,
+            &mut self.next_external_source_id,
+            &mut self.next_ifc_view_id,
+            &mut self.next_ifc_xref_definition_id,
+            &mut self.next_text_style_id,
+            &mut self.next_preservation_record_id,
+            &mut self.next_ucs_id,
+            &mut self.next_model_window_id,
+            &mut self.next_entity_id,
+            &mut self.next_layer_id,
+            &mut self.next_layout_id,
+            &mut self.next_block_id,
+            &mut self.next_line_pattern_id,
+        ]
+    }
+
+    fn reserve(
+        &mut self,
+        domain: IfccadIdDomain,
+        field: fn(&mut Self) -> &mut u64,
+    ) -> Result<u64, IfccadIdAllocationError> {
+        let id = match self.allocation {
+            IfccadIdAllocation::PerDomain => *field(self),
+            IfccadIdAllocation::DrawingWide => {
+                self.watermarks().into_iter().map(|n| *n).max().unwrap()
+            }
+        };
+        let next = id
+            .checked_add(1)
+            .ok_or(IfccadIdAllocationError { domain })?;
+        match self.allocation {
+            IfccadIdAllocation::PerDomain => *field(self) = next,
+            IfccadIdAllocation::DrawingWide => {
+                for watermark in self.watermarks() {
+                    *watermark = next;
+                }
+            }
+        }
+        Ok(id)
+    }
+
     pub fn allocate_table_data_link_id(
         &mut self,
     ) -> Result<super::IfccadTableDataLinkId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_table_data_link_id,
-            IfccadIdDomain::TableDataLink,
-        )
+        self.reserve(IfccadIdDomain::TableDataLink, |ids| {
+            &mut ids.next_table_data_link_id
+        })
         .map(super::IfccadTableDataLinkId)
     }
     pub fn allocate_data_table_id(
         &mut self,
     ) -> Result<super::IfccadDataTableId, IfccadIdAllocationError> {
-        allocate(&mut self.next_data_table_id, IfccadIdDomain::DataTable)
+        self.reserve(IfccadIdDomain::DataTable, |ids| &mut ids.next_data_table_id)
             .map(super::IfccadDataTableId)
     }
     pub fn allocate_table_style_id(
         &mut self,
     ) -> Result<super::IfccadTableStyleId, IfccadIdAllocationError> {
-        allocate(&mut self.next_table_style_id, IfccadIdDomain::TableStyle)
-            .map(super::IfccadTableStyleId)
+        self.reserve(IfccadIdDomain::TableStyle, |ids| {
+            &mut ids.next_table_style_id
+        })
+        .map(super::IfccadTableStyleId)
     }
     pub fn allocate_multi_leader_style_id(
         &mut self,
     ) -> Result<super::IfccadMultiLeaderStyleId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_multi_leader_style_id,
-            IfccadIdDomain::MultiLeaderStyle,
-        )
+        self.reserve(IfccadIdDomain::MultiLeaderStyle, |ids| {
+            &mut ids.next_multi_leader_style_id
+        })
         .map(super::IfccadMultiLeaderStyleId)
     }
     pub fn allocate_annotation_view_id(
         &mut self,
     ) -> Result<super::IfccadAnnotationViewId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_annotation_view_id,
-            IfccadIdDomain::AnnotationView,
-        )
+        self.reserve(IfccadIdDomain::AnnotationView, |ids| {
+            &mut ids.next_annotation_view_id
+        })
         .map(super::IfccadAnnotationViewId)
     }
     pub fn allocate_annotation_scale_id(
         &mut self,
     ) -> Result<super::IfccadAnnotationScaleId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_annotation_scale_id,
-            IfccadIdDomain::AnnotationScale,
-        )
+        self.reserve(IfccadIdDomain::AnnotationScale, |ids| {
+            &mut ids.next_annotation_scale_id
+        })
         .map(super::IfccadAnnotationScaleId)
     }
     pub fn allocate_dimension_style_id(
         &mut self,
     ) -> Result<super::IfccadDimensionStyleId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_dimension_style_id,
-            IfccadIdDomain::DimensionStyle,
-        )
+        self.reserve(IfccadIdDomain::DimensionStyle, |ids| {
+            &mut ids.next_dimension_style_id
+        })
         .map(super::IfccadDimensionStyleId)
     }
     pub fn allocate_external_source_id(
         &mut self,
     ) -> Result<super::IfccadExternalSourceId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_external_source_id,
-            IfccadIdDomain::ExternalSource,
-        )
+        self.reserve(IfccadIdDomain::ExternalSource, |ids| {
+            &mut ids.next_external_source_id
+        })
         .map(super::IfccadExternalSourceId)
     }
     pub fn allocate_text_style_id(&mut self) -> Result<IfccadTextStyleId, IfccadIdAllocationError> {
-        allocate(&mut self.next_text_style_id, IfccadIdDomain::TextStyle).map(IfccadTextStyleId)
+        self.reserve(IfccadIdDomain::TextStyle, |ids| &mut ids.next_text_style_id)
+            .map(IfccadTextStyleId)
     }
 
     pub fn allocate_ifc_view_id(
         &mut self,
     ) -> Result<super::IfccadIfcViewId, IfccadIdAllocationError> {
-        allocate(&mut self.next_ifc_view_id, IfccadIdDomain::IfcView).map(super::IfccadIfcViewId)
+        self.reserve(IfccadIdDomain::IfcView, |ids| &mut ids.next_ifc_view_id)
+            .map(super::IfccadIfcViewId)
     }
 
     pub fn allocate_ifc_xref_definition_id(
         &mut self,
     ) -> Result<super::IfccadIfcXrefDefinitionId, IfccadIdAllocationError> {
-        allocate(
-            &mut self.next_ifc_xref_definition_id,
-            IfccadIdDomain::IfcXrefDefinition,
-        )
+        self.reserve(IfccadIdDomain::IfcXrefDefinition, |ids| {
+            &mut ids.next_ifc_xref_definition_id
+        })
         .map(super::IfccadIfcXrefDefinitionId)
     }
     pub fn allocate_preservation_record_id(
@@ -195,43 +248,47 @@ impl IfccadIdCounters {
                 domain: IfccadIdDomain::PreservationRecord,
             });
         }
-        allocate(
-            &mut self.next_preservation_record_id,
-            IfccadIdDomain::PreservationRecord,
-        )
+        self.reserve(IfccadIdDomain::PreservationRecord, |ids| {
+            &mut ids.next_preservation_record_id
+        })
         .map(super::IfccadPreservationRecordId)
     }
 
     pub fn allocate_ucs_id(&mut self) -> Result<super::IfccadUcsId, IfccadIdAllocationError> {
-        allocate(&mut self.next_ucs_id, IfccadIdDomain::Ucs).map(super::IfccadUcsId)
+        self.reserve(IfccadIdDomain::Ucs, |ids| &mut ids.next_ucs_id)
+            .map(super::IfccadUcsId)
     }
     pub fn allocate_model_window_id(
         &mut self,
     ) -> Result<super::IfccadModelWindowId, IfccadIdAllocationError> {
-        allocate(&mut self.next_model_window_id, IfccadIdDomain::ModelWindow)
-            .map(super::IfccadModelWindowId)
+        self.reserve(IfccadIdDomain::ModelWindow, |ids| {
+            &mut ids.next_model_window_id
+        })
+        .map(super::IfccadModelWindowId)
     }
     pub fn allocate_entity_id(&mut self) -> Result<u64, IfccadIdAllocationError> {
-        allocate(&mut self.next_entity_id, IfccadIdDomain::Entity)
+        self.reserve(IfccadIdDomain::Entity, |ids| &mut ids.next_entity_id)
     }
 
     pub fn allocate_layer_id(&mut self) -> Result<u64, IfccadIdAllocationError> {
-        allocate(&mut self.next_layer_id, IfccadIdDomain::Layer)
+        self.reserve(IfccadIdDomain::Layer, |ids| &mut ids.next_layer_id)
     }
 
     pub fn allocate_layout_id(&mut self) -> Result<u64, IfccadIdAllocationError> {
-        allocate(&mut self.next_layout_id, IfccadIdDomain::Layout)
+        self.reserve(IfccadIdDomain::Layout, |ids| &mut ids.next_layout_id)
     }
 
     pub fn allocate_block_id(&mut self) -> Result<u64, IfccadIdAllocationError> {
-        allocate(&mut self.next_block_id, IfccadIdDomain::Block)
+        self.reserve(IfccadIdDomain::Block, |ids| &mut ids.next_block_id)
     }
 
     pub fn allocate_line_pattern_id(
         &mut self,
     ) -> Result<IfccadLinePatternId, IfccadIdAllocationError> {
-        allocate(&mut self.next_line_pattern_id, IfccadIdDomain::LinePattern)
-            .map(IfccadLinePatternId)
+        self.reserve(IfccadIdDomain::LinePattern, |ids| {
+            &mut ids.next_line_pattern_id
+        })
+        .map(IfccadLinePatternId)
     }
 
     /// Reserve every typed numeric dependency target, including missing ones.
@@ -465,6 +522,7 @@ mod tests {
         assert_eq!(
             ids,
             IfccadIdCounters {
+                allocation: Default::default(),
                 next_multi_leader_style_id: 1,
                 next_table_style_id: 1,
                 next_table_data_link_id: 1,
@@ -531,6 +589,7 @@ mod tests {
             IfccadIdDomain::AnnotationView,
         ] {
             let mut ids = IfccadIdCounters {
+                allocation: Default::default(),
                 next_multi_leader_style_id: u64::MAX - 1,
                 next_annotation_view_id: u64::MAX - 1,
                 next_annotation_scale_id: u64::MAX - 1,
