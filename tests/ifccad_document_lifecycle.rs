@@ -424,3 +424,38 @@ fn every_cad_node_takes_content_of_another_schema() {
         &read
     );
 }
+
+#[test]
+fn foreign_children_on_a_line_keep_numeric_keys_cad_targets_and_empty_nodes() {
+    let mut source: Value = serde_json::from_slice(HELLO).unwrap();
+    let nodes = source["data"].as_array_mut().unwrap();
+    nodes.push(json!({"path":"empty"}));
+    nodes.push(json!({"path":"/cad/d1/e1","children":{
+        "75":"empty","extra":"/cad/d1/e2","missing":"offline","removed":null
+    }}));
+    let bytes = serde_json::to_vec(&source).unwrap();
+    let mut doc = load_ifccad_bytes(&bytes, Default::default())
+        .unwrap()
+        .into_document();
+    let children = &doc.ifcx.nodes["/cad/d1/e1"].children;
+    assert_eq!(children["75"].as_deref(), Some("empty"));
+    assert_eq!(children["extra"].as_deref(), Some("/cad/d1/e2"));
+    assert_eq!(children["missing"].as_deref(), Some("offline"));
+    assert_eq!(children["removed"], None);
+    assert!(doc.ifcx.nodes["empty"].is_empty());
+    doc.layers[0].name = "Edited".into();
+    let json = encode_ifccad_document(&doc).unwrap();
+    let cbor = encode_ifccad_cbor_document(&doc).unwrap();
+    assert_eq!(
+        load_ifccad_bytes(json.bytes(), Default::default())
+            .unwrap()
+            .document(),
+        &doc
+    );
+    assert_eq!(
+        load_ifccad_cbor_bytes(cbor.bytes(), Default::default())
+            .unwrap()
+            .document(),
+        &doc
+    );
+}

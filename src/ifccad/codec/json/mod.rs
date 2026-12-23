@@ -32,7 +32,7 @@ mod text_values;
 mod validate;
 mod viewports;
 mod wire;
-pub(crate) use encode::encode_bytes;
+pub(crate) use encode::{encode_bytes, encode_with_content};
 pub(crate) use validate::project;
 
 mod layout;

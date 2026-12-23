@@ -5,7 +5,7 @@ the existing IFCX JSON CAD profile and this standalone CBOR candidate. The
 binary file is not a general IFCX serialization and is not automatically
 readable by IFCX JSON applications. OCDraw is parked as a frozen reference outside the active workspace.
 
-The [development revision-13 contract](../../schemas/ifccad/cbor-mapping-16.md)
+The [development revision-16 contract](../../schemas/ifccad/cbor-mapping-16.md)
 and [complete field register](../../schemas/ifccad/cbor-mapping-16.json) define
 the language-neutral mapping. Conformance is in `conformance/next/ifccad-cbor`.
 Published alpha2026.48.0 fixes profile0.12.0 and mapping12. The unpublished13

@@ -36,14 +36,17 @@ after composition, everything the CAD profile does not define:
 - `schemas` entries outside the `ifccad::` namespace;
 - every node without an `ifccad::` attribute, complete;
 - on CAD nodes, the attributes outside the `ifccad::` namespace, `inherits`, and
-  the children that are not CAD nodes.
+  children outside the CAD slots on ordinary drawables and their layouts or blocks.
 
 A writer MUST write this content back. On a CAD node it is added to that node, the
 same way same-path fragments compose. Content therefore follows an object by its
 path. An editor that deletes an object also decides about the content at its path.
 The content MUST NOT contain `ifccad::` attributes or schemas, the profile import
-or the five header members above. An extra link between two CAD nodes is defined by
-neither side and is not kept. The profile does not interpret any of this content.
+or the five header members above. A line has no CAD child slots, so a numeric child or a link to another
+CAD node on a line is additional content. Layouts, block definitions and
+INSERTs reserve numeric keys for ordered CAD children. The drawing's
+resource links, leader graphs and graphics parts retain their own ownership
+rules. A foreign link cannot replace a reserved CAD slot.
 [IFCCAD-WIRE-006](profile-rules-0.16.0.md#ifccad-wire) states the rule.
 
 ## File and identity

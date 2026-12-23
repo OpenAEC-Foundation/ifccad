@@ -52,7 +52,7 @@ pub(super) fn verify_readback(
         .map_err(IfccadEncodeError::Readback)?;
     let mut expected = document.clone();
     expected.sort_by_id();
-    // Only the watermarks are encoded in the native 0.15 projection.
+    // Only the watermarks are encoded. Allocation mode is session state.
     expected.id_counters.allocation = Default::default();
     if loaded.document() != &expected {
         return Err(IfccadEncodeError::SemanticMismatch(

@@ -74,8 +74,9 @@ is available through the public Rust module `ifccad::experimental`. Call
 `UuidContext::load` and keep the returned context with the drawing. Use
 `context.encode(&drawing)` on save to retain UUIDs across edits. A fresh
 import starts with a new context. The API is provisional and requires no
-Cargo feature. The ordinary reader and writer, CLI and Explorer keep their
-existing file format and dependency pins.
+Cargo feature. Use native JSON or CBOR when the document contains extra
+IFCX content. The UUID adapter rejects such saves until it can preserve
+the references across changes in local handles.
 
 The adapter uses separate UUIDs for nodes and child keys, full validated
 draw-order lists, block instances via `inherits` and local transforms via

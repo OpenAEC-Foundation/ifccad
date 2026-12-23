@@ -207,6 +207,52 @@ impl Frame {
     }
 }
 
+pub(super) const IMAGE: &str = "ifccad::image";
+
+// Image axes are pixel steps. A rigid CAD placement would lose shear and scale.
+// A canonical third row makes the 2D embedding reversible.
+fn image_normal(x: V, y: V) -> Result<V, Error> {
+    let n = cross(x, y);
+    let len = n[0].hypot(n[1]).hypot(n[2]);
+    if !len.is_finite() || len == 0. {
+        return Err(bad("degenerate image pixel basis"));
+    }
+    Ok(n.map(|v| v / len))
+}
+
+pub(super) fn project_image(a: &mut Attrs, base: Frame) -> Result<(), Error> {
+    let image = a
+        .get_mut(IMAGE)
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| bad("invalid image"))?;
+    let mut take = |field: &str| -> Result<V, Error> {
+        Ok(serde_json::from_value(
+            image
+                .remove(field)
+                .ok_or_else(|| bad("missing pixel placement"))?,
+        )?)
+    };
+    let (x, y, p) = (take("pixelX")?, take("pixelY")?, take("origin")?);
+    Frame([x, y, image_normal(x, y)?, p]).write(a, base, false)
+}
+
+pub(super) fn restore_image(a: &mut Attrs, base: Frame) -> Result<(), Error> {
+    let Frame([x, y, z, p]) = Frame::read(a, base)?;
+    if sub(z, image_normal(x, y)?).iter().any(|v| v.abs() > 1e-12) {
+        return Err(bad("noncanonical image normal"));
+    }
+    let image = a
+        .get_mut(IMAGE)
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| bad("invalid image"))?;
+    for (name, value) in [("pixelX", x), ("pixelY", y), ("origin", p)] {
+        if image.insert(name.into(), json!(value)).is_some() {
+            return Err(bad("duplicate image placement"));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn put_insert(a: &mut Attrs, transform: Value, base: Frame) -> Result<Frame, Error> {
     let t: Transform = serde_json::from_value(transform)?;
     let unit = Frame::from_placement(t.placement);

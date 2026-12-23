@@ -1,4 +1,4 @@
-//! The 0.15 adapter owns the numeric identifiers. Scope them by drawing and
+//! The native adapter owns the numeric identifiers. Scope them by drawing and
 //! domain, so a layout, block and entity with the same number never alias.
 use super::{Error, Node};
 use serde_json::Value;
@@ -10,6 +10,9 @@ const DOMAINS: &[(&str, &str)] = &[
     ("ifccad::dimensionGraphics", "graphics"),
     ("ifccad::dimensionGraphicsPart", "part"),
     ("ifccad::entity", "entity"),
+    ("ifccad::opaqueEntity", "entity"),
+    (super::preservation::GROUP, "preservation"),
+    (super::preservation::RECORD, "record"),
     ("ifccad::blockDefinition", "block"),
     ("ifccad::layout", "layout"),
     ("ifccad::layer", "layer"),
@@ -46,12 +49,16 @@ pub(super) fn stem(drawing: u64, role: &str) -> String {
     match role {
         "drawing" => "/cad/d".into(),
         "entity" => format!("/cad/d{drawing}/e"),
+        "record" => format!("/cad/d{drawing}/preservation/r"),
         _ => format!("/cad/d{drawing}/{role}/"),
     }
 }
 
 pub(super) fn native_id(node: &Node, drawing: u64) -> Result<u64, Error> {
     let domain = domain(node)?;
+    if domain == "preservation" {
+        return Ok(0);
+    }
     if matches!(domain, "graphics" | "part") {
         return node
             .path
@@ -73,6 +80,7 @@ pub(super) fn root_key(node: &Node, id: u64) -> Result<String, Error> {
             return Ok("model".into())
         }
         "layout" => "paper",
+        "preservation" => return Ok("preservation".into()),
         "modelWindow" => "window",
         "drawing" | "entity" => {
             return Err(Error::Graph(format!("invalid drawing child {}", node.path)))
@@ -118,6 +126,8 @@ pub(super) fn remap(
             let reference = matches!(
                 key,
                 "layer"
+                    | "nativeLayer"
+                    | "preservationRecord"
                     | "scaleId"
                     | "modelWindows"
                     | "activeLayout"
@@ -208,6 +218,8 @@ pub(super) fn graphics_parts<'a>(
 #[derive(Default)]
 pub(super) struct Numbers {
     pub ids: BTreeMap<String, u64>,
+    // Exact native targets of soft references for the writer's readback.
+    pub missing: Links,
     pub fields: serde_json::Map<String, Value>,
 }
 
@@ -245,9 +257,16 @@ impl Numbers {
         }
     }
 
-    pub fn allocate(nodes: &[Node]) -> Result<Self, Error> {
+    pub fn allocate(
+        nodes: &[Node],
+        pins: &BTreeMap<String, u64>,
+        high: u64,
+    ) -> Result<Self, Error> {
         let mut out = Self::default();
-        let mut next = FIRST_HANDLE;
+        let mut next = FIRST_HANDLE.max(
+            high.checked_add(1)
+                .ok_or_else(|| Error::Graph("CAD source handle range exhausted".into()))?,
+        );
         // Reordering data or changing drawOrder must not move existing bindings.
         let mut sorted: Vec<_> = nodes.iter().collect();
         sorted.sort_unstable_by_key(|n| &n.path);
@@ -255,7 +274,9 @@ impl Numbers {
             let id = match domain(n)? {
                 // The root is a scope, graphics belong to their dimension.
                 "drawing" => 1,
+                "preservation" => 0,
                 "graphics" | "part" => continue,
+                _ if pins.contains_key(&n.path) => pins[&n.path],
                 _ => {
                     let id = next;
                     next = next
@@ -287,6 +308,17 @@ impl Numbers {
             }
         }
         Ok(out)
+    }
+
+    pub fn reserve_absent(&mut self) -> Result<u64, Error> {
+        let id = self.fields["nextEntityId"].as_u64().unwrap();
+        let next = id
+            .checked_add(1)
+            .ok_or_else(|| Error::Graph("CAD identity range exhausted".into()))?;
+        for name in COUNTERS {
+            self.fields.insert((*name).into(), Value::from(next));
+        }
+        Ok(id)
     }
 
     pub fn get(&self, n: &Node) -> Result<u64, Error> {

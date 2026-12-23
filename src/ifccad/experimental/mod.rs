@@ -1,12 +1,14 @@
 //! Experimental stable drawing identities and ordered collections.
-//! This opt-in adapter is independent of the released 0.15 JSON and CBOR entry points.
+//! This opt-in adapter is independent of the native JSON and CBOR entry points.
 mod blocks;
 mod bridge;
 mod compact;
+mod dwg;
 mod frames;
 pub use compact::CompactCompression;
 mod issuer;
 mod order;
+mod preservation;
 mod tables;
 mod week;
 pub use week::WeekSchema;
@@ -65,7 +67,7 @@ struct Node {
 impl Serialize for Node {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        // A graphics group with zero parts still needs an explicit map in 0.15.
+        // A graphics group with zero parts still needs an explicit map in the native projection.
         let children =
             !self.children.is_empty() || self.attributes.contains_key("ifccad::dimensionGraphics");
         let mut node = serializer.serialize_struct(
@@ -122,6 +124,9 @@ pub struct UuidContext {
     // Inherited occurrences are not independently authored ownership edges.
     slots: BTreeMap<Uuid, ChildSlot>,
     graph: blocks::Authored,
+    dwg: dwg::State,
+    // These identities stay reserved without creating phantom drawing nodes.
+    missing: BTreeMap<String, Uuid>,
 }
 
 impl UuidContext {
@@ -243,18 +248,27 @@ impl UuidContext {
             return Err(Error::Graph("different drawing scope".into()));
         }
         super::validate_ifccad_document(document)?;
-        let mut file: File = serde_json::from_slice(&super::codec::json::encode_bytes(document)?)?;
+        let mut file: File = serde_json::from_slice(&super::codec::json::encode_with_content(
+            document,
+            &Default::default(),
+        )?)?;
+        if document.preservation.is_none() && !document.ifcx.is_empty() {
+            preservation::add_collection(&mut file, document.drawing_id)?;
+        }
         let mut writer = issuer::Issuer::new(
             self.ids
                 .values()
                 .copied()
                 .chain(self.slots.values().map(|slot| slot.key))
-                .chain(self.graph.reserved()),
+                .chain(self.graph.reserved())
+                .chain(self.dwg.reserved())
+                .chain(self.missing.values().copied()),
         );
         let mut links = Links::new();
         let mut numbers = Numbers::default();
         // Issue fresh UUIDs in native number order within each domain. These
-        // numbers never form part of a path or a serialized component.
+        // numbers never form part of a UUID path. Source DWG handles are
+        // retained separately when the provider needs them.
         let mut records = Vec::with_capacity(file.data.len());
         for node in &file.data {
             records.push((bridge::native_id(node, document.drawing_id)?, node));
@@ -264,13 +278,21 @@ impl UuidContext {
             document.id_counters.allocation == super::IfccadIdAllocation::DrawingWide;
         let mut previous = None;
         for (local, node) in records {
-            if drawing_wide && !matches!(bridge::domain(node)?, "drawing" | "graphics" | "part") {
+            if drawing_wide
+                && !matches!(
+                    bridge::domain(node)?,
+                    "drawing" | "graphics" | "part" | "preservation"
+                )
+            {
                 if local < bridge::FIRST_HANDLE || previous == Some(local) {
                     return Err(Error::Graph(format!(
                         "reserved or repeated CAD handle {local}"
                     )));
                 }
                 previous = Some(local);
+            }
+            if self.missing.contains_key(&node.path) {
+                return Err(Error::Graph("reused a preserved absent identity".into()));
             }
             let id = match self.ids.get(&node.path) {
                 Some(id) => *id,
@@ -302,7 +324,11 @@ impl UuidContext {
             }
             node.path = bridge::resolve(&links, &node.path)?;
             for (name, value) in &mut node.attributes {
-                bridge::remap(value, &links, name, "")?;
+                if name == preservation::RECORD {
+                    preservation::write_refs(value, &links, self, &mut numbers, &mut writer)?;
+                } else if name != preservation::GROUP {
+                    bridge::remap(value, &links, name, "")?;
+                }
                 tables::write(name, value, &links, document.drawing_id)?;
             }
             let original = std::mem::take(&mut node.children);
@@ -350,7 +376,9 @@ impl UuidContext {
                 && original.contains_key("graphics")
             {
                 attach(&original["graphics"])?;
-            } else if node.attributes.contains_key(ROOT) {
+            } else if node.attributes.contains_key(ROOT)
+                || node.attributes.contains_key(preservation::GROUP)
+            {
                 for child in original.values() {
                     attach(child)?;
                 }
@@ -365,8 +393,12 @@ impl UuidContext {
             return Err(Error::Graph("replacement target was not attached".into()));
         }
         file.imports = json!([{"uri":self.schema.uri()}]);
+        let native_len = file.data.len();
+        dwg::project(&mut file, document, self, &links, &numbers, &mut writer)?;
+        let records = file.data.split_off(native_len);
         drop(links);
         blocks::project(&mut file, &self.graph, &mut writer)?;
+        file.data.extend(records);
         // Native resource order can change when handles are rebuilt. Only sort
         // the composed records here, never fragments or authored order lists.
         file.data.sort_unstable_by(|a, b| a.path.cmp(&b.path));
@@ -454,10 +486,13 @@ fn restore(
             }
         }
     }
+    preservation::validate(&file)?;
+    let layer = dwg::separate(&mut file, &mut context.dwg)?;
     blocks::resolve(&mut file, &mut context.graph)?;
-    let numbers = match numbers {
+    let fresh = numbers.is_none();
+    let mut numbers = match numbers {
         Some(numbers) => numbers,
-        None => Numbers::allocate(&file.data)?,
+        None => layer.allocate(&file.data)?,
     };
     let mut roots = file
         .data
@@ -483,7 +518,7 @@ fn restore(
             "legacy drawing metadata in week schema".into(),
         ));
     }
-    fields.extend(numbers.fields.clone());
+
     context.drawing = Some((
         drawing,
         file.header["id"]
@@ -504,6 +539,7 @@ fn restore(
             numbers.get(node)?
         };
         let path = match domain {
+            "preservation" => format!("/cad/d{drawing}/preservation"),
             "graphics" => format!("/cad/d{drawing}/e{local}/graphics"),
             "part" => {
                 let index = parts[node.path.as_str()].1;
@@ -514,13 +550,24 @@ fn restore(
         if context.ids.insert(path.clone(), id).is_some() {
             return Err(Error::Graph(format!("duplicate native identity {path}")));
         }
-        if !matches!(domain, "drawing" | "entity" | "graphics" | "part") {
+        if !matches!(
+            domain,
+            "drawing" | "entity" | "graphics" | "part" | "record"
+        ) {
             roles.insert(node.path.clone(), bridge::root_key(node, local)?);
         }
         if links.insert(node.path.clone(), path).is_some() {
             return Err(Error::Graph("duplicate node UUID".into()));
         }
     }
+    preservation::read_refs(
+        &mut file,
+        &links,
+        &mut context,
+        &mut numbers,
+        drawing,
+        fresh,
+    )?;
     let mut keys = HashSet::new();
     for node in &mut file.data {
         let parent = check_uuid(&node.path)?;
@@ -557,7 +604,21 @@ fn restore(
                 );
             }
             node.children = children;
+        } else if node.attributes.contains_key(preservation::GROUP) {
+            for target in std::mem::take(&mut node.children).into_values() {
+                let path = bridge::resolve(&links, key(&target)?)?;
+                let record = path
+                    .strip_prefix(&format!("/cad/d{drawing}/preservation/"))
+                    .ok_or_else(|| frames::bad("expected preservation record"))?;
+                node.children.insert(record.to_owned(), json!(path));
+            }
         } else if node.attributes.contains_key(ROOT) {
+            node.attributes
+                .get_mut(ROOT)
+                .unwrap()
+                .as_object_mut()
+                .unwrap()
+                .extend(numbers.fields.clone());
             let mut seen = HashSet::new();
             for value in std::mem::take(&mut node.children).into_values() {
                 let target = key(&value)?;
@@ -584,15 +645,28 @@ fn restore(
         node.path = bridge::resolve(&links, &node.path)?;
         for (name, value) in &mut node.attributes {
             tables::read(name, value, &links, drawing)?;
-            bridge::remap(value, &links, name, "")?;
+            if !matches!(name.as_str(), preservation::RECORD | preservation::GROUP) {
+                bridge::remap(value, &links, name, "")?;
+            }
         }
     }
-    for reserved in context.graph.reserved() {
+    for reserved in context
+        .graph
+        .reserved()
+        .chain(context.dwg.reserved())
+        .chain(context.missing.values().copied())
+    {
         if links.contains_key(&reserved.to_string()) || !keys.insert(reserved) {
-            return Err(Error::Graph("colliding embedded identity".into()));
+            return Err(Error::Graph(
+                "colliding embedded or preservation identity".into(),
+            ));
         }
     }
     file.imports = json!([{"uri":super::PROFILE_URI}]);
     file.schemas = json!({});
+    if context.dwg.active() {
+        preservation::remove_empty_collection(&mut file);
+    }
+    layer.restore(&mut file, &links, &context.dwg, drawing)?;
     Ok((context, serde_json::to_vec(&file)?))
 }

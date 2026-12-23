@@ -100,6 +100,13 @@ fn numbered_children(entities: &[IfccadEntity], prefix: &str) -> Map<String, Val
 /// Encode a fresh CAD-profile file. Other IFCX content joins the CAD nodes by
 /// path. Original fragment history is not part of the document.
 pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_json::Error> {
+    encode_with_content(document, &document.ifcx)
+}
+
+pub(crate) fn encode_with_content(
+    document: &IfccadDocument,
+    content: &crate::IfcxContent,
+) -> Result<Vec<u8>, serde_json::Error> {
     let mut paper_layouts: Vec<_> = document.paper_layouts.iter().collect();
     paper_layouts.sort_by_key(|layout| layout.tab_index);
     let prefix = format!("/cad/d{}", document.drawing_id);
@@ -607,13 +614,13 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             data_version: &document.header.data_version,
             author: &document.header.author,
             timestamp: &document.header.timestamp,
-            content: &document.ifcx.header,
+            content: &content.header,
         },
         imports: std::iter::once(json!({"uri":PROFILE_URI}))
-            .chain(document.ifcx.imports.iter().cloned())
+            .chain(content.imports.iter().cloned())
             .collect(),
-        schemas: &document.ifcx.schemas,
-        data: super::content::compose(data, &document.ifcx),
+        schemas: &content.schemas,
+        data: super::content::compose(data, content),
     };
     serde_json::to_vec_pretty(&result)
 }

@@ -252,7 +252,7 @@ not suffix-only references. Foreign namespaces remain outside this catalog.
 
 | ID | Requirement and algorithm | Phase / gap | Evidence |
 |---|---|---|---|
-| IFCCAD-OWN-001 | Drawing children MUST include one Model and every Paper/layer/pattern/block/style/UCS/window definition. Each ordered drawable MUST have exactly one Model/Paper/block owner. Numeric child keys MUST be canonical contiguous indices from 0 with distinct drawable targets. Named children do not confer order/ownership. | G; G2/G4 | [native](../../tests/ifccad_native.rs), [text wire](../../tests/ifccad_text_wire.rs) |
+| IFCCAD-OWN-001 | Drawing children MUST include one Model and every Paper/layer/pattern/block/style/UCS/window definition. Each ordered drawable MUST have exactly one Model/Paper/block owner. Numeric CAD collection keys MUST be canonical contiguous indices from 0 with distinct drawable targets. Named children do not confer order/ownership. | G; G2/G4 | [native](../../tests/ifccad_native.rs), [text wire](../../tests/ifccad_text_wire.rs) |
 | IFCCAD-OWN-002 | A native drawable MUST carry entity plus exactly one supported primitive/block/viewport/Text/MText payload; role combinations MUST be compatible. An opaque drawable has its separate exclusive role. A standalone geometry attribute on foreign context does not become an owned CAD entity. | G; G4 | [geometry](../../tests/ifccad_geometry.rs), [preservation](../../tests/ifccad_preservation.rs) |
 | IFCCAD-OWN-003 | Block-instance targets MUST resolve to same-drawing definitions; the complete definition-reference graph MUST be acyclic, including unused definitions. Reordering changes draw positions, never identities. | G/D; G4 | [geometry](../../tests/ifccad_geometry.rs), [bounds](../../tests/ifccad_bounds.rs) |
 

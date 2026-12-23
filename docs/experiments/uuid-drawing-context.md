@@ -1,9 +1,8 @@
 # Opt-in Rust API for UUID drawings and draw order
 
 The Rust adapter now includes [variant F](../../legacy/experiments/ifcx-blocks/README.md)
-in experimental JSON and compact snapshots. Use the existing native 0.15
-document as the editing and CAD exchange boundary. Its ordinary file formats
-remain unchanged.
+in experimental JSON and compact snapshots. Use the native document as the editing and CAD exchange boundary.
+The native writer targets 0.16 and the native reader also accepts 0.15.
 
 ## Using the context
 
@@ -29,7 +28,7 @@ atomically can stage updates on clones and publish them after successful I/O.
 ## OpenAEC week schema
 
 The [reader and writer](../../src/ifccad/experimental/mod.rs) target
-[ifcx-schema e676123](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/e67612399ccd177412dd59babbeab93c713672e6).
+the development CAD modules prepared against [ifcx-schema b897f79](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/b897f79a5f6e2ac787c24a7847cab82fe93da749).
 The default development import is `urn:openaec:schema:ontwikkeling`, as in
 the [house](../../tests/fixtures/week/ifccad-huis.ifcx) and
 [block attributes](../../tests/fixtures/week/ifccad-blokattributen.ifcx)
@@ -52,16 +51,88 @@ let mut other = UuidContext::with_schema(schema);
 let first_save = other.encode(&another_drawing)?;
 ```
 
-The [pin](../../schemas/drafts/ifccad-week.ifcx) is a generated subset of
-`schemas/openaec.ifcx` at the revision above. Keep the header, empty imports
-and data, all 110 names starting with `ifccad::` and `usd::xformop` when
-refreshing it. Copy the two corresponding examples unchanged. The shared
-repository owns those definitions. Checking a schema does not add new CAD
-types to the editing model. The pinned subset already declares the mesh and
-image kinds of profile 0.16.0, so both are saved and opened like other
-entities. Content of other IFCX schemas in the same file has no declaration
-here. The adapter refuses such a drawing on save and on open, so nothing
-leaves it unnoticed.
+The [pin](../../schemas/drafts/ifccad-week.ifcx) includes the CAD definitions
+from both the IFCCAD and DWG modules. Keep all 111 names starting with
+`ifccad::` and `usd::xformop` when refreshing it. Copy the house and
+attribute examples unchanged. The shared repository owns the definitions.
+
+## Mesh, raster and DWG exchange
+
+Keep `ifccad::geom::mesh` as the editable source while the common IFCX USD
+module carries only points and flattened indices. For example, the same
+seven indices admit face counts [4, 3] and [3, 4]. **Move mesh geometry to
+the shared USD schema** when it can carry face boundaries, crease edges and
+sharpness, and subdivision semantics. Keep any remaining CAD-specific level
+as a separate property. Before switching, roundtrip mixed polygons, explicit
+and omitted sharpness, and millimetre details around (155000, 463000) m.
+When exporting [OpenUSD points](https://openusd.org/release/api/class_usd_geom_point_based.html)
+to float32, use local coordinates and a double precision translation where
+needed. Avoid a second editable copy of the triangulation.
+
+`ifccad::image` refers to its source by UUID. The only weekly placement is
+the local `usd::xformop.transform`. Preserve the two pixel steps without
+normalization, including shear and reflection. Row three is the normalized
+cross product of rows one and two. Row four is the lower-left origin.
+An omitted local opinion uses ordinary inheritance or identity. Block bases
+are applied once. Reject collinear axes, non-affine matrices, a noncanonical
+normal or duplicate native placement fields. Size, upper-left clip coordinates
+(including half-pixel edges), display settings and source stay with the image.
+Native JSON and CBOR retain the origin and pixel-step fields required by
+the exchange adapter.
+
+### Structured preservation
+
+The drawing owns one `ifccad::preservation` collection. Its independent
+child keys address `ifccad::preservationRecord` nodes. Each record selects
+one content form after composition, either an inline payload, a reference
+to shared storage, or structured DWG fields. Native and structured records
+can coexist. Each source ID is local to this collection. The Document
+adapter currently accepts one structured DWG source alongside native
+providers and assigns a free alias on first import.
+
+An `ifccad::opaqueEntity` occupies a normal slot in the layout or block
+draw order. Its record and optional native layer and line pattern use
+UUIDs. Its complete record points back through `subject`. Required storage
+backing must resolve to a shared record from the same source. The native
+reader checks the complete graph on every save. Provider bytes, predicates,
+source keys and condition baselines remain unchanged.
+
+A supplement uses bindings. Native POLYLINE bindings and conditions can
+retain a missing target. The original UUID stays reserved across saves,
+even after a replacement takes over the old slot. On fresh open a missing
+target receives a private number below the allocation watermark without
+creating a live node. The [regressions](../../tests/support/experimental_preservation.rs)
+exercise shared backing, removal, replacement, opaque entities, POLYLINE
+conditions and mixed drawings. Storage alone cannot authorize CAD replay.
+
+The adapter converts declared `dwg::*` content to structured DWG version 2.
+A supplement uses the reserved `nativeSubject` binding to locate the
+current CAD node. The mapping requires that binding to resolve for conversion
+back to the Document vocabulary. Other bindings such as `extensionDictionary`
+and named dictionary entries target records outside drawing order. The
+structured adapter checks unknown dependency coverage and empty conditions.
+Use `ifccad::preservation::dwg::xdata` and `ifccad::preservation::dwg::reactors`
+for independent edits on the same record. Each ordered list is replaced
+as a unit. Coupled fields and the version stay in `ifccad::preservation::dwg`.
+Keep group codes and values in order, including repeated codes.
+
+When Document provides a named handle table, the source CAD nodes carry
+`ifccad::preservation::dwg::handle` with a source ID and a canonical uppercase
+hexadecimal value. The named table still represents entries such as
+LTYPE/Continuous. Read the local handles before block expansion. A block
+member's source identity never propagates to an occurrence. New objects
+in a reopened drawing use the ordinary allocator. The reader rejects
+conflicting handles, unresolved reactors and dangling XDATA 1005 references.
+Binary and vendor-specific dependencies still need provider verification.
+
+The [native fixture](../../tests/fixtures/week/dwg-records-native.ifcx) is a
+synthetic physical DWG readback captured with [Document PR 49](https://github.com/HakanSeven12/opencaddocument/pull/49)
+at `72d61f1e` and IFCCAD `e2630d9e`. It includes a linked raster, creased
+mesh, XDATA and a dictionary with an XRECORD. It tests the boundary without
+adding a CAD runtime to the core. Other additional IFCX content remains
+outside this adapter. Native JSON and CBOR retain it. See
+[issue 48](https://github.com/OpenAEC-Foundation/ifccad/issues/48) for
+independent work on editable layers and general references.
 
 ## Identity and local handles
 
@@ -73,7 +144,7 @@ The next save allocates a fresh prefix only for new node or child identities.
 The issuer also changes prefix on overflow. Opening a file keeps its existing
 canonical non-nil UUIDs, including UUIDs issued elsewhere.
 
-On a fresh open the reader assigns drawing-wide CAD handles in UUID order,
+Without source handle reservations the reader assigns drawing-wide CAD handles in UUID order,
 starting at 16 to leave room for the built-in records of a CAD document.
 Entities (including INSERT attributes), layouts, layers, blocks, line
 patterns and other resources share this range. The drawing root is a scope
@@ -88,7 +159,7 @@ then an entity therefore yields three distinct numbers. Failed allocation
 does not advance any watermark. Recomposition keeps the session policy.
 Writing a UUID projection rejects reserved or repeated handles in this mode.
 
-A native 0.15 JSON or CBOR open retains `PerDomain` allocation. A document
+A native JSON or CBOR open retains `PerDomain` allocation. A document
 first passed to the UUID writer can have overlapping native numbers and
 keeps those bindings until reopened. The allocation policy is runtime-only.
 Rust callers constructing `IfccadIdCounters` with every field specified
@@ -307,7 +378,7 @@ on an override that would otherwise inherit another frame.
 
 Ordinary labels, graphics parts, attribute definitions and instance values
 use the same `ifccad::text` or `ifccad::mText` component. The branch splits
-the 0.15 text object at IFCX composition boundaries. Each opinion replaces
+the native text object at IFCX composition boundaries. Each opinion replaces
 one complete component. No recursive merge of arbitrary JSON objects is
 needed. The old nested text inside an attribute and the separate embedded
 record marker are gone.
@@ -357,7 +428,7 @@ Rotation in radians and character mirroring act inside the text plane.
 Combining them in one matrix would couple placement overrides to glyph
 orientation and lose the distinction between two mirror flags and a half
 turn. Explicit zero and false can override a nonzero rotation or a mirrored
-template. Import restores these opinions even when 0.15 omits defaults.
+template. Import restores these opinions even when native encoding omits defaults.
 The existing restrictions on flattening non-rigid frames still apply.
 
 Under the default composition policy each later entry replaces just the
@@ -421,7 +492,7 @@ value, while `ByLayer` and `ByBlock` take no value. A color is either
 `{"kind":"Foreground"}` or RGB with optional indexed or named metadata.
 Layer line patterns and explicit entity line patterns reference UUIDs.
 Native validation checks these choices and reference targets. Plot style
-kind and name also stay together. The grouped 0.15 records are reconstructed
+kind and name also stay together. The grouped native records are reconstructed
 only at the CAD boundary. The reader rejects mixing them with split keys.
 
 Ordinary CAD entities omit default visibility (true), scale (1) and ByLayer
@@ -528,11 +599,11 @@ semantic continuity of individual regenerated graphics across such edits.
 
 ## Scope and tests
 
-The production 0.15 reader checks the recovered document, including on write.
+The production native reader checks the recovered document, including on write.
 The released entry points and file identifiers remain unchanged. The adapter
 works on a fresh CAD projection and does not retain source fragment history.
 Its reference mapping is scoped to the exercised CAD fields. Unsupported
-node domains, including table graphics and preservation collections,
+node domains, including table graphics,
 fail explicitly. This is a correctness experiment with in-memory JSON
 materialization. It makes no size or performance claim.
 

@@ -1,0 +1,1283 @@
+{
+  "header": {
+    "id": "opencad-drawing",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "0.1.0",
+    "author": "OpenCAD",
+    "timestamp": "2026-12-23T12:29:51Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:example:ifccad:0.16.0"
+    }
+  ],
+  "schemas": {
+    "dwg::handles": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "dwg::header": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "dwg::insteadOf": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "dwg::reactors": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "dwg::type": {
+      "value": {
+        "dataType": "String"
+      }
+    },
+    "dwg::values": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "dwg::xdata": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "String"
+          }
+        },
+        "dataType": "Array"
+      }
+    }
+  },
+  "data": [
+    {
+      "path": "/cad/d1",
+      "children": {
+        "dimensionStyle27": "/cad/d1/dimensionStyle/27",
+        "externalSource1": "/cad/d1/externalSource/1",
+        "layer16": "/cad/d1/layer/16",
+        "linePattern0": "/cad/d1/linePattern/0",
+        "model": "/cad/d1/layout/46",
+        "multiLeaderStyle44": "/cad/d1/multiLeaderStyle/44",
+        "namedObjects": "/cad/d1/namedObjects",
+        "paper47": "/cad/d1/layout/47",
+        "tableStyle45": "/cad/d1/tableStyle/45",
+        "textStyle20": "/cad/d1/textStyle/20",
+        "window32": "/cad/d1/modelWindow/32"
+      },
+      "attributes": {
+        "dwg::handles": [
+          "APPID/ACAD",
+          "1C",
+          "APPID/AcAecLayerStandard",
+          "1F",
+          "APPID/AcCmTransparency",
+          "1E",
+          "APPID/AcadAnnotative",
+          "1D",
+          "APPID/SITE",
+          "39",
+          "LAYOUT/Layout1/BLOCK",
+          "19",
+          "LAYOUT/Layout1/BLOCK_RECORD",
+          "18",
+          "LAYOUT/Layout1/ENDBLK",
+          "1A",
+          "LAYOUT/Model/BLOCK",
+          "16",
+          "LAYOUT/Model/BLOCK_RECORD",
+          "15",
+          "LAYOUT/Model/ENDBLK",
+          "17",
+          "LTYPE/ByBlock",
+          "13",
+          "LTYPE/ByLayer",
+          "12",
+          "LTYPE/Continuous",
+          "11",
+          "OBJECT/ACAD_COLOR",
+          "27",
+          "OBJECT/ACAD_GROUP",
+          "21",
+          "OBJECT/ACAD_LAYOUT",
+          "23",
+          "OBJECT/ACAD_MATERIAL",
+          "26",
+          "OBJECT/ACAD_MLEADERSTYLE",
+          "29",
+          "OBJECT/ACAD_PLOTSETTINGS",
+          "24",
+          "OBJECT/ACAD_PLOTSTYLENAME",
+          "25",
+          "OBJECT/ACAD_PLOTSTYLENAME/Normal",
+          "30",
+          "OBJECT/ACAD_TABLESTYLE",
+          "2A",
+          "OBJECT/ACAD_VISUALSTYLE",
+          "28",
+          "ROOT",
+          "C",
+          "TABLE/applicationTable",
+          "9",
+          "TABLE/blockTable",
+          "1",
+          "TABLE/dimensionStyleTable",
+          "A",
+          "TABLE/layerTable",
+          "2",
+          "TABLE/linePatternTable",
+          "5",
+          "TABLE/modelWindowTable",
+          "8",
+          "TABLE/textStyleTable",
+          "3",
+          "TABLE/ucsTable",
+          "7",
+          "TABLE/viewTable",
+          "6"
+        ],
+        "dwg::header": [
+          "9",
+          "$EXTMIN",
+          "10",
+          "0.0",
+          "20",
+          "0.0",
+          "30",
+          "0.0",
+          "9",
+          "$EXTMAX",
+          "10",
+          "155050.01",
+          "20",
+          "463200.013",
+          "30",
+          "2.0"
+        ],
+        "ifccad::drawing": {
+          "attributeVisibility": "Normal",
+          "lengthUnit": "unitless",
+          "modelWindows": [
+            "/cad/d1/modelWindow/32"
+          ],
+          "nextAnnotationScaleId": 58,
+          "nextBlockId": 58,
+          "nextDimensionStyleId": 58,
+          "nextEntityId": 58,
+          "nextExternalSourceId": 2,
+          "nextIfcViewId": 1,
+          "nextIfcXrefDefinitionId": 1,
+          "nextLayerId": 58,
+          "nextLayoutId": 58,
+          "nextLinePatternId": 58,
+          "nextModelWindowId": 58,
+          "nextMultiLeaderStyleId": 58,
+          "nextTableStyleId": 58,
+          "nextTextStyleId": 58,
+          "nextUcsId": 58,
+          "pointDisplay": {
+            "form": {
+              "circle": false,
+              "glyph": "dot",
+              "square": false
+            },
+            "size": {
+              "kind": "defaultFivePercent"
+            }
+          },
+          "profileVersion": "0.16.0"
+        },
+        "ifccad::drawingWorkspace": {
+          "activeLayout": "/cad/d1/layout/46",
+          "currentLayer": "/cad/d1/layer/16"
+        },
+        "ifccad::modelViewState": {
+          "activeModelWindow": "/cad/d1/modelWindow/32"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/textStyle/20",
+      "attributes": {
+        "ifccad::textStyle": {
+          "font": {
+            "cadFontName": "txt"
+          },
+          "lastUsedHeight": 2.5,
+          "name": "Standard"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/dimensionStyle/27",
+      "attributes": {
+        "dwg::insteadOf": [
+          "100",
+          "AcDbDimStyleTableRecord",
+          "278",
+          "0"
+        ],
+        "dwg::values": [
+          "100",
+          "AcDbDimStyleTableRecord",
+          "278",
+          "46"
+        ],
+        "ifccad::dimensionStyle": {
+          "name": "Standard",
+          "settings": {
+            "arrows": {
+              "centerMark": {
+                "kind": "mark",
+                "size": 0.09
+              },
+              "first": {
+                "kind": "closedFilled"
+              },
+              "flipFirst": false,
+              "flipSecond": false,
+              "second": {
+                "kind": "closedFilled"
+              },
+              "size": 0.18,
+              "tickSize": 0.0
+            },
+            "dimensionLine": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "extension": 0.0,
+              "suppressFirst": false,
+              "suppressSecond": false
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 0.18,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 0.0625,
+                "suppressed": false
+              },
+              "second": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 0.18,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 0.0625,
+                "suppressed": false
+              }
+            },
+            "fit": {
+              "forceTextInside": false,
+              "keepDimensionLineOutside": false,
+              "preferredPlacement": "bestFit"
+            },
+            "numbers": {
+              "primary": {
+                "angleFormat": "decimalDegrees",
+                "application": "allOwners",
+                "arcSymbol": "before",
+                "decimalSeparator": ".",
+                "format": "decimal",
+                "fractionLayout": "horizontal",
+                "fractionScale": 1.0,
+                "measurementFactor": 1.0,
+                "precision": 4,
+                "prefix": "",
+                "roundingIncrement": 0.0,
+                "suffix": "",
+                "zeroSuppression": {
+                  "leading": false,
+                  "trailing": false,
+                  "zeroFeet": true,
+                  "zeroInches": true
+                }
+              },
+              "tolerance": {
+                "kind": "none"
+              }
+            },
+            "presentationScale": {
+              "factor": 1.0,
+              "kind": "fixed"
+            },
+            "text": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "attachment": "middleCenter",
+              "background": {
+                "kind": "none"
+              },
+              "gap": 0.09,
+              "height": 0.18,
+              "insideOrientation": "horizontal",
+              "lineSpacing": {
+                "factor": 1.0,
+                "kind": "atLeast"
+              },
+              "movement": "moveDimensionLine",
+              "outsideOrientation": "horizontal",
+              "style": "/cad/d1/textStyle/20"
+            }
+          },
+          "typeOverrides": {}
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/multiLeaderStyle/44",
+      "attributes": {
+        "ifccad::multiLeaderStyle": {
+          "alignSpace": 0.0,
+          "annotative": false,
+          "blockRotationEnabled": false,
+          "blockScaleEnabled": false,
+          "breakGapSize": 0.125,
+          "common": {
+            "block": {
+              "color": {
+                "mode": "ByBlock"
+              },
+              "connection": "extents",
+              "rotation": 0.0,
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "contentKind": "mText",
+            "doglegEnabled": true,
+            "doglegLength": 0.36,
+            "landingEnabled": true,
+            "line": {
+              "arrow": {
+                "kind": "defaultClosedFilled"
+              },
+              "arrowSize": 0.18,
+              "color": {
+                "mode": "ByBlock"
+              },
+              "linePattern": {
+                "mode": "ByLayer"
+              },
+              "lineWeight": {
+                "kind": "byBlock"
+              },
+              "pathKind": "straightSegments"
+            },
+            "scaleFactor": 1.0,
+            "text": {
+              "alignment": "left",
+              "angle": "horizontal",
+              "attachmentDirection": "horizontal",
+              "attachments": {
+                "bottom": "bottomOfBottomLine",
+                "left": "middleOfTopLine",
+                "right": "middleOfTopLine",
+                "top": "topOfTopLine"
+              },
+              "color": {
+                "mode": "ByBlock"
+              },
+              "frame": false,
+              "height": 0.18,
+              "style": "/cad/d1/textStyle/20"
+            }
+          },
+          "contentDrawOrder": "contentFirst",
+          "defaultMText": {
+            "characterFormat": {},
+            "content": [
+              {
+                "characterFormat": {},
+                "inlines": [],
+                "paragraphFormat": {}
+              }
+            ],
+            "paragraphFormat": {}
+          },
+          "description": "",
+          "firstSegmentAngle": 0.0,
+          "landingGap": 0.09,
+          "leaderDrawOrder": "headFirst",
+          "maxLeaderPoints": 2,
+          "name": "Standard",
+          "secondSegmentAngle": 0.0,
+          "textAlwaysLeft": false
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/tableStyle/45",
+      "attributes": {
+        "ifccad::tableStyle": {
+          "baseStyle": {
+            "format": {
+              "alignment": "topLeft",
+              "blockScale": 1.0,
+              "contentColor": {
+                "mode": "ByBlock"
+              },
+              "contentLayout": "flow",
+              "fillEnabled": false,
+              "margins": {
+                "bottom": 0.06,
+                "horizontalSpacing": 0.18,
+                "left": 0.06,
+                "right": 0.06,
+                "top": 0.06,
+                "verticalSpacing": 0.18
+              },
+              "mergeOnInsert": false,
+              "rotation": 0.0,
+              "textHeight": 0.18,
+              "valueFormat": "",
+              "valueType": "general",
+              "valueUnit": "unitless"
+            },
+            "id": 4,
+            "name": "Table"
+          },
+          "cellStyles": [
+            {
+              "format": {
+                "alignment": "middleCenter",
+                "blockScale": 1.0,
+                "bottomBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "contentColor": {
+                  "mode": "ByBlock"
+                },
+                "contentLayout": "flow",
+                "fillEnabled": false,
+                "horizontalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "leftBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "margins": {
+                  "bottom": 0.06,
+                  "horizontalSpacing": 0.18,
+                  "left": 0.06,
+                  "right": 0.06,
+                  "top": 0.06,
+                  "verticalSpacing": 0.18
+                },
+                "mergeOnInsert": true,
+                "rightBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "rotation": 0.0,
+                "textHeight": 0.25,
+                "textStyleId": 20,
+                "topBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "valueFormat": "",
+                "valueType": "general",
+                "valueUnit": "unitless",
+                "verticalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                }
+              },
+              "id": 1,
+              "name": "_TITLE",
+              "role": "title"
+            },
+            {
+              "format": {
+                "alignment": "middleCenter",
+                "blockScale": 1.0,
+                "bottomBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "contentColor": {
+                  "mode": "ByBlock"
+                },
+                "contentLayout": "flow",
+                "fillEnabled": false,
+                "horizontalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "leftBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "margins": {
+                  "bottom": 0.06,
+                  "horizontalSpacing": 0.18,
+                  "left": 0.06,
+                  "right": 0.06,
+                  "top": 0.06,
+                  "verticalSpacing": 0.18
+                },
+                "mergeOnInsert": false,
+                "rightBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "rotation": 0.0,
+                "textHeight": 0.25,
+                "textStyleId": 20,
+                "topBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "valueFormat": "",
+                "valueType": "general",
+                "valueUnit": "unitless",
+                "verticalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                }
+              },
+              "id": 2,
+              "name": "_HEADER",
+              "role": "header"
+            },
+            {
+              "format": {
+                "alignment": "topCenter",
+                "blockScale": 1.0,
+                "bottomBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "contentColor": {
+                  "mode": "ByBlock"
+                },
+                "contentLayout": "flow",
+                "fillEnabled": false,
+                "horizontalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "leftBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "margins": {
+                  "bottom": 0.06,
+                  "horizontalSpacing": 0.18,
+                  "left": 0.06,
+                  "right": 0.06,
+                  "top": 0.06,
+                  "verticalSpacing": 0.18
+                },
+                "mergeOnInsert": false,
+                "rightBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "rotation": 0.0,
+                "textHeight": 0.18,
+                "textStyleId": 20,
+                "topBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                },
+                "valueFormat": "",
+                "valueType": "general",
+                "valueUnit": "unitless",
+                "verticalInnerBorder": {
+                  "color": {
+                    "mode": "ByBlock"
+                  },
+                  "doubleSpacing": 0.0,
+                  "lineKind": "single",
+                  "linePattern": {
+                    "mode": "ByLayer"
+                  },
+                  "lineWeight": {
+                    "mode": "ByBlock"
+                  },
+                  "visible": true
+                }
+              },
+              "id": 3,
+              "name": "_DATA",
+              "role": "data"
+            }
+          ],
+          "flowDirection": "topToBottom",
+          "headerSuppressed": false,
+          "margins": {
+            "bottom": 0.06,
+            "left": 0.06,
+            "right": 0.06,
+            "top": 0.06
+          },
+          "name": "Standard",
+          "titleSuppressed": false
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/modelWindow/32",
+      "attributes": {
+        "ifccad::modelWindow": {
+          "aspectRatio": 1.0,
+          "grid": {
+            "adaptive": true,
+            "beyondLimits": false,
+            "enabled": false,
+            "followsWorkplane": false,
+            "majorLineFrequency": 5,
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Lines",
+            "subdivision": false
+          },
+          "rectangle": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "renderMode": "TwoDimensional",
+          "snap": {
+            "angle": 0.0,
+            "base": [
+              0.0,
+              0.0
+            ],
+            "enabled": false,
+            "isometricPlane": "Left",
+            "spacing": [
+              0.5,
+              0.5
+            ],
+            "style": "Rectangular"
+          },
+          "storedUcs": {
+            "kind": "World"
+          },
+          "useStoredUcs": true,
+          "view": {
+            "backClip": {
+              "distance": 0.0,
+              "mode": "Disabled"
+            },
+            "center": [
+              0.0,
+              0.0
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "distance": 0.0,
+              "mode": "Disabled"
+            },
+            "height": 10.0,
+            "lensLengthMm": 50.0,
+            "projection": "Orthographic",
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "twist": 0.0
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layout/46",
+      "children": {
+        "0": "/cad/d1/e50",
+        "1": "/cad/d1/e53",
+        "2": "/cad/d1/e56"
+      },
+      "attributes": {
+        "dwg::reactors": [
+          "23"
+        ],
+        "ifccad::layout": {
+          "kind": "Model",
+          "tabIndex": 0
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layout/47",
+      "children": {},
+      "attributes": {
+        "dwg::reactors": [
+          "23"
+        ],
+        "ifccad::layout": {
+          "kind": "Paper",
+          "name": "Layout1",
+          "paperSpaceLinetypeScaling": false,
+          "tabIndex": 1
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/linePattern/0",
+      "attributes": {
+        "ifccad::linePattern": {
+          "description": "Solid line",
+          "name": "Continuous",
+          "pattern": []
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/externalSource/1",
+      "attributes": {
+        "ifccad::externalSource": {
+          "cadPathSpelling": "ortho.tif",
+          "location": {
+            "fileName": "ortho.tif",
+            "kind": "searchFileName"
+          },
+          "name": "ortho.tif",
+          "source": {
+            "format": "image"
+          }
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/layer/16",
+      "attributes": {
+        "dwg::insteadOf": [
+          "100",
+          "AcDbLayerTableRecord",
+          "370",
+          "25"
+        ],
+        "dwg::values": [
+          "100",
+          "AcDbLayerTableRecord",
+          "370",
+          "-3"
+        ],
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "kind": "Foreground"
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.25
+          },
+          "name": "0"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e50",
+      "children": {
+        "extensionDictionary": "/cad/d1/record/51"
+      },
+      "attributes": {
+        "dwg::xdata": [
+          "1001",
+          "SITE",
+          "1000",
+          "B-017",
+          "1070",
+          "23"
+        ],
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/16"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            4.0,
+            2.0
+          ],
+          "start": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e53",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/16"
+        },
+        "ifccad::geom::mesh": {
+          "creases": [
+            {
+              "edge": [
+                0,
+                1
+              ],
+              "sharpness": 2.5
+            }
+          ],
+          "faces": [
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "subdivisionLevel": 2,
+          "vertices": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              3.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              2.0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/e56",
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/16"
+        },
+        "ifccad::image": {
+          "origin": [
+            155000.01,
+            463000.013,
+            1.0
+          ],
+          "pixelX": [
+            -0.25,
+            0.0,
+            0.0
+          ],
+          "pixelY": [
+            0.125,
+            0.5,
+            0.0
+          ],
+          "shownUnaligned": false,
+          "size": [
+            800.0,
+            400.0
+          ],
+          "source": "/cad/d1/externalSource/1"
+        }
+      }
+    },
+    {
+      "path": "/cad/d1/namedObjects",
+      "children": {
+        "ACAD_IMAGE_DICT": "/cad/d1/record/54",
+        "ACAD_MLINESTYLE": "/cad/d1/record/34",
+        "AcDbVariableDictionary": "/cad/d1/record/49"
+      }
+    },
+    {
+      "path": "/cad/d1/record/34",
+      "children": {
+        "Standard": "/cad/d1/record/43"
+      },
+      "attributes": {
+        "dwg::type": "DICTIONARY",
+        "dwg::values": [
+          "280",
+          "0",
+          "281",
+          "1"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/43",
+      "attributes": {
+        "dwg::type": "MLINESTYLE",
+        "dwg::values": [
+          "100",
+          "AcDbMlineStyle",
+          "2",
+          "Standard",
+          "70",
+          "0",
+          "3",
+          "",
+          "62",
+          "256",
+          "51",
+          "90.0",
+          "52",
+          "90.0",
+          "71",
+          "2",
+          "49",
+          "0.5",
+          "62",
+          "256",
+          "6",
+          "ByLayer",
+          "49",
+          "-0.5",
+          "62",
+          "256",
+          "6",
+          "ByLayer"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/49",
+      "attributes": {
+        "dwg::type": "DICTIONARY",
+        "dwg::values": [
+          "280",
+          "0",
+          "281",
+          "1"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/51",
+      "children": {
+        "Phase": "/cad/d1/record/52"
+      },
+      "attributes": {
+        "dwg::type": "DICTIONARY",
+        "dwg::values": [
+          "280",
+          "1",
+          "281",
+          "1"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/52",
+      "attributes": {
+        "dwg::type": "XRECORD",
+        "dwg::values": [
+          "280",
+          "0",
+          "1",
+          "A-02"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/54",
+      "children": {
+        "ortho": "/cad/d1/record/55"
+      },
+      "attributes": {
+        "dwg::type": "DICTIONARY",
+        "dwg::values": [
+          "280",
+          "0",
+          "281",
+          "1"
+        ]
+      }
+    },
+    {
+      "path": "/cad/d1/record/55",
+      "attributes": {
+        "dwg::reactors": [
+          "36"
+        ],
+        "dwg::type": "IMAGEDEF",
+        "dwg::values": [
+          "100",
+          "AcDbRasterImageDef",
+          "90",
+          "0",
+          "1",
+          "ortho.tif",
+          "10",
+          "800.0",
+          "20",
+          "400.0",
+          "11",
+          "1.0",
+          "21",
+          "1.0",
+          "280",
+          "1",
+          "281",
+          "0"
+        ]
+      }
+    }
+  ]
+}

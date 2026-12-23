@@ -67,15 +67,40 @@ pub(super) fn separate(raw: &Value) -> Result<(Value, IfcxContent), IfccadReport
             }
             continue;
         }
+        let has = |role: &str| value["attributes"].get(role).is_some();
         let mut own = Map::new();
         let mut other = Map::new();
         for (member, value) in value.as_object().into_iter().flatten() {
             let (cad, foreign) = match (member.as_str(), value) {
                 ("path", _) => (Some(value.clone()), None),
                 ("attributes", Value::Object(all)) => part(all, |key, _| is_cad(key)),
-                // Numbered children are drawn, so each has to be a CAD node.
                 ("children", Value::Object(all)) => part(all, |name, target| {
-                    name.bytes().all(|digit| digit.is_ascii_digit())
+                    let numeric = !name.is_empty() && name.bytes().all(|b| b.is_ascii_digit());
+                    // Classify ownership by the parent role. A line has no CAD
+                    // slots, even if a foreign link points to another line.
+                    if has("ifccad::layout") || has("ifccad::blockDefinition") {
+                        return numeric;
+                    }
+                    if has("ifccad::entity") && !has("ifccad::multiLeader") {
+                        return match name {
+                            "graphics" => [
+                                "ifccad::dimension",
+                                "ifccad::table",
+                                "ifccad::leader",
+                                "ifccad::tolerance",
+                            ]
+                            .into_iter()
+                            .any(has),
+                            _ => {
+                                numeric
+                                    && (has("ifccad::blockInstance")
+                                        || has("ifccad::blockAttribute"))
+                            }
+                        };
+                    }
+                    // Keep the existing validation of resource membership,
+                    // graphics parts and the structured leader graph.
+                    numeric
                         || target
                             .as_str()
                             .is_some_and(|target| cad_paths.contains(target))

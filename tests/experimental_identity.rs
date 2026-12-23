@@ -39,6 +39,54 @@ fn load(file: &Value) -> Result<(UuidContext, IfccadDocument), Error> {
 }
 
 #[test]
+fn additional_content_survives_native_saves_and_blocks_lossy_uuid_saves() {
+    let mut doc = native(NESTED);
+    let mut ids = UuidContext::default();
+    let before = ids.encode(&doc).unwrap();
+    let path = format!("/cad/d{}/e{}", doc.drawing_id, doc.model.entities[0].id());
+    doc.ifcx
+        .nodes
+        .entry(path)
+        .or_default()
+        .attributes
+        .insert("dwg::handles".into(), json!(["12", "13"]));
+    let saved = ifccad::encode_ifccad_document(&doc).unwrap();
+    assert_eq!(native(saved.bytes()).ifcx, doc.ifcx);
+    let binary = ifccad::encode_ifccad_cbor_document(&doc).unwrap();
+    let reopened = ifccad::load_ifccad_cbor_bytes(binary.bytes(), Default::default()).unwrap();
+    assert_eq!(reopened.document().ifcx, doc.ifcx);
+    let original = doc.clone();
+    for attempt in [
+        ids.encode(&doc).map(|_| ()),
+        ids.encode_compact(&doc, CompactCompression::None)
+            .map(|_| ()),
+        ids.recompose(&mut doc),
+    ] {
+        assert!(matches!(attempt, Err(Error::Graph(s)) if s.contains("additional IFCX content")));
+    }
+    assert_eq!(doc, original);
+    doc.ifcx = Default::default();
+    assert_eq!(ids.encode(&doc).unwrap(), before);
+}
+
+#[test]
+fn mesh_and_image_reopen_with_their_uuid_references() {
+    for bytes in [
+        include_bytes!("../conformance/next/ifccad/valid/mesh.ifcx").as_slice(),
+        include_bytes!("../conformance/next/ifccad/valid/image.ifcx").as_slice(),
+    ] {
+        let doc = native(bytes);
+        let (mut ids, file) = experiment(&doc);
+        let (mut reopened, restored) = load(&file).unwrap();
+        let saved: Value = serde_json::from_slice(&reopened.encode(&restored).unwrap()).unwrap();
+        assert_eq!(saved, file);
+        let compact = ids.encode_compact(&doc, CompactCompression::None).unwrap();
+        let (_, other) = UuidContext::load(&compact, Default::default()).unwrap();
+        assert_eq!(other, restored);
+    }
+}
+
+#[test]
 fn paths_survive_reordering_reopening_and_another_session() {
     let mut doc = native(NESTED);
     doc.layers[0].description = Some("/cad/d1/e1".into());
@@ -299,7 +347,14 @@ fn replacing_a_member_preserves_its_address_only_on_explicit_request() {
 #[test]
 fn moving_an_entity_changes_only_its_membership() {
     let mut doc = native(include_bytes!("fixtures/ifccad/hello-paper-layouts.ifcx"));
-    doc.ifcx = Default::default();
+    // The fixture also tests native-only metadata. Check that the adapter
+    // refuses it, then use just the CAD entities for the membership test.
+    let mut context = UuidContext::default();
+    assert!(matches!(context.encode(&doc), Err(Error::Graph(message))
+        if message.contains("additional IFCX content")));
+    let note = doc.ifcx.nodes.remove("/cad/d1/layout/3").unwrap();
+    assert_eq!(note.attributes["example::note"], "retained");
+    assert!(doc.ifcx.is_empty());
     let (mut ids, _) = experiment(&doc);
     let moved = doc.model.entities.remove(0);
     let id = moved.id();
@@ -905,3 +960,9 @@ fn meshes_and_images_return_from_json_and_compact_saves() {
         assert_eq!(IfccadEntityKind::Image(image), kind(old_image));
     }
 }
+
+#[path = "support/experimental_dwg.rs"]
+mod dwg;
+
+#[path = "support/experimental_preservation.rs"]
+mod preservation;

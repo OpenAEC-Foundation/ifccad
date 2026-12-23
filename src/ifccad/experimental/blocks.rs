@@ -218,7 +218,9 @@ pub(super) fn project(file: &mut File, old: &Authored, writer: &mut Issuer) -> R
             if let Some(role) = Role::standalone(a)? {
                 properties::split(a, role)?;
             }
-            if frames::requires_placement(a) {
+            if a.contains_key(frames::IMAGE) {
+                frames::project_image(a, base)?;
+            } else if frames::requires_placement(a) {
                 Frame::native(take(a, PLACEMENT)?)?.write(a, base, false)?;
             } else if a.contains_key(PLACEMENT) {
                 return Err(bad("unrecognized native placement role"));
@@ -550,7 +552,9 @@ pub(super) fn resolve(file: &mut File, graph: &mut Authored) -> Result<(), Error
             if let Some(role) = Role::standalone(a)? {
                 properties::join(a, role)?;
             }
-            if frames::requires_placement(a) {
+            if a.contains_key(frames::IMAGE) {
+                frames::restore_image(a, origin)?;
+            } else if frames::requires_placement(a) {
                 let frame = Frame::read(a, origin)?;
                 a.insert(PLACEMENT.into(), frame.placement()?);
             } else if origin != ID {
