@@ -105,7 +105,11 @@ fn layer_and_entity_edits_keep_geometry_refs_and_draw_order() {
         .unwrap()
         .appearance
         .line_weight = IfccadMode::Explicit(0.7);
-    assert_eq!(expected, restored);
+    let expected = ids.clone().encode(&expected).unwrap();
+    assert_eq!(
+        UuidContext::load(&expected, Default::default()).unwrap().1,
+        restored
+    );
     assert_eq!(*node(&mut out, &layout), before);
     assert_eq!(node(&mut out, &line)["attributes"][MEMBER], layer);
 }
@@ -158,11 +162,17 @@ fn presentation_handles_plot_styles_modes_and_references() {
     );
     overlay(&mut g, &line, VISIBLE, json!(false));
     let (mut out, loaded) = compact(&g);
-    let l = loaded.layers.iter().find(|l| l.id == 2).unwrap();
+    let (fresh, original) =
+        UuidContext::load(&ids.clone().encode(&doc).unwrap(), Default::default()).unwrap();
+    let l = loaded
+        .layers
+        .iter()
+        .find(|l| fresh.layer(l.id) == ids.layer(2))
+        .unwrap();
     assert!(l.frozen && l.frozen_in_new_viewports && !l.visible && !l.plottable && l.locked);
     assert_eq!(l.description.as_deref(), Some("Foundation lines"));
     assert_eq!(l.appearance.opacity, 0.75);
-    assert_eq!(loaded.plot_styles, doc.plot_styles);
+    assert_eq!(loaded.plot_styles, original.plot_styles);
     let a = &node(&mut out, &line)["attributes"];
     assert_eq!(a[PATTERN]["value"], pattern);
     assert_eq!(a["ifccad::entity::opacity"]["mode"], "ByBlock");
@@ -196,14 +206,21 @@ fn attribute_inherits_only_unpinned_presentation_properties() {
     assert!(a.get(COLOR).is_none());
     assert_eq!(a[VISIBLE], true);
     assert_eq!(a[WEIGHT]["value"], 0.5);
+    let (fresh, _) = load(&out).unwrap();
+    let code = rebound(&ids, &fresh, &doc, 2);
     let attr = |doc: &IfccadDocument| {
-        let block = doc.model.entities.iter().find(|e| e.id() == 1).unwrap();
+        let block = doc
+            .model
+            .entities
+            .iter()
+            .find(|e| fresh.entity(e.id()) == ids.entity(1))
+            .unwrap();
         let ifccad::IfccadEntityKind::BlockInstance { attributes, .. } =
             &block.as_native().unwrap().kind
         else {
             panic!()
         };
-        attributes.iter().find(|a| a.id == 2).unwrap().clone()
+        attributes.iter().find(|a| a.id == code).unwrap().clone()
     };
     assert_eq!(
         attr(&doc).appearance.color,
@@ -242,7 +259,11 @@ fn embedded_presentation_follows_its_own_template() {
     overlay(&mut g, &target, VISIBLE, json!(false));
     overlay(&mut g, &target, COLOR, json!({"mode":"ByBlock"}));
     let (mut out, doc) = compact(&g);
-    let embedded = value(&doc, 3).m_text.as_ref().unwrap();
+    let (fresh, _) = load(&out).unwrap();
+    let embedded = value(&doc, rebound(&ids, &fresh, &doc, 3))
+        .m_text
+        .as_ref()
+        .unwrap();
     assert!(!embedded.visible);
     assert_eq!(embedded.appearance.color, IfccadMode::ByLayer);
     assert!(node(&mut out, &path)["attributes"].get(VISIBLE).is_none());

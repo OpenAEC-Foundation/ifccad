@@ -204,42 +204,41 @@ pub(super) fn graphics_parts<'a>(
 }
 
 // The writer verifies a save against the caller's exact in-memory numbers.
-// Fresh opens reconstruct compact per-domain numbers without a sidecar.
+// Fresh opens reconstruct one compact number range without a sidecar.
 #[derive(Default)]
 pub(super) struct Numbers {
     pub ids: BTreeMap<String, u64>,
     pub fields: serde_json::Map<String, Value>,
 }
 
-const COUNTERS: &[(&str, &str)] = &[
-    ("entity", "nextEntityId"),
-    ("layer", "nextLayerId"),
-    ("layout", "nextLayoutId"),
-    ("block", "nextBlockId"),
-    ("linePattern", "nextLinePatternId"),
-    ("externalSource", "nextExternalSourceId"),
-    ("ifcView", "nextIfcViewId"),
-    ("ifcXrefDefinition", "nextIfcXrefDefinitionId"),
-    ("ucs", "nextUcsId"),
-    ("modelWindow", "nextModelWindowId"),
-    ("annotationScale", "nextAnnotationScaleId"),
-    ("multiLeaderStyle", "nextMultiLeaderStyleId"),
-    ("annotationView", "nextAnnotationViewId"),
-    ("textStyle", "nextTextStyleId"),
-    ("dimensionStyle", "nextDimensionStyleId"),
-    ("tableStyle", "nextTableStyleId"),
-    ("tableDataLink", "nextTableDataLinkId"),
-    ("dataTable", "nextDataTableId"),
-    ("preservationRecord", "nextPreservationRecordId"),
+// A new CAD document owns the low-numbered table handles.
+pub(super) const FIRST_HANDLE: u64 = 0x10;
+
+const COUNTERS: &[&str] = &[
+    "nextEntityId",
+    "nextLayerId",
+    "nextLayoutId",
+    "nextBlockId",
+    "nextLinePatternId",
+    "nextExternalSourceId",
+    "nextIfcViewId",
+    "nextIfcXrefDefinitionId",
+    "nextUcsId",
+    "nextModelWindowId",
+    "nextAnnotationScaleId",
+    "nextMultiLeaderStyleId",
+    "nextAnnotationViewId",
+    "nextTextStyleId",
+    "nextDimensionStyleId",
+    "nextTableStyleId",
+    "nextTableDataLinkId",
+    "nextDataTableId",
+    "nextPreservationRecordId",
 ];
 
 impl Numbers {
     pub fn extract(&mut self, root: &mut Value) {
-        for name in COUNTERS
-            .iter()
-            .map(|(_, name)| *name)
-            .chain(["profileVersion"])
-        {
+        for name in COUNTERS.iter().copied().chain(["profileVersion"]) {
             if let Some(value) = root.as_object_mut().unwrap().remove(name) {
                 self.fields.insert(name.into(), value);
             }
@@ -248,28 +247,27 @@ impl Numbers {
 
     pub fn allocate(nodes: &[Node]) -> Result<Self, Error> {
         let mut out = Self::default();
-        let mut next = BTreeMap::new();
+        let mut next = FIRST_HANDLE;
         // Reordering data or changing drawOrder must not move existing bindings.
         let mut sorted: Vec<_> = nodes.iter().collect();
         sorted.sort_unstable_by_key(|n| &n.path);
         for n in sorted {
-            let role = domain(n)?;
-            if matches!(role, "graphics" | "part") {
-                continue;
-            }
-            let counter = next
-                .entry(role)
-                .or_insert(if role == "linePattern" { 0 } else { 1 });
-            out.ids.insert(n.path.clone(), *counter);
-            *counter += 1;
+            let id = match domain(n)? {
+                // The root is a scope, graphics belong to their dimension.
+                "drawing" => 1,
+                "graphics" | "part" => continue,
+                _ => {
+                    let id = next;
+                    next = next
+                        .checked_add(1)
+                        .ok_or_else(|| Error::Graph("CAD handle range exhausted".into()))?;
+                    id
+                }
+            };
+            out.ids.insert(n.path.clone(), id);
         }
-        for (domain, name) in COUNTERS {
-            if *domain != "preservationRecord" {
-                out.fields.insert(
-                    (*name).into(),
-                    Value::from(next.get(domain).copied().unwrap_or(1)),
-                );
-            }
+        for name in COUNTERS {
+            out.fields.insert((*name).into(), Value::from(next));
         }
         out.fields
             .insert("profileVersion".into(), Value::from("0.15.0"));

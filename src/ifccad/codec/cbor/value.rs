@@ -299,12 +299,12 @@ impl<T: CborValue + Ord> CborValue for BTreeSet<T> {
 }
 
 macro_rules! record {
-    ($ty:ty; $($code:literal => $field:ident : $ft:ty = $default:expr),* $(,)?) => {
+    ($ty:ty; $(session($session:ident);)? $($code:literal => $field:ident : $ft:ty = $default:expr),* $(,)?) => {
         impl CborValue for $ty {
             #[cfg(test)]
             fn registered_codes() -> &'static [(u64, &'static str)] { &[$(($code, stringify!($field))),*] }
             fn encode(&self,w:&mut CborWriter)->Result<(),IfccadCborEncodeError>{
-                let Self{$($field),*}=self;
+                let Self{$($session: _,)? $($field),*}=self;
                 let mut count=0_u64;$(if $field.present()&&($default as Option<$ft>).as_ref().is_none_or(|d|!$field.exact(d)){count+=1;})*
                 w.map(count)?;
                 $(if $field.present()&&($default as Option<$ft>).as_ref().is_none_or(|d|!$field.exact(d)){w.u64($code)?;$field.encode(w)?;})*
@@ -312,9 +312,9 @@ macro_rules! record {
             }
             fn decode(r:&mut CborReader<'_>)->Result<Self,IfccadCborReadError>{
                 let mut fields=RecordFields::new(r,&[$(($code,stringify!($field))),*])?;
-                let out=Self{$($field:fields.take::<$ft>($code,$default)?),*};fields.finish()?;Ok(out)
+                let out=Self{$($session: Default::default(),)? $($field:fields.take::<$ft>($code,$default)?),*};fields.finish()?;Ok(out)
             }
-            fn exact(&self,o:&Self)->bool{let Self{$($field),*}=self;true$(&&$field.exact(&o.$field))*}
+            fn exact(&self,o:&Self)->bool{let Self{$($session: _,)? $($field),*}=self;true$(&&$field.exact(&o.$field))*}
         }
     };
 }

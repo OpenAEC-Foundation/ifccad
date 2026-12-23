@@ -51,6 +51,8 @@ pub(super) fn verify_readback(
     let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
         .map_err(IfccadEncodeError::Readback)?;
     let mut expected = document.clone();
+    // Only the watermarks are encoded in the native 0.15 projection.
+    expected.id_counters.allocation = Default::default();
     expected.annotation_scales.sort_by_key(|scale| scale.id);
     expected.annotation_views.sort_by_key(|view| view.id);
     expected.text_styles.sort_by_key(|style| style.id);

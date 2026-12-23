@@ -99,7 +99,7 @@ fn ordinary_text_and_attribute_text_share_the_same_components() {
     let old = b"ifccad::experiment::";
     assert!(!bytes.windows(old.len()).any(|w| w == old));
     let (mut c, saved) = UuidContext::load(&bytes, Default::default()).unwrap();
-    assert_eq!(saved, doc);
+    assert_eq!(saved, load(&g).unwrap().1);
     assert_eq!(
         serde_json::from_slice::<Value>(&c.encode(&saved).unwrap()).unwrap(),
         g
@@ -110,6 +110,9 @@ fn ordinary_text_and_attribute_text_share_the_same_components() {
 fn embedded_height_follows_its_template_independently_of_runs_and_outer_text() {
     let doc = with_matching_labels();
     let (ids, mut g) = experiment(&doc);
+    let (fresh, doc) = load(&g).unwrap();
+    let room_id = rebound(&ids, &fresh, &doc, 3);
+    let other_id = rebound(&ids, &fresh, &doc, 12);
     let room = ids.attribute_path(ids.entity(3).unwrap()).unwrap();
     let definition = node(&mut g, &ids.entity(45).unwrap().to_string());
     let (slot, target) = definition["children"]
@@ -126,15 +129,15 @@ fn embedded_height_follows_its_template_independently_of_runs_and_outer_text() {
         .remove(HEIGHT);
     node(&mut g, &target)["attributes"][HEIGHT] = json!(6.0);
     let (mut c, changed) = load(&g).unwrap();
-    let attr = value(&changed, 3);
+    let attr = value(&changed, room_id);
     let inner = &attr.m_text.as_ref().unwrap().text;
     assert_eq!(inner.height, 6.);
     assert_eq!(
         inner.content,
-        value(&doc, 3).m_text.as_ref().unwrap().text.content
+        value(&doc, room_id).m_text.as_ref().unwrap().text.content
     );
-    assert_eq!(attr.text, value(&doc, 3).text);
-    assert_eq!(value(&changed, 12), value(&doc, 12));
+    assert_eq!(attr.text, value(&doc, room_id).text);
+    assert_eq!(value(&changed, other_id), value(&doc, other_id));
     let bytes = c
         .encode_compact(&changed, CompactCompression::None)
         .unwrap();
@@ -235,7 +238,8 @@ fn pinned_false_and_zero_override_template_while_other_properties_follow() {
         overlay(&mut g, &def, name, v);
     }
     let (mut current, doc) = load(&g).unwrap();
-    let t = &value(&doc, 2).text;
+    let code = rebound(&ids, &current, &doc, 2);
+    let t = &value(&doc, code).text;
     assert!(!t.backward && t.upside_down);
     assert_eq!(t.rotation, 0.);
     assert_eq!(t.oblique_angle, 0.2);
@@ -251,7 +255,7 @@ fn pinned_false_and_zero_override_template_while_other_properties_follow() {
     overlay(&mut out, &def, UPSIDE_DOWN, json!(false));
     overlay(&mut out, path, ROTATION, json!(0.1));
     let (_, changed) = load(&out).unwrap();
-    let t = &value(&changed, 2).text;
+    let t = &value(&changed, code).text;
     assert!(!t.backward && !t.upside_down);
     assert_eq!(t.rotation, 0.1);
     assert_eq!(t.oblique_angle, 0.2);
@@ -260,6 +264,8 @@ fn pinned_false_and_zero_override_template_while_other_properties_follow() {
 #[test]
 fn multiline_content_and_orientation_have_independent_overlays() {
     let (ids, mut g) = experiment(&native(GALLERY));
+    let (fresh, original) = load(&g).unwrap();
+    let room_id = rebound(&ids, &fresh, &original, 3);
     let outer = ids.attribute_path(ids.entity(3).unwrap()).unwrap();
     let def = ids.entity(45).unwrap().to_string();
     let (key, target) = node(&mut g, &def)["children"]
@@ -278,10 +284,10 @@ fn multiline_content_and_orientation_have_independent_overlays() {
     overlay(&mut g, &path, PARAGRAPHS, content.clone());
     overlay(&mut g, &path, BACKWARD, json!(true));
     let (mut current, doc) = load(&g).unwrap();
-    let t = &value(&doc, 3).m_text.as_ref().unwrap().text;
+    let t = &value(&doc, room_id).m_text.as_ref().unwrap().text;
     assert_eq!(t.rotation, 0.3);
     assert!(t.backward);
-    assert_eq!(value(&doc, 3).text, value(&native(GALLERY), 3).text);
+    assert_eq!(value(&doc, room_id).text, value(&original, room_id).text);
     let mut out: Value = serde_json::from_slice(&current.encode(&doc).unwrap()).unwrap();
     let a = &node(&mut out, &path)["attributes"];
     assert_eq!(a[PARAGRAPHS], content);

@@ -223,7 +223,8 @@ impl UuidContext {
     pub fn recompose(&mut self, document: &mut IfccadDocument) -> Result<(), Error> {
         let (file, numbers) = self.project(document, &[])?;
         let (context, bytes) = restore(file, &self.schema, Some(numbers))?;
-        let resolved = super::load_ifccad_bytes(&bytes, Default::default())?.into_document();
+        let mut resolved = super::load_ifccad_bytes(&bytes, Default::default())?.into_document();
+        resolved.id_counters.allocation = document.id_counters.allocation;
         *document = resolved;
         *self = context;
         Ok(())
@@ -259,7 +260,18 @@ impl UuidContext {
             records.push((bridge::native_id(node, document.drawing_id)?, node));
         }
         records.sort_by_key(|(local, _)| *local);
+        let drawing_wide =
+            document.id_counters.allocation == super::IfccadIdAllocation::DrawingWide;
+        let mut previous = None;
         for (local, node) in records {
+            if drawing_wide && !matches!(bridge::domain(node)?, "drawing" | "graphics" | "part") {
+                if local < bridge::FIRST_HANDLE || previous == Some(local) {
+                    return Err(Error::Graph(format!(
+                        "reserved or repeated CAD handle {local}"
+                    )));
+                }
+                previous = Some(local);
+            }
             let id = match self.ids.get(&node.path) {
                 Some(id) => *id,
                 None => writer.issue()?,
@@ -355,6 +367,9 @@ impl UuidContext {
         file.imports = json!([{"uri":self.schema.uri()}]);
         drop(links);
         blocks::project(&mut file, &self.graph, &mut writer)?;
+        // Native resource order can change when handles are rebuilt. Only sort
+        // the composed records here, never fragments or authored order lists.
+        file.data.sort_unstable_by(|a, b| a.path.cmp(&b.path));
         Ok((file, numbers))
     }
 
@@ -393,13 +408,16 @@ impl UuidContext {
     }
 
     /// Open a drawing with an explicitly checked schema. Imports must match exactly.
+    /// The returned document allocates new CAD handles across all domains.
+    /// Keep its counters and this context together for the editing session.
     pub fn load_with_schema(
         bytes: &[u8],
         options: IfccadReadOptions,
         schema: &WeekSchema,
     ) -> Result<(Self, IfccadDocument), Error> {
         let (context, native) = restore(parse(bytes, options)?, schema, None)?;
-        let document = super::load_ifccad_bytes(&native, Default::default())?.into_document();
+        let mut document = super::load_ifccad_bytes(&native, Default::default())?.into_document();
+        document.id_counters.allocation = super::IfccadIdAllocation::DrawingWide;
         Ok((context, document))
     }
 }

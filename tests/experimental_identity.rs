@@ -82,7 +82,7 @@ fn paths_survive_reordering_reopening_and_another_session() {
     extra.as_native_mut().unwrap().id = id;
     edited.model.entities.push(extra);
     let next = current.encode(&edited).unwrap();
-    assert_eq!(current.entity(3), Some(insert));
+    assert_eq!(current.entity(edited.model.entities[2].id()), Some(insert));
     let created = current.entity(id).unwrap();
     assert_eq!(created.get_version_num(), 8);
     assert_eq!(created.as_u128() & 0xffff_ffff, 1);
@@ -149,7 +149,11 @@ fn complete_orders_include_empty_layouts_and_separate_attributes() {
     }
     assert!(counts.0 > 0);
     assert_eq!(counts.1, 2);
-    assert_eq!(load(&graph).unwrap().0, ids);
+    let (mut reopened, loaded) = load(&graph).unwrap();
+    week::assert_graph(
+        &graph,
+        &serde_json::from_slice(&reopened.encode(&loaded).unwrap()).unwrap(),
+    );
     let parent = graph["data"]
         .as_array_mut()
         .unwrap()
@@ -202,7 +206,11 @@ fn invalid_membership_and_missing_or_stale_orders_are_rejected_after_composition
         .as_array_mut()
         .unwrap()
         .push(json!({"path":parent,"attributes":{(DRAW):order}}));
-    assert_eq!(load(&file).unwrap().1.model.entities[0].id(), 5);
+    let (loaded, reordered) = load(&file).unwrap();
+    assert_eq!(
+        loaded.entity(reordered.model.entities[0].id()),
+        ids.entity(5)
+    );
     assert!(UuidContext::load(
         &serde_json::to_vec(&file).unwrap(),
         IfccadReadOptions {
@@ -313,10 +321,12 @@ fn moving_an_entity_changes_only_its_membership() {
     let bytes = ids.encode(&doc).unwrap();
     let (loaded, edited) = UuidContext::load(&bytes, Default::default()).unwrap();
     let new = loaded.child_slot(target).unwrap();
-    assert_eq!(loaded.entity(id), Some(target));
+    assert_eq!(
+        loaded.entity(edited.paper_layouts[0].entities.last().unwrap().id()),
+        Some(target)
+    );
     assert_ne!(old.key, new.key);
     assert_eq!(new.parent, paper);
-    assert_eq!(edited.paper_layouts[0].entities.last().unwrap().id(), id);
 }
 
 #[test]
@@ -332,8 +342,8 @@ fn stronger_layer_retargets_slots_without_changing_draw_order() {
         "children":{(left.key.to_string()):b,(right.key.to_string()):a}
     }));
     let (mut saved, doc) = load(&graph).unwrap();
-    assert_eq!(doc.model.entities[0].id(), 2);
-    assert_eq!(doc.model.entities[1].id(), 1);
+    assert_eq!(saved.entity(doc.model.entities[0].id()), Some(b));
+    assert_eq!(saved.entity(doc.model.entities[1].id()), Some(a));
     assert_eq!(saved.child_slot(b), Some(left));
     assert_eq!(saved.child_slot(a), Some(right));
     let bytes = saved.encode(&doc).unwrap();
@@ -459,6 +469,15 @@ const OP: &str = "usd::xformop";
 const HEIGHT: &str = "ifccad::text::height";
 const TAG: &str = "ifccad::attribute::tag";
 
+// Fixture numbers belong to the origin session. A fresh projection resolves
+// those same objects through their persistent UUIDs, including INSERT attributes.
+fn rebound(source: &UuidContext, fresh: &UuidContext, doc: &IfccadDocument, original: u64) -> u64 {
+    let path = source.entity(original).unwrap();
+    (0..doc.id_counters.next_entity_id)
+        .find(|id| fresh.entity(*id) == Some(path))
+        .unwrap()
+}
+
 fn value(doc: &IfccadDocument, id: u64) -> &ifccad::IfccadAttributeValue {
     doc.model
         .entities
@@ -506,7 +525,11 @@ fn direct_definition_has_no_wrapper_or_repeated_geometry() {
     let path = ids.attribute_path(ids.entity(12).unwrap()).unwrap();
     let local = &node(&mut g, path)["attributes"][OP]["transform"];
     assert!(local[3][0].as_f64().unwrap().abs() > 1.);
-    assert_eq!(load(&g).unwrap().1, native(GALLERY));
+    let (mut reopened, projection) = load(&g).unwrap();
+    week::assert_graph(
+        &g,
+        &serde_json::from_slice(&reopened.encode(&projection).unwrap()).unwrap(),
+    );
     for target in [template, instance, Uuid::nil()] {
         let mut copy = g.clone();
         node(&mut copy, &mirrored)["inherits"]["block"] = json!(target);
@@ -530,10 +553,12 @@ fn sparse_properties_survive_compact_saves_and_explicit_sync_exceptions() {
     node(&mut g, &def)["attributes"][TAG] = json!("AFTER");
     node(&mut g, &def)["attributes"][HEIGHT] = json!(4.);
     let (mut current, doc) = load(&g).unwrap();
-    assert_eq!(value(&doc, 2).tag, "AFTER");
-    assert_eq!(value(&doc, 11).tag, value(&native(GALLERY), 11).tag);
+    let code = rebound(&ids, &current, &doc, 2);
+    let sibling = rebound(&ids, &current, &doc, 11);
+    assert_eq!(value(&doc, code).tag, "AFTER");
+    assert_eq!(value(&doc, sibling).tag, value(&native(GALLERY), 11).tag);
     assert_eq!(
-        value(&doc, 2).text.content,
+        value(&doc, code).text.content,
         value(&native(GALLERY), 2).text.content
     );
     let raw = current
@@ -544,13 +569,13 @@ fn sparse_properties_survive_compact_saves_and_explicit_sync_exceptions() {
     let attrs = &node(&mut round, path)["attributes"];
     assert!(attrs.get(TAG).is_none() && attrs.get(HEIGHT).is_none());
     node(&mut round, &def)["attributes"][TAG] = json!("TWICE");
-    assert_eq!(value(&load(&round).unwrap().1, 2).tag, "TWICE");
+    assert_eq!(value(&load(&round).unwrap().1, code).tag, "TWICE");
     let mut edited = doc;
     let definition = edited
         .blocks
         .iter_mut()
         .flat_map(|b| &mut b.entities)
-        .find(|e| e.id() == 44)
+        .find(|e| saved.entity(e.id()) == ids.entity(44))
         .unwrap();
     let ifccad::IfccadEntityKind::AttributeDefinition(def) =
         &mut definition.as_native_mut().unwrap().kind
@@ -559,8 +584,8 @@ fn sparse_properties_survive_compact_saves_and_explicit_sync_exceptions() {
     };
     def.tag = "EDIT".into();
     saved.recompose(&mut edited).unwrap();
-    assert_eq!(value(&edited, 2).tag, "EDIT");
-    assert_eq!(value(&edited, 11).tag, value(&native(GALLERY), 11).tag);
+    assert_eq!(value(&edited, code).tag, "EDIT");
+    assert_eq!(value(&edited, sibling).tag, value(&native(GALLERY), 11).tag);
     let bytes = saved.encode(&edited).unwrap();
     assert_eq!(
         UuidContext::load(&bytes, Default::default()).unwrap().1,
@@ -570,7 +595,7 @@ fn sparse_properties_survive_compact_saves_and_explicit_sync_exceptions() {
         .model
         .entities
         .iter_mut()
-        .find(|e| e.id() == 1)
+        .find(|e| saved.entity(e.id()) == ids.entity(1))
         .unwrap()
         .as_native_mut()
         .unwrap()
@@ -593,7 +618,7 @@ fn planar_reset_preserves_mirror_and_rejects_non_rigid_multiline() {
         .unwrap()
         .remove(OP);
     let (mut c, doc) = load(&g).unwrap();
-    let t = &value(&doc, 11).text;
+    let t = &value(&doc, rebound(&ids, &c, &doc, 11)).text;
     assert!(t.backward);
     assert!((t.rotation - 0.15).abs() < 1e-12);
     let mut again: Value = serde_json::from_slice(&c.encode(&doc).unwrap()).unwrap();
@@ -622,7 +647,11 @@ fn no_binding_is_inferred_from_matching_or_duplicate_tags() {
     for id in [2, 3] {
         assert_eq!(ids.attribute_path(ids.entity(id).unwrap()), None);
     }
-    assert_eq!(load(&g).unwrap().1, doc);
+    let (mut current, restored) = load(&g).unwrap();
+    week::assert_graph(
+        &g,
+        &serde_json::from_slice(&current.encode(&restored).unwrap()).unwrap(),
+    );
     compact_check(&doc, CompactCompression::None);
 }
 
@@ -649,12 +678,17 @@ fn ambiguous_explicit_links_never_select_a_winner_by_order() {
     attributes.reverse();
     let bytes = ids.encode_compact(&doc, CompactCompression::None).unwrap();
     let (saved, again) = UuidContext::load(&bytes, Default::default()).unwrap();
-    assert_eq!(again, doc);
+    let expected = ids.encode(&doc).unwrap();
+    week::assert_graph(
+        &serde_json::from_slice(&expected).unwrap(),
+        &serde_json::from_slice(&saved.clone().encode(&again).unwrap()).unwrap(),
+    );
     for id in [2, 4] {
         let uid = ids.entity(id).unwrap();
         assert_eq!(before.attribute_path(uid), None);
         assert_eq!(saved.attribute_path(uid), None);
-        assert_eq!(value(&again, id).definition_id, Some(44));
+        let attr = value(&again, rebound(&ids, &saved, &again, id));
+        assert_eq!(saved.entity(attr.definition_id.unwrap()), ids.entity(44));
     }
 }
 

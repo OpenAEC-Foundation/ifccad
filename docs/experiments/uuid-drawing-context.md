@@ -71,9 +71,30 @@ The next save allocates a fresh prefix only for new node or child identities.
 The issuer also changes prefix on overflow. Opening a file keeps its existing
 canonical non-nil UUIDs, including UUIDs issued elsewhere.
 
-On a fresh open the reader assigns dense local numbers per CAD domain in
-UUID order. Graphics use the owning dimension's number and the part order.
-Neither native object numbers nor allocation counters are persisted. A save
+On a fresh open the reader assigns drawing-wide CAD handles in UUID order,
+starting at 16 to leave room for the built-in records of a CAD document.
+Entities (including INSERT attributes), layouts, layers, blocks, line
+patterns and other resources share this range. The drawing root is a scope
+with number 1. Graphics use the owning dimension's number and the part order.
+Embedded text and table cell styles keep their own local addressing rules.
+
+The returned document uses `IfccadIdAllocation::DrawingWide`. Allocate new
+objects through the existing typed methods on `document.id_counters`.
+Each reservation takes the highest next number across all domains and
+advances all watermarks together. Reserving a layer, then a text style and
+then an entity therefore yields three distinct numbers. Failed allocation
+does not advance any watermark. Recomposition keeps the session policy.
+Writing a UUID projection rejects reserved or repeated handles in this mode.
+
+A native 0.15 JSON or CBOR open retains `PerDomain` allocation. A document
+first passed to the UUID writer can have overlapping native numbers and
+keeps those bindings until reopened. The allocation policy is runtime-only.
+Rust callers constructing `IfccadIdCounters` with every field specified
+must also supply `allocation: Default::default()` for native drawings.
+
+The UUID writer orders composed records by persistent path to keep snapshots
+stable across renumbering. This leaves fragment precedence, draw order and
+attribute order intact. The UUID formats omit local numbers and counters. A save
 and recompose use the live bindings for strict readback so the caller can
 keep editing the same native drawing. A fresh open can assign different
 numbers after deletion or another writing session. Rebuild any
@@ -90,8 +111,9 @@ kind `object` references an entity. Literal text and numeric cell values
 stay unchanged. The reader rejects missing targets, wrong target domains
 and old integer references to drawing objects.
 
-During a preserving Document session repeated exports can allocate new
-text style IDs. Each saved graph resolves its own style links even after
+The pinned Document adapter can still issue fresh IDs for text styles
+and INSERT attributes on repeated exports. Drawing-wide allocation prevents
+cross-domain collisions but cannot restore an upstream binding that was lost. Each saved graph resolves its own style links even after
 renumbering. Reusing the same style UUID across consecutive exports when
 the upstream handle mapping changes requires preserving that resource
 mapping at the Document boundary. The reader does not infer a match by

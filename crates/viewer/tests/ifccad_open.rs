@@ -72,6 +72,7 @@ fn ifccad_native_download_preserves_large_counter_bytes() {
         .document()
         .clone();
     document.id_counters = IfccadIdCounters {
+        allocation: Default::default(),
         next_multi_leader_style_id: 1,
         next_table_style_id: 1,
         next_table_data_link_id: 1,

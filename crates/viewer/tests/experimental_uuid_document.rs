@@ -80,7 +80,8 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
         );
     }
 
-    let Some(EntityType::Line(line)) = opened.document.get_entity_mut(existing[&1]) else {
+    let first_id = drawing.model.entities[0].id();
+    let Some(EntityType::Line(line)) = opened.document.get_entity_mut(existing[&first_id]) else {
         panic!("lost model line");
     };
     line.start.y = 17.;
@@ -103,7 +104,7 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
     assert_eq!(added_slot.parent, saved.layout(changed.model.id).unwrap());
     assert_ne!(
         new_path.as_u128() >> 32,
-        initial.entity(1).unwrap().as_u128() >> 32
+        initial.entity(first_id).unwrap().as_u128() >> 32
     );
     let mut expected = paths(&initial, &drawing.model.entities);
     expected.push(new_path);
@@ -128,7 +129,7 @@ fn preserving_session_links_document_handles_to_the_original_uuids() {
 
     // Rebuild both contexts as after closing and reopening the editor.
     let (reopened, mut next) = Ifccad.import_ifccad_preserving(&latest).unwrap();
-    let local_line = |id: &&u64| identity.entity(**id) == initial.entity(1);
+    let local_line = |id: &&u64| identity.entity(**id) == initial.entity(first_id);
     let line_id = reopened.entity_handles.keys().find(local_line).unwrap();
     let Some(EntityType::Line(edited)) = reopened
         .document

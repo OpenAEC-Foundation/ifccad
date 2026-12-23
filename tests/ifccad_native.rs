@@ -263,6 +263,7 @@ fn fixture_document() -> IfccadDocument {
         preservation: None,
         plot_style_mode: Default::default(),
         id_counters: IfccadIdCounters {
+            allocation: Default::default(),
             next_multi_leader_style_id: 1,
             next_table_style_id: 1,
             next_table_data_link_id: 1,
