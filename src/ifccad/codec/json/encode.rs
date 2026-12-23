@@ -1,7 +1,7 @@
 use super::{IfccadDocument, IfccadEntity, IfccadEntityKind, PROFILE_URI};
 use crate::ifccad::{
     profile::PROFILE_VERSION, IfccadClipFrameMode, IfccadPlotStyleMode, IfccadXrefReferenceType,
-    IfccadXrefTarget,
+    IfccadXrefTarget, IfcxContent,
 };
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -100,6 +100,18 @@ fn numbered_children(entities: &[IfccadEntity], prefix: &str) -> Map<String, Val
 /// Encode a fresh CAD-profile file. Other IFCX content joins the CAD nodes by
 /// path. Original fragment history is not part of the document.
 pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_json::Error> {
+    encode_with(document, &document.ifcx)
+}
+
+/// The drawing by itself, for a writer that places the other content itself.
+pub(crate) fn encode_cad_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_json::Error> {
+    encode_with(document, &IfcxContent::default())
+}
+
+fn encode_with(
+    document: &IfccadDocument,
+    ifcx: &IfcxContent,
+) -> Result<Vec<u8>, serde_json::Error> {
     let mut paper_layouts: Vec<_> = document.paper_layouts.iter().collect();
     paper_layouts.sort_by_key(|layout| layout.tab_index);
     let prefix = format!("/cad/d{}", document.drawing_id);
@@ -607,13 +619,13 @@ pub(crate) fn encode_bytes(document: &IfccadDocument) -> Result<Vec<u8>, serde_j
             data_version: &document.header.data_version,
             author: &document.header.author,
             timestamp: &document.header.timestamp,
-            content: &document.ifcx.header,
+            content: &ifcx.header,
         },
         imports: std::iter::once(json!({"uri":PROFILE_URI}))
-            .chain(document.ifcx.imports.iter().cloned())
+            .chain(ifcx.imports.iter().cloned())
             .collect(),
-        schemas: &document.ifcx.schemas,
-        data: super::content::compose(data, &document.ifcx),
+        schemas: &ifcx.schemas,
+        data: super::content::compose(data, ifcx),
     };
     serde_json::to_vec_pretty(&result)
 }

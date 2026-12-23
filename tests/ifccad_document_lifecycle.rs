@@ -424,3 +424,48 @@ fn every_cad_node_takes_content_of_another_schema() {
         &read
     );
 }
+
+/// A link on a CAD object that the drawing is not made of stays with whoever
+/// added it, also with a number for a name or another CAD object as target.
+#[test]
+fn links_added_to_cad_nodes_return_whatever_their_name_and_target() {
+    let hello = include_bytes!("../tests/fixtures/ifccad/hello-cad.ifcx");
+    let source: Value = serde_json::from_slice(hello).unwrap();
+    let paths = |attribute: &str| -> Vec<String> {
+        let nodes = source["data"].as_array().unwrap().iter();
+        nodes
+            .filter(|n| n["attributes"].get(attribute).is_some())
+            .map(|n| n["path"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let entities = paths("ifccad::entity");
+    let links = json!({"75": "external", "extra": entities[1], "named": "offline"});
+    let mut file = source.clone();
+    let nodes = file["data"].as_array_mut().unwrap();
+    for path in [&entities[0], &paths("ifccad::layer")[0]] {
+        nodes.push(json!({"path": path, "children": links}));
+    }
+    for path in [&paths("ifccad::layout")[0], &paths("ifccad::drawing")[0]] {
+        nodes.push(json!({"path": path, "children": {"extra": entities[1]}}));
+    }
+    let read = |bytes: &[u8]| {
+        load_ifccad_bytes(bytes, Default::default())
+            .unwrap()
+            .into_document()
+    };
+    let drawing = read(&serde_json::to_vec(&file).unwrap());
+    let kept = |path: &str| json!(drawing.ifcx.nodes[path].children);
+    assert_eq!(kept(&entities[0]), links);
+    assert_eq!(kept(&paths("ifccad::layer")[0]), links);
+    let extra = json!({"extra": entities[1]});
+    assert_eq!(kept(&paths("ifccad::layout")[0]), extra);
+    assert_eq!(kept(&paths("ifccad::drawing")[0]), extra);
+    let written = encode_ifccad_document(&drawing).unwrap();
+    assert_eq!(read(written.bytes()).ifcx, drawing.ifcx);
+
+    let layer = &paths("ifccad::layer")[0];
+    let second_name = json!({"path": paths("ifccad::drawing")[0], "children": {"extra": layer}});
+    file["data"].as_array_mut().unwrap().push(second_name);
+    let bytes = serde_json::to_vec(&file).unwrap();
+    assert!(load_ifccad_bytes(&bytes, Default::default()).is_err());
+}

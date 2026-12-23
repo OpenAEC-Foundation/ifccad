@@ -69,10 +69,14 @@ graphics. Splines cover standalone geometry, Hatch edges and Paper viewport
 clips. Block attributes, annotation contexts and exact font/SHX requests remain
 supported. Optional Zstd uses transport revision 1.
 
-The [OpenAEC week schema adapter](docs/experiments/uuid-drawing-context.md)
-is available through the public Rust module `ifccad::experimental`. Call
+The [IFCX JSON adapter](docs/experiments/uuid-drawing-context.md) reads and
+writes drawings with persistent UUIDs. It is available through the public
+Rust module `ifccad::experimental`. Call
 `UuidContext::load` and keep the returned context with the drawing. Use
-`context.encode(&drawing)` on save to retain UUIDs across edits. A fresh
+`context.encode(&drawing)` on save to retain UUIDs and
+[additional IFCX content](docs/experiments/uuid-drawing-context.md#additional-content-in-one-json-file)
+across edits. Read and edit that content through `drawing.ifcx`. Keep the
+context for identity bindings and fragment history. A fresh
 import starts with a new context. The API is provisional and requires no
 Cargo feature. The ordinary reader and writer, CLI and Explorer keep their
 existing file format and dependency pins.
@@ -220,6 +224,15 @@ See the [IFCCAD lifecycle and API conventions](docs/experiments/ifccad-document-
 [CBOR experiment](docs/experiments/ifccad-cbor.md).
 
 ## Verification
+
+[IFCCAD CI](.github/workflows/ifccad.yml) checks the native `ifccad` package
+on pull requests into `main` and pushes to `main`. It audits the workspace
+and tests the core with its default features and optional Zstd support.
+The [Explorer workflow](.github/workflows/format-explorer.yml) runs manually.
+See the [deployment rules](docs/releases.md#staging-a-native-contract-before-explorer)
+before starting it on `main`.
+
+For local verification of the full workspace, run the following commands.
 
 ```text
 python scripts/check_active_workspace.py

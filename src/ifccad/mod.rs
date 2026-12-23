@@ -3,8 +3,10 @@
 //! The model uses neutral geometric validation and coordinate-unit types.
 //! IFCX composition, nodes, schema imports and CAD attributes stay in this module.
 //!
-//! The owned [`IfccadDocument`] is a CAD projection; [`LoadedIfccadGraph`] retains
-//! its complete immutable source. Encoding produces a fresh CAD-profile file.
+//! The native reader returns a CAD projection and a [`LoadedIfccadGraph`] with
+//! the complete immutable source. [`IfccadDocument::ifcx`] keeps the additional
+//! content of the file editable. Content bound to persistent UUIDs is saved with
+//! the JSON adapter [`experimental::UuidContext`].
 //!
 //! ```
 //! use ifccad::{load_ifccad_bytes, validate_ifccad_document,

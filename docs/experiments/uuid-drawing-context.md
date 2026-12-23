@@ -1,7 +1,8 @@
 # Opt-in Rust API for UUID drawings and draw order
 
-The Rust adapter now includes [variant F](../../legacy/experiments/ifcx-blocks/README.md)
-in experimental JSON and compact snapshots. Use the existing native 0.15
+The IFCX JSON adapter and the compact snapshot format share the
+[variant F](../../legacy/experiments/ifcx-blocks/README.md) model for block
+instances and persistent UUIDs. Use the existing native 0.15
 document as the editing and CAD exchange boundary. Its ordinary file formats
 remain unchanged.
 
@@ -26,7 +27,7 @@ A successful save drops removed bindings. Failed encoding leaves the previous
 context intact. Applications that need to commit several contexts and a file
 atomically can stage updates on clones and publish them after successful I/O.
 
-## OpenAEC week schema
+## Selecting an OpenAEC schema version
 
 The [reader and writer](../../src/ifccad/experimental/mod.rs) target
 [ifcx-schema e676123](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/e67612399ccd177412dd59babbeab93c713672e6).
@@ -36,8 +37,9 @@ the [house](../../tests/fixtures/week/ifccad-huis.ifcx) and
 examples. The files have empty inline `schemas`. The drawing's own
 `header.dataVersion` is separate from the schema version.
 
-For a numbered week, supply a trusted local copy of that release's
-`openaec.ifcx`. The reader checks the version, release URL and pinned
+For a numbered release, supply a trusted local copy of its `openaec.ifcx`.
+The Rust type `WeekSchema` checks the schema version (year, week and
+revision). The reader checks the release URL and pinned
 declarations offline. Existing releases through 2026.52.1 predate this
 profile. The selected import survives JSON and compact saves.
 
@@ -59,9 +61,68 @@ refreshing it. Copy the two corresponding examples unchanged. The shared
 repository owns those definitions. Checking a schema does not add new CAD
 types to the editing model. The pinned subset already declares the mesh and
 image kinds of profile 0.16.0, so both are saved and opened like other
-entities. Content of other IFCX schemas in the same file has no declaration
-here. The adapter refuses such a drawing on save and on open, so nothing
-leaves it unnoticed.
+entities. Content of other IFCX schemas in the same file is
+[additional content](#additional-content-in-one-json-file).
+
+## Additional content in one JSON file
+
+The [drawing](../../src/ifccad/logical/model.rs) owns the composed
+[`IfcxContent`](../../src/ifccad/logical/ifcx_content.rs) in its public
+`ifcx` field. It includes extra header fields, additional imports, inline
+schemas, attributes, links and independent nodes. An explicitly empty
+independent node retains its path. A clone carries its own editable copy.
+
+```rust
+let (mut ids, mut drawing) = UuidContext::load(&bytes, Default::default())?;
+let before = drawing.clone();
+drawing.ifcx.header.insert("revision".into(), serde_json::json!(2));
+let updated = ids.encode(&drawing)?;
+```
+
+Keep the context returned by `load` or `load_with_schema` through editing,
+`recompose` and `encode`. The context maps CAD handles to persistent UUIDs
+and records the selected import position and source fragment history. A
+fresh context cannot reconstruct these bindings for a reopened drawing.
+For undo involving changed identities, restore the matching context too.
+The native 0.16 reader fills the same field, and the native JSON, CBOR and
+Zstd writers write it. There the content names CAD nodes by their native
+paths, such as `/cad/d1/e1`. Those paths do not exist in a UUID file, so the
+first save with UUIDs refuses content that still names them. In the other
+direction, the native writers refuse content of a drawing opened with UUIDs.
+
+The [JSON adapter](../../src/ifccad/experimental/content.rs) requires the
+checked import exactly once and restores its position among the other imports.
+It never fetches a source model or embeds another file. It rejects conflicting
+CAD imports, inline declarations for `ifccad::` or `usd::xformop`, and unknown
+CAD properties. On CAD nodes, `usd::xformop` and `inherits.block` stay with
+the CAD reader. Other inheritance keys and external properties bypass CAD
+handle translation. A non-CAD node can carry its own transform.
+
+Only a CAD collection owner uses UUID keys as ownership slots. For example,
+the children of a line are additional links even when the key is numeric or
+the target is another CAD object. Named links on a layout stay outside its
+draw order. The context retains earlier opinions and the position of each
+composed key when composition would flatten fragments or discard a null
+inheritance removal. Saving writes current values from `drawing.ifcx` at
+their original positions. Deleting a key also removes shadowed opinions
+that would otherwise reappear.
+CAD records are regenerated from the drawing. Whitespace, object member
+order and the original grouping of CAD fields can change.
+
+The writer checks attached paths, child and inheritance targets and inline
+`Reference` declarations, including nested objects and arrays. If a local
+target disappears or an override changes identity, saving fails before
+advancing the context. A fresh local handle on reopening leaves a UUID
+reference intact. An unresolved path may stay offline. Attributes without
+an available declaration stay opaque, so references inside them cannot be
+checked. A string literal that happens to match a UUID stays a string.
+Use fresh handles for new objects. Reusing the same handle in the same
+session identifies an edit to the existing object.
+
+On save, the reader checks the projected CAD graph, additional content and
+bindings before validating the native result. The [regression cases](../../tests/support/experimental_content.rs)
+cover two saves and a fresh load. Editing independent layers and carrying
+this context through OpenCADDocument are [follow-up work](../architecture/ifcx-json-preservation.md).
 
 ## Identity and local handles
 
@@ -170,7 +231,7 @@ nodes in `data` do not affect drawing order.
 
 IFCX fragment composition runs before CAD order validation. The default policy
 replaces an entire list with the strongest opinion. Each listed key must
-resolve to an existing target and every child must appear exactly once.
+resolve to an existing target and every CAD child must appear exactly once.
 The CAD projection rejects duplicate ownership, reused keys across authored
 relationships, collisions with node identities and unexpected order fields.
 Two valid conflicting reorders require the caller to select `RejectConflicts`
@@ -449,8 +510,10 @@ snapshots from the native drawing. Neither encoding uses bridge attributes.
 ## Compact Rust snapshots
 
 The [binary adapter](../../src/ifccad/experimental/compact.rs) stores the
-same authored identities, child relationships and component values as the
-experimental JSON writer. Both writers use the same context. To switch
+same authored CAD identities, child relationships and component values as
+the experimental JSON writer. It cannot represent additional IFCX content.
+Both compact save methods return an error when `drawing.ifcx` is nonempty.
+Both writers use the same context. To switch
 encodings, retain the context returned by `UuidContext::load`.
 
 ```rust

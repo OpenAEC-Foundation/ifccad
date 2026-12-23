@@ -36,13 +36,13 @@ fn validate_document_inner(
     document: &IfccadDocument,
     phase: ValidationPhase,
 ) -> Result<(), IfccadReport> {
+    document.ifcx.validate()?;
     validate_ifccad_annotation_scale_registry(
         &document.annotation_scales,
         document.id_counters.next_annotation_scale_id,
     )?;
     super::annotation_views::validate_stored_views(document)?;
     super::annotation_policy::validate(document)?;
-    document.ifcx.validate()?;
     let prefix = format!("/cad/d{}", document.drawing_id);
     let header = &document.header;
     if header.id.is_empty()

@@ -1,10 +1,11 @@
 use super::IfccadReport;
-use crate::ifccad::{diagnostics::failure, profile::is_profile};
+use crate::ifccad::diagnostics::failure;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 
 pub(crate) const CAD_NAMESPACE: &str = "ifccad::";
+const CAD_PROFILES: &str = "urn:example:ifccad:";
 const RULE: &str = "IFCCAD-WIRE-006";
 
 /// Everything an IFCX file holds besides its CAD drawing.
@@ -12,7 +13,7 @@ const RULE: &str = "IFCCAD-WIRE-006";
 /// A node at the path of a CAD object adds to that object, as same-path IFCX
 /// fragments do. CAD information itself belongs in the typed document and is
 /// rejected here.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct IfcxContent {
     /// Header members beyond the ones in `IfccadHeader`.
@@ -29,7 +30,7 @@ pub struct IfcxContent {
 }
 
 /// One composed IFCX node. A null child keeps its IFCX meaning.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct IfcxNode {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -72,10 +73,10 @@ impl IfcxContent {
             return reserved(format!("/header/{key}"));
         }
         for import in &self.imports {
-            if !import["uri"].is_string() {
+            let Some(uri) = import["uri"].as_str().filter(|uri| !uri.is_empty()) else {
                 return Err(failure(RULE, "/imports", "an import needs a uri"));
-            }
-            if is_profile(import) {
+            };
+            if uri.starts_with(CAD_PROFILES) {
                 return reserved("/imports".into());
             }
         }

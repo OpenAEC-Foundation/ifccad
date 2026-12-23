@@ -33,6 +33,56 @@ fn node(value: &Value, path: &str) -> Result<IfcxNode, IfccadReport> {
     })
 }
 
+/// Nodes that exist for one entity or for the drawing. Their readers check every
+/// numbered link and every link to a CAD node.
+const PART_OWNERS: [&str; 11] = [
+    "ifccad::dimensionGraphics",
+    "ifccad::dimensionGraphicsPart",
+    "ifccad::tableGraphics",
+    "ifccad::tableGraphicsPart",
+    "ifccad::leaderGraphics",
+    "ifccad::multiLeaderBlockLabels",
+    "ifccad::multiLeaderBranch",
+    "ifccad::multiLeaderBranches",
+    "ifccad::multiLeaderContent",
+    "ifccad::multiLeaderPresentation",
+    "ifccad::preservation",
+];
+
+/// Which child links of a CAD node the drawing itself is made of. Any other
+/// link on that node belongs to whoever added it, wherever it leads.
+enum Links {
+    /// The resources and layouts of the drawing.
+    Drawing,
+    /// Members by number: a layout, a block, the attributes of a block instance.
+    Numbered,
+    /// Parts of an entity, which are nodes below its path.
+    Parts,
+    /// Everything that leads to a CAD node, for one of [`PART_OWNERS`].
+    Cad,
+    None,
+}
+
+impl Links {
+    fn of(node: &Value) -> Self {
+        let has = |name: &str| attributes(node).any(|(key, _)| key == name);
+        if has("ifccad::drawing") {
+            Self::Drawing
+        } else if has("ifccad::layout")
+            || has("ifccad::blockDefinition")
+            || has("ifccad::blockInstance")
+        {
+            Self::Numbered
+        } else if has("ifccad::entity") {
+            Self::Parts
+        } else if attributes(node).any(|(key, _)| PART_OWNERS.contains(&key.as_str())) {
+            Self::Cad
+        } else {
+            Self::None
+        }
+    }
+}
+
 /// The CAD graph of a file by itself, and everything else the file holds.
 ///
 /// The rules for CAD nodes then judge CAD content alone, whatever other
@@ -44,6 +94,8 @@ pub(super) fn separate(raw: &Value) -> Result<(Value, IfcxContent), IfccadReport
         .unwrap_or_default();
     let path = |node: &Value| node["path"].as_str().unwrap_or_default().to_owned();
     let cad_paths: BTreeSet<_> = nodes.iter().filter(|n| is_cad_node(n)).map(path).collect();
+    let is_entity = |node: &&Value| attributes(node).any(|(key, _)| key == "ifccad::entity");
+    let entities: BTreeSet<_> = nodes.iter().filter(is_entity).map(path).collect();
     let mut content = IfcxContent {
         header: raw["header"].as_object().cloned().unwrap_or_default(),
         imports: raw["imports"].as_array().cloned().unwrap_or_default(),
@@ -67,24 +119,42 @@ pub(super) fn separate(raw: &Value) -> Result<(Value, IfcxContent), IfccadReport
             }
             continue;
         }
+        let links = Links::of(value);
         let mut own = Map::new();
         let mut other = Map::new();
         for (member, value) in value.as_object().into_iter().flatten() {
             let (cad, foreign) = match (member.as_str(), value) {
                 ("path", _) => (Some(value.clone()), None),
                 ("attributes", Value::Object(all)) => part(all, |key, _| is_cad(key)),
-                // Numbered children are drawn, so each has to be a CAD node.
                 ("children", Value::Object(all)) => part(all, |name, target| {
-                    name.bytes().all(|digit| digit.is_ascii_digit())
-                        || target
-                            .as_str()
-                            .is_some_and(|target| cad_paths.contains(target))
+                    let numbered = name.bytes().all(|digit| digit.is_ascii_digit());
+                    let target = target.as_str();
+                    match links {
+                        Links::Drawing => {
+                            target.is_some_and(|t| cad_paths.contains(t) && !entities.contains(t))
+                        }
+                        Links::Numbered => numbered,
+                        Links::Parts => target
+                            .and_then(|t| t.strip_prefix(path.as_str()))
+                            .is_some_and(|below| below.starts_with('/')),
+                        Links::Cad => numbered || target.is_some_and(|t| cad_paths.contains(t)),
+                        Links::None => false,
+                    }
                 }),
                 ("attributes" | "children", _) => (Some(value.clone()), None),
                 _ => (None, Some(value.clone())),
             };
             own.extend(cad.map(|value| (member.clone(), value)));
             other.extend(foreign.map(|value| (member.clone(), value)));
+        }
+        if matches!(links, Links::Drawing) {
+            // The drawing names each part once, so a second name would vanish.
+            let mut named = BTreeSet::new();
+            let children = own.get("children").and_then(Value::as_object);
+            if !(children.into_iter().flat_map(Map::values)).all(|t| named.insert(t.as_str())) {
+                let twice = "the drawing links to one of its parts twice";
+                return Err(failure("IFCCAD-WIRE-006", &path, twice));
+            }
         }
         cad.push(Value::Object(own));
         let node = node(&Value::Object(other), &path)?;

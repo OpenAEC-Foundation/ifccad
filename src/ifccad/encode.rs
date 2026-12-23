@@ -38,23 +38,53 @@ pub enum IfccadEncodeError {
 pub fn encode_ifccad_document(
     document: &IfccadDocument,
 ) -> Result<EncodedIfccad, IfccadEncodeError> {
+    require_native_content(document)?;
     validate_ifccad_document(document)?;
     let bytes = super::codec::json::encode_bytes(document)?;
     verify_readback(&bytes, document)?;
     Ok(EncodedIfccad::from_bytes(bytes))
 }
 
-pub(super) fn verify_readback(
-    bytes: &[u8],
-    document: &IfccadDocument,
-) -> Result<(), IfccadEncodeError> {
+/// Content bound to UUIDs names CAD objects by paths this format does not have.
+fn require_native_content(document: &IfccadDocument) -> Result<(), IfccadReport> {
+    if document.id_counters.allocation == IfccadIdAllocation::DrawingWide
+        && !document.ifcx.is_empty()
+    {
+        return Err(IfccadReport::one(
+            "IFCX content bound to UUIDs requires the IFCX JSON adapter and its UUID context",
+        ));
+    }
+    Ok(())
+}
+
+fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), IfccadEncodeError> {
     let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
         .map_err(IfccadEncodeError::Readback)?;
+    verify_same(loaded.document(), document)
+}
+
+/// Check a CAD projection whose other IFCX content was read separately.
+pub(super) fn verify_with_ifcx(
+    bytes: &[u8],
+    document: &IfccadDocument,
+    ifcx: IfcxContent,
+) -> Result<(), IfccadEncodeError> {
+    let mut loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
+        .map_err(IfccadEncodeError::Readback)?
+        .into_document();
+    loaded.ifcx = ifcx;
+    verify_same(&loaded, document)
+}
+
+fn verify_same(
+    loaded: &IfccadDocument,
+    document: &IfccadDocument,
+) -> Result<(), IfccadEncodeError> {
     let mut expected = document.clone();
     expected.sort_by_id();
     // Only the watermarks are encoded in the native 0.15 projection.
     expected.id_counters.allocation = Default::default();
-    if loaded.document() != &expected {
+    if loaded != &expected {
         return Err(IfccadEncodeError::SemanticMismatch(
             crate::ifccad::diagnostics::failure(
                 "IFCCAD-WIRE-005",

@@ -15,7 +15,8 @@ pub struct IfccadHeader {
 /// Owned, editable CAD projection in the experimental IFCX profile.
 ///
 /// `ifcx` holds what else the file contains, after composition. Original
-/// fragments stay in the immutable source graph.
+/// fragments stay in the immutable source graph. For a drawing opened with the
+/// UUID adapter, keep its context too: it binds this content to the drawing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadDocument {
     pub instance_clip_frame: super::IfccadClipFrameMode,

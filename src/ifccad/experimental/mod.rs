@@ -3,6 +3,7 @@
 mod blocks;
 mod bridge;
 mod compact;
+mod content;
 mod frames;
 pub use compact::CompactCompression;
 mod issuer;
@@ -37,6 +38,7 @@ pub enum Error {
 
 use super::{IfccadDocument, IfccadReadOptions};
 use bridge::{Links, Numbers, ROOT};
+use content::{Parsed, Source};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashSet};
@@ -122,6 +124,7 @@ pub struct UuidContext {
     // Inherited occurrences are not independently authored ownership edges.
     slots: BTreeMap<Uuid, ChildSlot>,
     graph: blocks::Authored,
+    source: Source,
 }
 
 impl UuidContext {
@@ -181,6 +184,7 @@ impl UuidContext {
             .or_else(|| self.graph.embedded_slot(target))
     }
 
+    /// Write the current CAD drawing and [`IfccadDocument::ifcx`] together.
     /// Allocate identities only for newly encountered nodes. Failed writes leave
     /// the context unchanged. A successful write retires removed nodes.
     pub fn encode(&mut self, document: &IfccadDocument) -> Result<Vec<u8>, Error> {
@@ -199,6 +203,7 @@ impl UuidContext {
     }
 
     /// Write one complete binary snapshot with separate node and child UUIDs.
+    /// Additional IFCX content requires JSON and causes this operation to fail.
     pub fn encode_compact(
         &mut self,
         document: &IfccadDocument,
@@ -222,8 +227,16 @@ impl UuidContext {
     /// both objects atomically, leaving the existing pair intact on failure.
     pub fn recompose(&mut self, document: &mut IfccadDocument) -> Result<(), Error> {
         let (file, numbers) = self.project(document, &[])?;
-        let (context, bytes) = restore(file, &self.schema, Some(numbers))?;
+        let parsed = if document.ifcx.is_empty() {
+            Parsed::cad_only(file)
+        } else {
+            self.source
+                .roundtrip(&file, &document.ifcx, &self.schema)?
+                .1
+        };
+        let (context, bytes) = restore(parsed.file, parsed.source, &self.schema, Some(numbers))?;
         let mut resolved = super::load_ifccad_bytes(&bytes, Default::default())?.into_document();
+        resolved.ifcx = parsed.ifcx;
         resolved.id_counters.allocation = document.id_counters.allocation;
         *document = resolved;
         *self = context;
@@ -235,6 +248,14 @@ impl UuidContext {
         document: &IfccadDocument,
         replacements: &[EntityReplacement],
     ) -> Result<(File, Numbers), Error> {
+        if self.drawing.is_none()
+            && document.id_counters.allocation == super::IfccadIdAllocation::DrawingWide
+            && !document.ifcx.is_empty()
+        {
+            return Err(Error::Graph(
+                "additional IFCX content needs the original UUID context".into(),
+            ));
+        }
         if self
             .drawing
             .as_ref()
@@ -243,7 +264,8 @@ impl UuidContext {
             return Err(Error::Graph("different drawing scope".into()));
         }
         super::validate_ifccad_document(document)?;
-        let mut file: File = serde_json::from_slice(&super::codec::json::encode_bytes(document)?)?;
+        let mut file: File =
+            serde_json::from_slice(&super::codec::json::encode_cad_bytes(document)?)?;
         let mut writer = issuer::Issuer::new(
             self.ids
                 .values()
@@ -279,6 +301,7 @@ impl UuidContext {
             numbers.ids.insert(id.to_string(), local);
             links.insert(node.path.clone(), id.to_string());
         }
+        content::require_uuid_paths(&document.ifcx, &links)?;
         let mut transfers = BTreeMap::new();
         let stem = bridge::stem(document.drawing_id, "entity");
         for change in replacements {
@@ -379,35 +402,41 @@ impl UuidContext {
         replacements: &[EntityReplacement],
         compression: Option<CompactCompression>,
     ) -> Result<Vec<u8>, Error> {
+        if compression.is_some() && !document.ifcx.is_empty() {
+            return Err(Error::Compact(
+                "additional IFCX content requires JSON".into(),
+            ));
+        }
         let (file, numbers) = self.project(document, replacements)?;
-        let (bytes, decoded) = if let Some(mode) = compression {
+        let (bytes, parsed) = if let Some(mode) = compression {
             let bytes = compact::encode(&file, mode)?;
             let decoded = compact::decode(&bytes)?;
             if decoded != file {
                 return Err(Error::Compact("graph changed during readback".into()));
             }
-            (bytes, decoded)
+            (bytes, Parsed::cad_only(decoded))
         } else {
-            let bytes = serde_json::to_vec_pretty(&file)?;
-            let decoded = parse(&bytes, IfccadReadOptions::default())?;
-            (bytes, decoded)
+            self.source.roundtrip(&file, &document.ifcx, &self.schema)?
         };
         drop(file);
-        let (candidate, native) = restore(decoded, &self.schema, Some(numbers))?;
-        super::encode::verify_readback(&native, document)?;
+        let (candidate, native) = restore(parsed.file, parsed.source, &self.schema, Some(numbers))?;
+        super::encode::verify_with_ifcx(&native, document, parsed.ifcx)?;
         *self = candidate;
         Ok(bytes)
     }
 
     /// Load a development snapshot or development IFCX JSON. The composition
     /// policy applies to JSON fragments. Both inputs require complete orders.
+    /// Additional JSON content is returned in [`IfccadDocument::ifcx`]. Keep
+    /// this context with the document to save the same persistent identities.
     /// The released reader validates the recovered CAD document. Use
     /// [Self::load_with_schema] for numbered releases.
     pub fn load(bytes: &[u8], options: IfccadReadOptions) -> Result<(Self, IfccadDocument), Error> {
         Self::load_with_schema(bytes, options, &WeekSchema::default())
     }
 
-    /// Open a drawing with an explicitly checked schema. Imports must match exactly.
+    /// Open a drawing with one matching checked schema import. Preserve other
+    /// imports in order without resolving their contents.
     /// The returned document allocates new CAD handles across all domains.
     /// Keep its counters and this context together for the editing session.
     pub fn load_with_schema(
@@ -415,25 +444,22 @@ impl UuidContext {
         options: IfccadReadOptions,
         schema: &WeekSchema,
     ) -> Result<(Self, IfccadDocument), Error> {
-        let (context, native) = restore(parse(bytes, options)?, schema, None)?;
+        let parsed = if bytes.starts_with(compact::MAGIC) {
+            Parsed::cad_only(compact::decode(bytes)?)
+        } else {
+            Source::parse(bytes, options, schema)?
+        };
+        let (context, native) = restore(parsed.file, parsed.source, schema, None)?;
         let mut document = super::load_ifccad_bytes(&native, Default::default())?.into_document();
+        document.ifcx = parsed.ifcx;
         document.id_counters.allocation = super::IfccadIdAllocation::DrawingWide;
         Ok((context, document))
     }
 }
 
-fn parse(bytes: &[u8], options: IfccadReadOptions) -> Result<File, Error> {
-    if bytes.starts_with(compact::MAGIC) {
-        return compact::decode(bytes);
-    }
-    Ok(serde_json::from_value(super::source::compose(
-        bytes,
-        options.composition_policy,
-    )?)?)
-}
-
 fn restore(
     mut file: File,
+    source: Source,
     schema: &WeekSchema,
     numbers: Option<Numbers>,
 ) -> Result<(UuidContext, Vec<u8>), Error> {
@@ -444,6 +470,7 @@ fn restore(
         )));
     }
     let mut context = UuidContext::with_schema(schema.clone());
+    context.source = source;
     let mut links = Links::new();
     let mut roles = Links::new();
     for n in &mut file.data {

@@ -6,6 +6,9 @@ use ifccad::{
 };
 use serde_json::{json, Value};
 
+#[path = "support/experimental_content.rs"]
+mod content;
+
 const NESTED: &[u8] = include_bytes!("fixtures/ifccad/hello-nested-blocks.ifcx");
 const GALLERY: &[u8] = include_bytes!("../examples/ifccad/attributes.ifcx");
 const DRAW: &str = "ifccad::drawOrder";
@@ -805,38 +808,27 @@ mod presentation;
 #[path = "support/experimental_week.rs"]
 mod week;
 
-/// The ordinary format keeps content of other IFCX schemas. This adapter has
-/// no place for it, so it refuses the drawing instead of leaving that out.
+/// Content of an ordinary file names CAD objects by their native path. A first
+/// save with UUIDs refuses it instead of leaving it behind at the old path.
 #[test]
-fn content_of_other_schemas_is_refused_on_save() {
+fn content_at_native_paths_is_refused_by_the_first_save_with_uuids() {
     let source: Value = serde_json::from_slice(NESTED).unwrap();
-    let refused = |change: &dyn Fn(&mut Value)| {
+    let saves = |added: Value| {
         let mut file = source.clone();
-        change(&mut file);
+        file["data"].as_array_mut().unwrap().push(added);
         let doc = native(&serde_json::to_vec(&file).unwrap());
-        UuidContext::default().encode(&doc).is_err()
+        assert!(!doc.ifcx.is_empty());
+        UuidContext::default().encode(&doc).is_ok()
     };
-    let entity = source["data"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .position(|n| n["attributes"].get("ifccad::entity").is_some())
-        .unwrap();
-    assert!(!refused(&|_| {}));
-    assert!(refused(&|file| {
-        let nodes = file["data"].as_array_mut().unwrap();
-        nodes.push(json!({"path": "road", "attributes": {"other::name": "A1"}}));
-    }));
-    assert!(refused(&|file| {
-        file["data"][entity]["attributes"]["other::name"] = json!("A1");
-    }));
-    assert!(refused(&|file| {
-        let imports = file["imports"].as_array_mut().unwrap();
-        imports.push(json!({"uri": "https://example.org/other.ifcx"}));
-    }));
-    assert!(refused(&|file| {
-        file["schemas"]["other::name"] = json!({"value": {"dataType": "String"}});
-    }));
+    assert!(saves(
+        json!({"path": "road", "attributes": {"other::name": "A1"}})
+    ));
+    assert!(!saves(
+        json!({"path": "/cad/d1/e1", "attributes": {"other::name": "A1"}})
+    ));
+    assert!(!saves(
+        json!({"path": "road", "children": {"axis": "/cad/d1/e1"}})
+    ));
 }
 
 #[test]

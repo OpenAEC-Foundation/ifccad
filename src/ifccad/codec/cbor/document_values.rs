@@ -121,9 +121,10 @@ impl CborValue for IfcxContent {
         w.str(&serde_json::to_string(self).expect("IFCX content is JSON"))
     }
     fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
-        crate::ifccad::source::parse_unique(String::decode(r)?.as_bytes())
-            .and_then(serde_json::from_value)
-            .map_err(|error| r.error(error))
+        let text = String::decode(r)?;
+        let content = crate::ifccad::source::parse_unique(text.as_bytes());
+        let content = content.map_err(|report| r.error(report))?;
+        serde_json::from_value(content).map_err(|error| r.error(error))
     }
     fn exact(&self, other: &Self) -> bool {
         self == other

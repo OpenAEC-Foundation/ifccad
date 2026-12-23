@@ -1,0 +1,45 @@
+name: IFCCAD CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ifccad-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: IFCCAD core
+    runs-on: ubuntu-24.04
+    container: rust:bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install check tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends zstd python3
+          rustup component add rustfmt clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-bin: 'false'
+      - name: Check workspace boundaries
+        run: |
+          cargo fetch --locked
+          python3 scripts/check_active_workspace.py
+          python3 -m unittest discover -s scripts/tests -p test_active_workspace.py
+      - name: Check the native library
+        run: |
+          cargo fmt -p ifccad -- --check
+          cargo clippy --locked -p ifccad --all-targets -- -D warnings
+          cargo test --locked -p ifccad
+      - name: Check optional Zstd support
+        run: |
+          cargo clippy --locked -p ifccad --all-targets --features ifccad-cbor-zstd -- -D warnings
+          cargo test --locked -p ifccad --features ifccad-cbor-zstd --test ifccad_cbor_zstd

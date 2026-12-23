@@ -80,16 +80,16 @@ impl<'de> Deserialize<'de> for UniqueValue {
     }
 }
 
-pub(crate) fn parse_unique(text: &[u8]) -> Result<Value, serde_json::Error> {
-    serde_json::from_slice::<UniqueValue>(text).map(|value| value.0)
-}
-
 pub(in crate::ifccad) fn compose(
     bytes: &[u8],
     policy: IfccadCompositionPolicy,
 ) -> Result<Value, IfccadReport> {
+    compose_value(parse_unique(bytes)?, policy)
+}
+
+pub(in crate::ifccad) fn parse_unique(bytes: &[u8]) -> Result<Value, IfccadReport> {
     let mut deserializer = serde_json::Deserializer::from_slice(bytes);
-    let mut root = UniqueValue::deserialize(&mut deserializer)
+    let root = UniqueValue::deserialize(&mut deserializer)
         .map_err(|error| {
             crate::ifccad::diagnostics::failure(
                 "IFCCAD-WIRE-001",
@@ -105,6 +105,13 @@ pub(in crate::ifccad) fn compose(
             format!("trailing IFCX JSON: {error}"),
         )
     })?;
+    Ok(root)
+}
+
+pub(in crate::ifccad) fn compose_value(
+    mut root: Value,
+    policy: IfccadCompositionPolicy,
+) -> Result<Value, IfccadReport> {
     let data = root
         .get_mut("data")
         .and_then(Value::as_array_mut)
