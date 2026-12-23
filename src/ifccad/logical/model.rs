@@ -14,7 +14,8 @@ pub struct IfccadHeader {
 
 /// Owned, editable CAD projection in the experimental IFCX profile.
 ///
-/// This document does not contain foreign nodes or original IFCX fragments.
+/// The IFCX JSON adapter stores composed additional content in `ifcx`.
+/// Keep its UUID context for identity bindings and fragment history on save.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IfccadDocument {
     pub instance_clip_frame: super::IfccadClipFrameMode,
@@ -51,6 +52,8 @@ pub struct IfccadDocument {
     /// Collection position is incidental; tab_index defines layout-tab order.
     pub paper_layouts: Vec<IfccadPaperLayout>,
     pub blocks: Vec<IfccadBlockDefinition>,
+    /// Additional IFCX data in the original path space. Empty for native 0.15.
+    pub ifcx: super::IfcxContent,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

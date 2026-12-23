@@ -1,0 +1,10 @@
+--- a/src/ifccad_format/dimension_graphics.rs
++++ b/src/ifccad_format/dimension_graphics.rs
+@@ -278,6 +278,7 @@
+ /// Resource-only conversion context: never clone the drawing's entity graph.
+ fn resources(d: &IfccadDocument) -> IfccadDocument {
+     IfccadDocument {
++        ifcx: Default::default(),
+         instance_clip_frame: d.instance_clip_frame,
+         external_sources: d.external_sources.clone(),
+         ifc_views: Vec::new(),

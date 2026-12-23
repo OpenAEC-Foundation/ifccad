@@ -38,18 +38,35 @@ pub enum IfccadEncodeError {
 pub fn encode_ifccad_document(
     document: &IfccadDocument,
 ) -> Result<EncodedIfccad, IfccadEncodeError> {
+    require_cad_only(document)?;
     validate_ifccad_document(document)?;
     let bytes = super::codec::json::encode_bytes(document)?;
     verify_readback(&bytes, document)?;
     Ok(EncodedIfccad::from_bytes(bytes))
 }
 
-pub(super) fn verify_readback(
+fn require_cad_only(document: &IfccadDocument) -> Result<(), IfccadReport> {
+    if !document.ifcx.is_empty() {
+        return Err(IfccadReport::one(
+            "additional IFCX content requires the IFCX JSON adapter and its UUID context",
+        ));
+    }
+    Ok(())
+}
+
+fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), IfccadEncodeError> {
+    verify_with_ifcx(bytes, document, IfcxContent::default())
+}
+
+pub(super) fn verify_with_ifcx(
     bytes: &[u8],
     document: &IfccadDocument,
+    ifcx: IfcxContent,
 ) -> Result<(), IfccadEncodeError> {
-    let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
-        .map_err(IfccadEncodeError::Readback)?;
+    let mut loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
+        .map_err(IfccadEncodeError::Readback)?
+        .into_document();
+    loaded.ifcx = ifcx;
     let mut expected = document.clone();
     // Only the watermarks are encoded in the native 0.15 projection.
     expected.id_counters.allocation = Default::default();
@@ -88,7 +105,7 @@ pub(super) fn verify_readback(
     expected
         .paper_layouts
         .sort_by_key(|layout| layout.tab_index);
-    if loaded.document() != &expected {
+    if loaded != expected {
         return Err(IfccadEncodeError::SemanticMismatch(
             crate::ifccad::diagnostics::failure(
                 "IFCCAD-WIRE-005",

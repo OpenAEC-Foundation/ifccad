@@ -20,7 +20,7 @@ IFCCAD development now has two cooperating implementation boundaries:
 | Area | Implemented status | Remaining boundary |
 | --- | --- | --- |
 | Native source alpha | `2026.48.0`; profile `0.12.0`, CBOR mapping `12`, Zstd transport `1` | The native core includes external drawing sources and XREF Attach/Overlay. Explorer is deployed separately. |
-| OpenAEC week schema | Opt-in [Rust UUID adapter](docs/experiments/uuid-drawing-context.md) with persistent child keys, validated draw order, inherited blocks, local transforms, JSON and compact snapshots | Qualify a matching numbered schema and downstream roundtrips before changing the default reader, writer or application pins. Keep the UUID context across saves. |
+| IFCX drawings with UUIDs | Opt-in [IFCX JSON adapter](docs/experiments/uuid-drawing-context.md) with persistent child keys, validated draw order, inherited blocks and local transforms. Compact snapshots support CAD content only. | Qualify a matching OpenAEC schema release and downstream roundtrips before changing the default reader, writer or application pins. Keep the UUID context across saves. |
 | Drawing foundations | Primitive/path geometry, shared/nested blocks, Model/Paper layouts, presentation, Text/MText, line patterns, workspace and viewport data | Native storage does not establish complete CAD mapping or rendering |
 | Hatch | Solid, line-pattern and gradient fills; source/association state; classic editing and boundary-construction records | Fill evaluation, automatic updates and shared-route coverage remain separate |
 | SOLID/TRACE | Native kinds, planar corner state and extrusion thickness | Surface and display evidence remain distinct from stored coordinates |

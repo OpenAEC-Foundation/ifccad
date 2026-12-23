@@ -36,6 +36,7 @@ fn validate_document_inner(
     document: &IfccadDocument,
     phase: ValidationPhase,
 ) -> Result<(), IfccadReport> {
+    document.ifcx.validate()?;
     validate_ifccad_annotation_scale_registry(
         &document.annotation_scales,
         document.id_counters.next_annotation_scale_id,

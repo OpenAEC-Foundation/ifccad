@@ -240,6 +240,7 @@ fn fixture_document() -> IfccadDocument {
         })
     };
     IfccadDocument {
+        ifcx: Default::default(),
         instance_clip_frame: IfccadClipFrameMode::DisplayOnly,
         multi_leader_styles: Vec::new(),
         table_styles: Vec::new(),

@@ -101,6 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let paper_entities = vec![entity(text.clone())?, entity(mtext.clone())?];
     let block_entities = vec![entity(text)?, entity(mtext)?];
     let mut d = IfccadDocument {
+        ifcx: Default::default(),
         instance_clip_frame: IfccadClipFrameMode::DisplayOnly,
         multi_leader_styles: Vec::new(),
         table_styles: Vec::new(),
