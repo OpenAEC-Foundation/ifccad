@@ -65,6 +65,20 @@ graphics. Splines cover standalone geometry, Hatch edges and Paper viewport
 clips. Block attributes, annotation contexts and exact font/SHX requests remain
 supported. Optional Zstd uses transport revision 1.
 
+The [OpenAEC week schema adapter](docs/experiments/uuid-drawing-context.md)
+is available through the public Rust module `ifccad::experimental`. Call
+`UuidContext::load` and keep the returned context with the drawing. Use
+`context.encode(&drawing)` on save to retain UUIDs across edits. A fresh
+import starts with a new context. The API is provisional and requires no
+Cargo feature. The ordinary reader and writer, CLI and Explorer keep their
+existing file format and dependency pins.
+
+The adapter uses separate UUIDs for nodes and child keys, full validated
+draw-order lists, block instances via `inherits` and local transforms via
+`usd::xformop`. Numeric handles in a reopened UUID drawing share one
+drawing-wide allocation space. The [archived prototypes](legacy/experiments/ifcx-blocks/README.md)
+document earlier designs.
+
 Neutral geometry, color, text, dimension, line-pattern, plot and workspace kernels
 remain in the core. Active DWG/DXF exchange belongs to the shared
 `opencaddocument` mapping used by Explorer and the viewer CLI. The older
@@ -198,7 +212,7 @@ cargo run -p viewer -- export-ifccad examples/ifccad/house.ifcx dxf
 CAD input defaults to IFCCAD. `--drawing-format ifccad` remains accepted;
 `--drawing-format ocdraw` reports `OCDRAW_PARKED` before reading the input.
 See the [IFCCAD lifecycle and API conventions](docs/experiments/ifccad-document-lifecycle.md),
-[experimental contract](schemas/ifccad/experimental-contract-0.7.0.md) and
+[experimental contract](schemas/ifccad/experimental-contract-0.15.0.md) and
 [CBOR experiment](docs/experiments/ifccad-cbor.md).
 
 ## Verification

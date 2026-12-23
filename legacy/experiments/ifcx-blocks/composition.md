@@ -68,7 +68,7 @@ readback, and a local IFC5-development checkout containing commit
 fresh output directory. Follow the shared runner policy on coordinated hosts.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/check_uuid.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT
+python -B legacy/experiments/ifcx-blocks/check_uuid.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT
 ```
 
 [check_uuid.py](check_uuid.py) writes `before.ifcx`, `edited.ifcx` and

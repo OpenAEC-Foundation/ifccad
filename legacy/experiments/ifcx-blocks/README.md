@@ -1,4 +1,9 @@
-# IFCX block inheritance experiment
+# Archived IFCX block inheritance experiments
+
+These Python and TypeScript prototypes record the design steps leading to
+the [Rust UUID adapter](../../../docs/experiments/uuid-drawing-context.md).
+Run the historical commands from the repository root with the indicated
+fixture and upstream revisions. The prototypes are outside the Rust build.
 
 Start with [the UUID composition check](composition.md). It combines the flat
 variant F below with stable child keys and explicit draw order. It runs
@@ -6,7 +11,7 @@ separately from the released reader and writer.
 
 The earlier adapters are the reversible steps used to construct that graph.
 Variant A's optional review files are generated locally. `markers.ifcx`
-contains three inserts from the [entity catalogue](../../ifccad/entities.ifcx)
+contains three inserts from the [entity catalogue](../../../examples/ifccad/entities.ifcx)
 in a reduced drawing with its own view. `nested.ifcx` projects the
 [nested block fixture](../../../tests/fixtures/ifccad/hello-nested-blocks.ifcx).
 
@@ -88,9 +93,9 @@ stored file hashes and readback results. Use the shared runner for finite CAD
 batches on coordinated Windows hosts.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/check_flat.py NEW_FOLDER --viewer VIEWER
-python -B examples/experiments/ifcx-blocks/check_flat.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT --control CONTROL
-python -B examples/experiments/ifcx-blocks/flat.py restore NEW_FOLDER/edited/flat.ifcx restored.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/check_flat.py NEW_FOLDER --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/check_flat.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT --control CONTROL
+python -B legacy/experiments/ifcx-blocks/flat.py restore NEW_FOLDER/edited/flat.ifcx restored.ifcx --viewer VIEWER
 ```
 
 On 18 December 2026 the 17 upstream compositions and eight physical AC1032
@@ -148,9 +153,9 @@ The second reads those files, reopens the native results strictly and runs
 Windows hosts.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/check_live.py NEW_FOLDER --viewer VIEWER
-python -B examples/experiments/ifcx-blocks/check_live.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT
-python -B examples/experiments/ifcx-blocks/live.py restore NEW_FOLDER/edited/live.ifcx restored.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/check_live.py NEW_FOLDER --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/check_live.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT
+python -B legacy/experiments/ifcx-blocks/live.py restore NEW_FOLDER/edited/live.ifcx restored.ifcx --viewer VIEWER
 ```
 
 On 18 December 2026 all 11 composition cases and six AC1032 physical
@@ -226,10 +231,10 @@ output directory distinct from B. Use the shared runner for finite CAD
 batches on coordinated Windows hosts.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/exchange.py --direct --viewer VIEWER NEW_FOLDER
-python -B examples/experiments/ifcx-blocks/check_exchange.py NEW_FOLDER --direct --viewer VIEWER --ifc5 IFC5_CHECKOUT --report NEW_FOLDER/comparison.json
-python -B examples/experiments/ifcx-blocks/direct.py project examples/ifccad/attributes.ifcx direct.ifcx --viewer VIEWER
-python -B examples/experiments/ifcx-blocks/direct.py restore direct.ifcx native.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/exchange.py --direct --viewer VIEWER NEW_FOLDER
+python -B legacy/experiments/ifcx-blocks/check_exchange.py NEW_FOLDER --direct --viewer VIEWER --ifc5 IFC5_CHECKOUT --report NEW_FOLDER/comparison.json
+python -B legacy/experiments/ifcx-blocks/direct.py project examples/ifccad/attributes.ifcx direct.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/direct.py restore direct.ifcx native.ifcx --viewer VIEWER
 ```
 
 On 18 December 2026 the 13 composition cases passed, including moved F,
@@ -296,7 +301,7 @@ the selected records, not handles, rasterized glyphs or binary file bytes.
   same scales rotated 32°, and (−1.8, 0.65) rotated 32°. B and C also exercise
   separate text mirror flags. D to F have explicit 0.12 rad text rotation.
   F is locked. The independent outer and embedded NOTE origins differ.
-- The [existing gallery](../../ifccad/attributes.ifcx) covers another reflected
+- The [existing gallery](../../../examples/ifccad/attributes.ifcx) covers another reflected
   rotation with unequal scales, nested ownership, Paper, fields, empty MText,
   flags, a renamed tag, a constant and annotation contexts.
 - Per format, all 44 active values (including 14 with embedded MText) and
@@ -323,10 +328,10 @@ writes a new comparison report. Use the shared build runner for the local
 exchange batch where required.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/exchange.py --viewer VIEWER NEW_FOLDER
-python -B examples/experiments/ifcx-blocks/check_exchange.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT --report NEW_FOLDER/comparison.json
-python -B examples/experiments/ifcx-blocks/instance.py project examples/ifccad/attributes.ifcx local.ifcx --viewer VIEWER
-python -B examples/experiments/ifcx-blocks/instance.py restore local.ifcx native.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/exchange.py --viewer VIEWER NEW_FOLDER
+python -B legacy/experiments/ifcx-blocks/check_exchange.py NEW_FOLDER --viewer VIEWER --ifc5 IFC5_CHECKOUT --report NEW_FOLDER/comparison.json
+python -B legacy/experiments/ifcx-blocks/instance.py project examples/ifccad/attributes.ifcx local.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/instance.py restore local.ifcx native.ifcx --viewer VIEWER
 ```
 
 ## Variant A · Transform on the body
@@ -407,9 +412,9 @@ strictly reads 0.15 and a local IFC5-development checkout containing
 Output paths must be new.
 
 ```sh
-python -B examples/experiments/ifcx-blocks/check.py --viewer VIEWER --ifc5 IFC5_CHECKOUT --write-examples
-python -B examples/experiments/ifcx-blocks/blocks.py project examples/ifccad/entities.ifcx catalogue.ifcx --viewer VIEWER --primitives
-python -B examples/experiments/ifcx-blocks/blocks.py restore catalogue.ifcx restored.ifcx --viewer VIEWER
+python -B legacy/experiments/ifcx-blocks/check.py --viewer VIEWER --ifc5 IFC5_CHECKOUT --write-examples
+python -B legacy/experiments/ifcx-blocks/blocks.py project examples/ifccad/entities.ifcx catalogue.ifcx --viewer VIEWER --primitives
+python -B legacy/experiments/ifcx-blocks/blocks.py restore catalogue.ifcx restored.ifcx --viewer VIEWER
 ```
 
 [check.py](check.py) reads pinned source files with git show, removes the

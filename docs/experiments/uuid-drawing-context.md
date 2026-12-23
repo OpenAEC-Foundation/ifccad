@@ -1,6 +1,6 @@
-# Rust UUID and ordering experiment
+# Opt-in Rust API for UUID drawings and draw order
 
-The Rust adapter now includes [variant F](../../examples/experiments/ifcx-blocks/README.md)
+The Rust adapter now includes [variant F](../../legacy/experiments/ifcx-blocks/README.md)
 in experimental JSON and compact snapshots. Use the existing native 0.15
 document as the editing and CAD exchange boundary. Its ordinary file formats
 remain unchanged.
@@ -178,9 +178,9 @@ Regenerate earlier experimental files with the new writer.
 
 ## Inherited occurrences in the separate composition test
 
-The [Python fixture](../../examples/experiments/ifcx-blocks/check_slots.py)
+The [Python fixture](../../legacy/experiments/ifcx-blocks/check_slots.py)
 also assigns keys to previously named roles such as embedded MText. It rewrites
-override paths before changing the children. The [composer test](../../examples/experiments/ifcx-blocks/compose_slots.ts)
+override paths before changing the children. The [composer test](../../legacy/experiments/ifcx-blocks/compose_slots.ts)
 uses the pinned buildingSMART implementation from the variant F check.
 
 An instance inherits the same keys as its definition. A local change to
@@ -199,7 +199,7 @@ The single-owner constraint above applies to the native CAD projection.
 It does not prevent repeated inherited appearances of a definition member.
 
 ```sh
-python examples/experiments/ifcx-blocks/check_slots.py out-slots --ifc5 /path/to/IFC5-development
+python legacy/experiments/ifcx-blocks/check_slots.py out-slots --ifc5 /path/to/IFC5-development
 ```
 
 ## Block inheritance and attribute overrides
