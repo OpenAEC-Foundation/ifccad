@@ -4,6 +4,9 @@ use ifccad::{
 };
 use serde_json::{json, Value};
 
+#[path = "support/experimental_content.rs"]
+mod content;
+
 const NESTED: &[u8] = include_bytes!("fixtures/ifccad/hello-nested-blocks.ifcx");
 const GALLERY: &[u8] = include_bytes!("../examples/ifccad/attributes.ifcx");
 const DRAW: &str = "ifccad::drawOrder";

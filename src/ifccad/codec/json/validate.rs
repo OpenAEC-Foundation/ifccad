@@ -1121,6 +1121,7 @@ fn project_inner(raw: &Value) -> Result<IfccadDocument, IfccadReport> {
         _ => return Err(problem("preservation requires allocation watermark")),
     };
     let mut document = IfccadDocument {
+        ifcx: Default::default(),
         instance_clip_frame: drawing.instance_clip_frame,
         table_data_links,
         data_tables,

@@ -1,6 +1,8 @@
 use super::*;
 use crate::plot_kernel::{LayoutOutputSettings, PlotStyleMode};
 record!(IfccadDocument;
+// No field in mapping 15. The standalone writer rejects additional IFCX.
+session(ifcx);
 0 => header: IfccadHeader = None,
 1 => drawing_id: u64 = None,
 2 => id_counters: IfccadIdCounters = None,

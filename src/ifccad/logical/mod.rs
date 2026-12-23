@@ -8,6 +8,8 @@ pub use crate::geometry_kernel::{
     PolylineVertexWidthOverride as IfccadPolylineVertexWidthOverride,
 };
 mod allocation;
+mod ifcx_content;
+pub use ifcx_content::{IfcxContent, IfcxNode};
 mod annotation;
 mod annotation_policy;
 pub use annotation_policy::*;
