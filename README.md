@@ -222,6 +222,15 @@ See the [IFCCAD lifecycle and API conventions](docs/experiments/ifccad-document-
 
 ## Verification
 
+[IFCCAD CI](.github/workflows/ifccad.yml) checks the native `ifccad` package
+on pull requests into `main` and pushes to `main`. It audits the workspace
+and tests the core with its default features and optional Zstd support.
+The [Explorer workflow](.github/workflows/format-explorer.yml) runs manually.
+See the [deployment rules](docs/releases.md#staging-a-native-contract-before-explorer)
+before starting it on `main`.
+
+For local verification of the full workspace, run the following commands.
+
 ```text
 python scripts/check_active_workspace.py
 cargo fmt --all -- --check

@@ -146,7 +146,7 @@ This applies the main/save/worker/plugin dependency overrides and frozen
 glyphs in the WebGL renderer's packed-wire fallback, including the catalogue's
 Text and MText samples. Build the main and parser-worker bundles, complete the
 LICENSE/supporters assets, then record/verify the bundle with the same script's
-`--record-build` / `--verify-build` options. CI performs these steps explicitly.
+`--record-build` / `--verify-build` options. The manual Explorer workflow performs these steps explicitly.
 The cache key includes dependency, lock and build configuration; changing only
 attribution JSON cannot qualify old binaries. The actual asset hashes and resolved
 reader identities are retained in `IFCCAD-BUILD.json`. Explorer's WASM is a separate
@@ -163,16 +163,18 @@ npm --prefix format-explorer start
 ```
 
 The processor uses the repository's Rust 1.98.0 pin and wasm-pack 0.15.0. Its
-command-local `RUSTFLAGS` selects `--cfg getrandom_backend="wasm_js"`, as in CI.
+command-local `RUSTFLAGS` selects `--cfg getrandom_backend="wasm_js"`, as in the Explorer workflow.
 The host uses Rust 1.100.1, Trunk 0.22.1 and the wasm-bindgen version from its own
 frozen lock; it is a separate build context. On Windows, resolve the worker
 shell's Python command before a long build: a WindowsApps `python3` Store alias
 can pass command discovery and then fail the final CSP step. Select a real Python
 in that command's environment; global alias changes are unnecessary.
 
-The existing pull-request workflow produces processor, host and complete Explorer
-artefacts without deploying. With the required repository authorization, an early
-concept PR can supply these for local runtime qualification. Upstream Studio's
+Pull requests into `main` and pushes to `main` run [native checks](../.github/workflows/ifccad.yml).
+For processor, host and complete Explorer artifacts, manually run the
+[Explorer workflow](../.github/workflows/format-explorer.yml) on a compatible
+branch other than `main`. A successful compatible run on `main` deploys the site.
+Upstream Studio's
 `web-check.yml` only type-checks app/worker WASM; its Pages workflow publishes a
 website and is not an artifact-only test route. Compare source, lock, patch,
 toolchain, target, features and profile before reusing a cache or artifact. An
@@ -188,8 +190,7 @@ The workflow builds Studio independently at the pin and public URL.
 Before completing Rust changes, run the repository full gate in AGENTS.md.
 Frontend, WASM and packaged checks remain additional requirements. A development
 server or startup smoke is not a completed migration or visual-fidelity claim.
-Pushing main starts CI. Production deployment runs from compatible main through
-manual workflow dispatch. A native release follows its own workflow.
+A native release follows its own workflow.
 
 ## Optional feedback
 

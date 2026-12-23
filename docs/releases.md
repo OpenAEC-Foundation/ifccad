@@ -127,13 +127,22 @@ ship in one native alpha. Record them and the changes from the last published
 contract in its release notes. Publication and Explorer deployment retain their
 separate authorization and verification steps.
 
-CI always checks the native core. When the Explorer pins declare a different
-profile or CBOR revision, CI defers the Explorer and embedded Studio builds.
-Update both sets of pins together after the downstream changes are available.
-Once compatible, CI checks the full workspace and builds and smoke-tests
-Explorer again. Deploy a verified Explorer build by manually running the
-workflow on `main`. A push to `main` leaves the production site on the
-previously deployed build.
+[IFCCAD CI](../.github/workflows/ifccad.yml) runs on pull requests into
+`main` and pushes to `main`. It checks workspace boundaries, native formatting,
+Clippy, the `ifccad` tests and optional Zstd support. This result covers the
+core package. Viewer, browser and Studio integration require separate verification.
+
+The [Explorer workflow](../.github/workflows/format-explorer.yml) runs only
+by manual dispatch. For an integration check, select a branch other than
+`main`. With compatible pins it checks the full workspace, builds the browser
+processor, embedded Studio and website, and runs the smoke tests. Different
+profile or CBOR revisions and local development pins defer the Explorer build.
+Matching identifiers alone cannot guarantee Rust API compatibility.
+Update the downstream pins together when the changes are available.
+
+**A successful compatible manual run on `main` deploys the Explorer.**
+Use it only for an authorized deployment. Ordinary pushes leave the production
+site on the previously deployed build.
 
 Readers may reject unsupported identifiers; no fallback reader or migration is
 required. A software/API fix alone advances only the software number. A new

@@ -1,19 +1,14 @@
-name: CAD Format Explorer CI and deployment
+name: IFCCAD Explorer manual verification and deployment
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # PR updates replace their own checks without interrupting a main deployment.
-  group: ${{ github.event_name == 'pull_request' && format('format-explorer-pr-{0}', github.event.pull_request.number) || 'format-explorer-production' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: format-explorer-production
+  cancel-in-progress: false
 
 jobs:
   compatibility:
