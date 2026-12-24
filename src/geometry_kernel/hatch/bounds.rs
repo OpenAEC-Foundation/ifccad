@@ -8,7 +8,7 @@ use crate::geometry_kernel::{
     Bounds3d, CoordinateFrame3, Point3,
 };
 use num_rational::BigRational as Q;
-use num_traits::{Signed, Zero};
+use num_traits::{Signed, ToPrimitive, Zero};
 use std::cmp::Ordering;
 
 /// Certified coordinate projections of stored contours; no filled-area evaluation.
@@ -124,9 +124,16 @@ fn algebraic(center: &Q, square: &Q, positive: bool) -> Option<(f64, f64)> {
             (&d * &d).cmp(square).reverse()
         }
     };
-    if compare(-f64::MAX) == Ordering::Greater || compare(f64::MAX) == Ordering::Less {
-        return None;
-    }
+    let near = |v: &Q| v.to_f64().unwrap_or(f64::NAN);
+    let root = near(square).sqrt();
+    let estimate = near(center) + if positive { root } else { -root };
+    search(compare, estimate)
+}
+/// The number `compare` calls equal, or the two neighbours it lies between.
+/// The numbers next to `estimate` are tried first, then ever farther ones, so
+/// a poor estimate costs time and never changes the answer.
+fn search(compare: impl Fn(f64) -> Ordering, estimate: f64) -> Option<(f64, f64)> {
+    // The place of a number among all others, from the lowest up.
     let key = |v: f64| {
         let b = v.to_bits();
         if b >> 63 != 0 {
@@ -136,24 +143,28 @@ fn algebraic(center: &Q, square: &Q, positive: bool) -> Option<(f64, f64)> {
         }
     };
     let value = |k: u64| f64::from_bits(if k >> 63 != 0 { k ^ (1_u64 << 63) } else { !k });
-    let mut lo = key(-f64::MAX);
-    let mut hi = key(f64::MAX);
-    while hi - lo > 1 {
-        let mid = lo + (hi - lo) / 2;
-        match compare(value(mid)) {
-            Ordering::Equal => return Some((value(mid), value(mid))),
-            Ordering::Less => lo = mid,
-            Ordering::Greater => hi = mid,
+    let (first, last) = (key(-f64::MAX), key(f64::MAX));
+    let found = |v: f64| if v == 0.0 { (-0.0, -0.0) } else { (v, v) };
+    let estimate = if estimate.is_nan() { -0.0 } else { estimate };
+    let mut at = key(estimate.clamp(-f64::MAX, f64::MAX));
+    let (mut below, mut above) = (None, None);
+    let mut step = 1_u64;
+    loop {
+        match compare(value(at)) {
+            Ordering::Equal => return Some(found(value(at))),
+            Ordering::Less => below = Some(at),
+            Ordering::Greater => above = Some(at),
         }
-    }
-    let a = value(lo);
-    let b = value(hi);
-    if compare(a) == Ordering::Equal {
-        Some((a, a))
-    } else if compare(b) == Ordering::Equal {
-        Some((b, b))
-    } else {
-        Some((a, b))
+        at = match (below, above) {
+            (Some(lo), Some(hi)) if hi - lo == 1 => return Some((value(lo), value(hi))),
+            (Some(lo), Some(hi)) => lo + (hi - lo) / 2,
+            (Some(lo), None) if lo == last => return None,
+            (Some(lo), None) => lo.saturating_add(step).min(last),
+            (None, Some(hi)) if hi == first => return None,
+            (None, Some(hi)) => hi.saturating_sub(step).max(first),
+            (None, None) => unreachable!("one side is known after a comparison"),
+        };
+        step = step.saturating_mul(16);
     }
 }
 pub(super) fn sqrt_bracket(square: &Q) -> Option<(f64, f64)> {
@@ -280,4 +291,41 @@ pub(super) fn local_bounds(boundary: &HatchBoundary2, index: usize) -> Result<[f
     let lo = b.min().components();
     let hi = b.max().components();
     Ok([lo[0], lo[1], hi[0], hi[1]])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Halve the range of all numbers, whatever the estimate is.
+    fn among_all(compare: impl Fn(f64) -> Ordering) -> Option<(f64, f64)> {
+        search(compare, -0.0)
+    }
+
+    #[test]
+    fn an_estimate_never_changes_the_answer() {
+        let roots = [0.0, 5e-324, 1.0, 1.0 + f64::EPSILON, 0.1, 1e300, f64::MAX];
+        let estimates = [
+            f64::NAN,
+            f64::INFINITY,
+            -f64::MAX,
+            -1.0,
+            -0.0,
+            0.0,
+            0.1,
+            7e299,
+        ];
+        for root in roots.into_iter().flat_map(|root| [root, -root]) {
+            let between = exact(root) + Q::new(1.into(), 3.into()) * exact(root);
+            for target in [exact(root), between] {
+                let compare = |v: f64| exact(v).cmp(&target);
+                let expected = among_all(compare).map(|(a, b)| (a.to_bits(), b.to_bits()));
+                for estimate in estimates.into_iter().chain([root]) {
+                    let found = search(compare, estimate);
+                    let found = found.map(|(a, b)| (a.to_bits(), b.to_bits()));
+                    assert_eq!(found, expected, "{root} from {estimate}");
+                }
+            }
+        }
+    }
 }
