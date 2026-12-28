@@ -1,5 +1,6 @@
 OpenAEC visual identity
-openaec-symbol.svg is an unmodified copy of the OpenAEC Foundation symbol:
+openaec-symbol.svg and openaec-symbol-on-dark.svg are the OpenAEC Foundation symbol
+(December 2026), for light and dark themes:
 https://github.com/OpenAEC-Foundation/OpenAEC-style-book
 Copyright OpenAEC Foundation; CC BY-SA 4.0. See OpenAEC-LICENSE.txt.
 

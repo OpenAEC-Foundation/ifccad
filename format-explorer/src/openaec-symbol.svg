@@ -1,23 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170" width="140" height="170">
-  <title>OpenAEC Foundation — Symbol (transparent background)</title>
-  <!-- No background — for placement on any surface -->
-  <g transform="translate(70,82)">
-    <polygon points="-65,-23 0,15 0,82 -65,45" fill="#D97706" fill-opacity="0.30" stroke="#D97706" stroke-width="2.8" stroke-linejoin="round"/>
-    <polygon points="0,-58 65,-23 0,15 -65,-23" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-width="2.8" stroke-linejoin="round"/>
-    <line x1="65" y1="-23" x2="65" y2="45" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>
-    <line x1="0" y1="82" x2="65" y2="45" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>
-    <line x1="-65" y1="45" x2="0" y2="82" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>
-    <polygon points="65,-23 0,15 0,35 65,0" fill="#D97706" fill-opacity="0.12" stroke="none"/>
-    <line x1="0" y1="15" x2="0" y2="35" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>
-    <line x1="0" y1="35" x2="65" y2="0" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
-    <line x1="0" y1="35" x2="-30" y2="52" stroke="#F59E0B" stroke-width="1.2" opacity="0.35"/>
-    <line x1="65" y1="0" x2="35" y2="17" stroke="#F59E0B" stroke-width="1.2" opacity="0.35"/>
-    <line x1="-30" y1="52" x2="35" y2="17" stroke="#F59E0B" stroke-width="1.2" opacity="0.25"/>
-    <polygon points="-45,-4 -35,-10 -35,-3 -45,3" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
-    <polygon points="-30,-12 -20,-18 -20,-11 -30,-5" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
-    <polygon points="-45,14 -35,8 -35,15 -45,21" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
-    <polygon points="-30,6 -20,0 -20,7 -30,13" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
-    <polygon points="-45,32 -35,26 -35,33 -45,39" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
-    <polygon points="-30,24 -20,18 -20,25 -30,31" fill="none" stroke="#D97706" stroke-width="1.3" opacity="0.7"/>
+  <title>OpenAEC Foundation — Symbol (transparent, for light backgrounds)</title>
+  <g transform="translate(70.000 85.000) scale(0.79909)">
+    <path fill="#F28C0A" d="M0.00 -100.00L86.60 -50.00L0.00 0.00L-86.60 -50.00Z"/><path fill="#1C1917" d="M-86.60 -45.84L-1.66 3.20L-1.66 99.04L-86.60 50.00Z"/><path fill="#D97706" fill-rule="evenodd" d="M1.66 3.20L86.60 -45.84L86.60 50.00L1.66 99.04ZM12.92 8.74L75.34 -27.30L75.34 46.75L12.92 82.79Z"/><clipPath id="stl"><path d="M12.92 8.74L75.34 -27.30L75.34 46.75L12.92 82.79Z"/></clipPath><g clip-path="url(#stl)"><path fill="#7A3B08" d="M75.34 46.75L75.34 -83.50L-63.22 -163.50L-63.22 -33.25Z"/><path fill="#FFCF87" d="M75.34 46.75L12.92 82.79L-125.64 2.79L-63.22 -33.25Z"/></g><path fill="#FFC15C" d="M-67.55 -12.00L-50.23 -2.00L-50.23 19.00L-67.55 9.00Z"/><path fill="#FFC15C" d="M-67.55 18.00L-50.23 28.00L-50.23 49.00L-67.55 39.00Z"/><path fill="#FFC15C" d="M-38.97 4.50L-21.65 14.50L-21.65 35.50L-38.97 25.50Z"/><path fill="#FFC15C" d="M-38.97 34.50L-21.65 44.50L-21.65 65.50L-38.97 55.50Z"/>
   </g>
 </svg>

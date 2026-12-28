@@ -484,3 +484,5 @@ button.graph-node:hover { background: var(--theme-highlight); }
   white-space: nowrap;
 }
 .graph-empty { text-align: center; }
+/* The OpenAEC symbol has its own version for the dark theme. */
+:root[data-theme=dark] .titlebar>img{content:url(openaec-symbol-on-dark.svg)}
