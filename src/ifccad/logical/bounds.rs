@@ -714,6 +714,23 @@ impl<'a> Evaluation<'a> {
                 }
                 result
             }
+            IfccadEntityKind::Mesh(mesh) => {
+                let bounds = mesh.bounds();
+                Extents {
+                    all: bounds,
+                    proven: bounds,
+                    ..Default::default()
+                }
+            }
+            IfccadEntityKind::Image(image) => {
+                let bounds = image.bounds();
+                Extents {
+                    all: bounds,
+                    proven: bounds,
+                    unavailable: bounds.is_none(),
+                    ..Default::default()
+                }
+            }
             IfccadEntityKind::Xref(_)
             | IfccadEntityKind::Leader(_)
             | IfccadEntityKind::MultiLeader(_)

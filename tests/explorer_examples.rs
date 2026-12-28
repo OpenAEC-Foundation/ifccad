@@ -205,6 +205,8 @@ fn catalogue_family(kind: &ifccad::IfccadEntityKind) -> Option<&'static str> {
         Circle { .. } => "circle",
         BlockInstance { .. } => "blockInstance",
         AttributeDefinition(_) => "attributeDefinition",
+        Mesh(_) => "mesh",
+        Image(_) => "image",
     })
 }
 

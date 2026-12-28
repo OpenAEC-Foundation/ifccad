@@ -1,5 +1,5 @@
 {
-  "mappingRevision": 15,
+  "mappingRevision": 16,
   "cases": [
     {
       "file": "valid/empty.ifccad.cbor",
@@ -952,6 +952,51 @@
       "valid": false,
       "diagnostic": "invalid/published-revision-13.ifccad.cbor.diag",
       "errorClass": "UnsupportedRevision"
+    },
+    {
+      "file": "valid/mesh.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/mesh.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/mesh-missing-vertex.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/mesh-missing-vertex.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
+    },
+    {
+      "file": "invalid/mesh-unknown-field.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/mesh-unknown-field.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "valid/image.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/image.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/image-null-clip.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/image-null-clip.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "valid/ifcx-content.ifccad.cbor",
+      "valid": true,
+      "diagnostic": "valid/ifcx-content.ifccad.cbor.diag"
+    },
+    {
+      "file": "invalid/ifcx-content-duplicate-member.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/ifcx-content-duplicate-member.ifccad.cbor.diag",
+      "errorClass": "Malformed"
+    },
+    {
+      "file": "invalid/ifcx-content-cad-attribute.ifccad.cbor",
+      "valid": false,
+      "diagnostic": "invalid/ifcx-content-cad-attribute.ifccad.cbor.diag",
+      "errorClass": "InvalidDocument"
     }
   ]
 }

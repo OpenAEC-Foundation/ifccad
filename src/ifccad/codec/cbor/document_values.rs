@@ -1,8 +1,6 @@
 use super::*;
 use crate::plot_kernel::{LayoutOutputSettings, PlotStyleMode};
 record!(IfccadDocument;
-// No field in mapping 15. The standalone writer rejects additional IFCX.
-session(ifcx);
 0 => header: IfccadHeader = None,
 1 => drawing_id: u64 = None,
 2 => id_counters: IfccadIdCounters = None,
@@ -35,6 +33,7 @@ session(ifcx);
 30 => instance_clip_frame: IfccadClipFrameMode = Some(IfccadClipFrameMode::DisplayOnly),
 31 => ifc_views: Vec<IfccadIfcView> = Some(Vec::new()),
 32 => ifc_xref_definitions: Vec<IfccadIfcXrefDefinition> = Some(Vec::new()),
+33 => ifcx: IfcxContent = Some(Default::default()),
 );
 record!(IfccadPlotStyles;
 2 => layout_sources: std::collections::BTreeMap<u64, IfccadExternalSourceId> = Some(Default::default()),
@@ -116,3 +115,18 @@ record!(IfccadPaperLayout;
 7 => entities: Vec<IfccadEntity> = None,
 8 => annotation_state:Option<IfccadLayoutAnnotationState>=Some(None),
 );
+
+impl CborValue for IfcxContent {
+    fn encode(&self, w: &mut CborWriter) -> Result<(), IfccadCborEncodeError> {
+        w.str(&serde_json::to_string(self).expect("IFCX content is JSON"))
+    }
+    fn decode(r: &mut CborReader<'_>) -> Result<Self, IfccadCborReadError> {
+        let text = String::decode(r)?;
+        let content = crate::ifccad::source::parse_unique(text.as_bytes());
+        let content = content.map_err(|report| r.error(report))?;
+        serde_json::from_value(content).map_err(|error| r.error(error))
+    }
+    fn exact(&self, other: &Self) -> bool {
+        self == other
+    }
+}

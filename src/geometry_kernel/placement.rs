@@ -1,8 +1,7 @@
-use super::numeric::{exact, round_down, round_nearest, round_up, Interval};
+use super::numeric::{dot_is_near, exact, round_down, round_nearest, round_up, Interval};
 use super::values::{Bounds3d, CoordinateAxis, Point3, Vector3};
 use crate::geometry_kernel::Point2;
 use num_rational::BigRational;
-use num_traits::Signed;
 use thiserror::Error;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,6 +46,8 @@ pub(crate) struct CoordinateFrameComponents {
     pub y: Vector3,
 }
 
+const TOLERANCE: f64 = 1e-12;
+
 impl CoordinateFrameComponents {
     pub(crate) fn validate(self) -> Result<(), CoordinateFrameError> {
         for (field, values) in [
@@ -60,19 +61,12 @@ impl CoordinateFrameComponents {
                 }
             }
         }
-        if self == CoordinateFrame3::default().components() {
-            return Ok(());
-        }
-        let tolerance = exact(f64::from_bits(0x3d719799812dea11));
-        let dot = |a: [f64; 3], b: [f64; 3]| -> BigRational {
-            a.into_iter().zip(b).map(|(a, b)| exact(a) * exact(b)).sum()
-        };
         for (axis, vector) in [(PlaneAxis::X, self.x), (PlaneAxis::Y, self.y)] {
-            if (dot(vector.components(), vector.components()) - exact(1.0)).abs() > tolerance {
+            if !dot_is_near(vector.components(), vector.components(), 1.0, TOLERANCE) {
                 return Err(CoordinateFrameError::AxisLengthOutsideTolerance { axis });
             }
         }
-        if dot(self.x.components(), self.y.components()).abs() > tolerance {
+        if !dot_is_near(self.x.components(), self.y.components(), 0.0, TOLERANCE) {
             return Err(CoordinateFrameError::AxesNotPerpendicular);
         }
         Ok(())
@@ -303,6 +297,7 @@ impl CoordinateFrame3 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use num_traits::Signed;
 
     #[test]
     fn spatial_points_keep_the_exact_stored_axis_cross_product() {

@@ -30,7 +30,7 @@ pub fn encode_ifccad_cbor_document(
 pub(super) fn encode_checked_buffer(
     document: &IfccadDocument,
 ) -> Result<crate::ifccad::codec::cbor::EncodedCborBuffer, IfccadCborEncodeError> {
-    require_cad_only(document).map_err(IfccadCborEncodeError::InvalidDocument)?;
+    require_native_content(document).map_err(IfccadCborEncodeError::InvalidDocument)?;
     validate_ifccad_document(document).map_err(IfccadCborEncodeError::InvalidDocument)?;
     let output = crate::ifccad::codec::cbor::encode_bytes(document)?;
     verify_readback(&output.bytes, output.readback_limits, document)?;

@@ -1,6 +1,8 @@
 use ifccad::{
     experimental::{CompactCompression, EntityReplacement, Error, Uuid, UuidContext},
-    load_ifccad_bytes, IfccadCompositionPolicy, IfccadDocument, IfccadReadOptions,
+    load_ifccad_bytes, IfccadCompositionPolicy, IfccadDocument, IfccadEntityKind,
+    IfccadExternalSource, IfccadExternalSourceContent, IfccadExternalSourceLocation, IfccadImage,
+    IfccadMesh, IfccadReadOptions,
 };
 use serde_json::{json, Value};
 
@@ -300,6 +302,7 @@ fn replacing_a_member_preserves_its_address_only_on_explicit_request() {
 #[test]
 fn moving_an_entity_changes_only_its_membership() {
     let mut doc = native(include_bytes!("fixtures/ifccad/hello-paper-layouts.ifcx"));
+    doc.ifcx = Default::default();
     let (mut ids, _) = experiment(&doc);
     let moved = doc.model.entities.remove(0);
     let id = moved.id();
@@ -804,3 +807,93 @@ mod presentation;
 
 #[path = "support/experimental_week.rs"]
 mod week;
+
+/// Content of an ordinary file names CAD objects by their native path. A first
+/// save with UUIDs refuses it instead of leaving it behind at the old path.
+#[test]
+fn content_at_native_paths_is_refused_by_the_first_save_with_uuids() {
+    let source: Value = serde_json::from_slice(NESTED).unwrap();
+    let saves = |added: Value| {
+        let mut file = source.clone();
+        file["data"].as_array_mut().unwrap().push(added);
+        let doc = native(&serde_json::to_vec(&file).unwrap());
+        assert!(!doc.ifcx.is_empty());
+        UuidContext::default().encode(&doc).is_ok()
+    };
+    assert!(saves(
+        json!({"path": "road", "attributes": {"other::name": "A1"}})
+    ));
+    assert!(!saves(
+        json!({"path": "/cad/d1/e1", "attributes": {"other::name": "A1"}})
+    ));
+    assert!(!saves(
+        json!({"path": "road", "children": {"axis": "/cad/d1/e1"}})
+    ));
+}
+
+#[test]
+fn meshes_and_images_return_from_json_and_compact_saves() {
+    let mut doc = native(NESTED);
+    let source_id = doc.id_counters.allocate_external_source_id().unwrap();
+    doc.external_sources.push(IfccadExternalSource {
+        id: source_id,
+        name: "aerial".into(),
+        location: IfccadExternalSourceLocation::UriReference {
+            uri: "aerial.png".into(),
+        },
+        cad_path_spelling: None,
+        source: IfccadExternalSourceContent::Image {},
+    });
+    let kinds = [
+        IfccadEntityKind::Mesh(Box::new(IfccadMesh {
+            vertices: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.5]],
+            faces: vec![vec![0, 1, 2]],
+            subdivision_level: 1,
+            creases: Vec::new(),
+        })),
+        IfccadEntityKind::Image(Box::new(IfccadImage {
+            source_id,
+            origin: [10.0, 20.0, 0.0],
+            pixel_x: [0.25, 0.0, 0.0],
+            pixel_y: [0.0, 0.25, 0.0],
+            size: [640.0, 480.0],
+            clip: None,
+            brightness: 60,
+            contrast: IfccadImage::DEFAULT_CONTRAST,
+            fade: 10,
+            shown: true,
+            shown_unaligned: true,
+            transparent: false,
+        })),
+    ];
+    for kind in kinds {
+        let mut entity = doc.model.entities[0].clone();
+        let native = entity.as_native_mut().unwrap();
+        native.id = doc.id_counters.allocate_entity_id().unwrap();
+        native.kind = kind;
+        doc.model.entities.push(entity);
+    }
+    for compression in [None, Some(CompactCompression::None)] {
+        let mut context = UuidContext::default();
+        let bytes = match compression {
+            Some(mode) => context.encode_compact(&doc, mode).unwrap(),
+            None => context.encode(&doc).unwrap(),
+        };
+        let (_, reopened) = UuidContext::load(&bytes, Default::default()).unwrap();
+        let [.., mesh, image] = reopened.model.entities.as_slice() else {
+            panic!("the last two entities are gone");
+        };
+        let [.., old_mesh, old_image] = doc.model.entities.as_slice() else {
+            unreachable!()
+        };
+        let kind = |e: &ifccad::IfccadEntity| e.as_native().unwrap().kind.clone();
+        assert_eq!(kind(mesh), kind(old_mesh));
+        let IfccadEntityKind::Image(mut image) = kind(image) else {
+            panic!("the image became another kind");
+        };
+        // Opening gives every resource a new number.
+        assert_eq!(image.source_id, reopened.external_sources[0].id);
+        image.source_id = source_id;
+        assert_eq!(IfccadEntityKind::Image(image), kind(old_image));
+    }
+}

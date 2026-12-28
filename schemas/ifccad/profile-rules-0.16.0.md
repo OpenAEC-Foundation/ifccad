@@ -1,4 +1,4 @@
-# IFCCAD supplemental profile rules 0.15.0
+# IFCCAD supplemental profile rules 0.16.0
 
 ## IFC sources, recipes and drawing references
 
@@ -114,9 +114,9 @@ assignments have no name. The layer default is `Normal` and the object default
 is `ByLayer`. The external file's availability and contents are checked when
 the host resolves the resource for plotting.
 
-This is a normative companion to the [experimental contract](experimental-contract-0.15.0.md),
-the ordinary [IFCX declarations](ifccad-profile-0.15.0.ifcx), and the
-[local-value supplement](supplemental-values-0.15.0.schema.json). All apply after
+This is a normative companion to the [experimental contract](experimental-contract-0.16.0.md),
+the ordinary [IFCX declarations](ifccad-profile-0.16.0.ifcx), and the
+[local-value supplement](supplemental-values-0.16.0.schema.json). All apply after
 fragment composition. It is not an IFCX schema extension or an independent drawing format.
 The existing `urn:example:ifccad:0.14.0` import remains the only drawing import needed
 by the bundled offline reader. Full IFCCAD validation includes local values,
@@ -212,6 +212,8 @@ not suffix-only references. Foreign namespaces remain outside this catalog.
 | `ifccad::geom::ellipseArc` | placed partial ellipse; GEOMETRY | `geometryEllipseArcExtras` |
 | `ifccad::geom::planarPolyline` | placed XY/outgoing bulges; GEOMETRY, PATTERN | `geometryPlanarExtras` |
 | `ifccad::geom::spatialPolyline` | direct XYZ; GEOMETRY, PATTERN | `geometrySpatialExtras` |
+| `ifccad::geom::mesh` | direct XYZ faces; MESH | `geometryMesh` |
+| `ifccad::image` | drawable with an external image source; IMAGE, EXTERNAL | `image` |
 | `ifccad::hatch` | placed Hatch drawable; HATCH, GEOMETRY, OWN, BOUNDS | `hatchExtras` |
 | `ifccad::viewport` | Paper drawable; VIEWPORT | `viewportExtras` |
 | `ifccad::textStyle` | drawing definition; ID, TEXT | `textStyle` |
@@ -231,11 +233,12 @@ not suffix-only references. Foreign namespaces remain outside this catalog.
 
 | ID | Requirement and algorithm | Phase / gap | Positive and negative evidence |
 |---|---|---|---|
-| IFCCAD-WIRE-001 | Header/envelope MUST use `ifcx_alpha`, the experimental profile `0.14.0`, nonempty header identity/dataVersion/author/timestamp, one drawing, and the bundled import or exactly matching inline declarations. Changed or incomplete historical inline definitions MUST be rejected; only the current module is accepted. | C/G/D; G5 | [native](../../tests/ifccad_native.rs), [preservation](../../tests/ifccad_preservation.rs) |
+| IFCCAD-WIRE-001 | Header/envelope MUST use `ifcx_alpha`, the experimental profile `0.16.0`, nonempty header identity/dataVersion/author/timestamp, one drawing, and the bundled import or exactly matching inline declarations. Changed or incomplete historical inline definitions MUST be rejected; only the current module is accepted. | C/G/D; G5 | [native](../../tests/ifccad_native.rs), [preservation](../../tests/ifccad_preservation.rs) |
 | IFCCAD-WIRE-002 | Duplicate keys within one JSON object MUST fail. Same-path fragments merge children/inherits/attributes by key in file order; repeated values replace whole values, not nested arrays/overrides. Null inheritance removes its key; child/attribute null remains a marker. RejectConflicts MUST reject differing repeated values, including foreign nodes. | C; G3 | [composer](../../src/ifccad/source/composition.rs), [text wire](../../tests/ifccad_text_wire.rs) |
 | IFCCAD-WIRE-003 | CAD validation MUST run on the composed graph, retaining exact immutable original bytes and foreign context. Foreign children confer no CAD ownership. No supplement may validate all foreign objects or interpret provider bytes as CAD fields. | C/V/G; G3/G8 | [profile rules tests](../../tests/ifccad_profile_rules.rs), [native](../../tests/ifccad_native.rs) |
 | IFCCAD-WIRE-004 | Closed native value objects MUST reject unknown members and forbidden nulls as specified in the contract and local variant definitions. Unsupported CAD namespaces/payloads MUST fail at their existing role boundaries. No legacy unknown-field or null acceptance exception is provided. | V/G; G7 | [geometry](../../tests/ifccad_geometry.rs), [text codec](../../tests/ifccad_text_codec.rs), [workspace](../../tests/ifccad_workspace_state.rs) |
 | IFCCAD-WIRE-005 | Fresh encoded output MUST load through the production reader and retain typed CAD meaning; a semantic mismatch is an explicit integrity failure, retaining its cause. | G/D; P | [encoder tests](../../src/ifccad/encode.rs) |
+| IFCCAD-WIRE-006 | Composed content outside the CAD profile MUST survive reading and writing: extra header members, imports, schemas, foreign nodes, and foreign attributes, inherits and children on CAD nodes. It MUST NOT carry `ifccad::` information, the profile import or the profile's own header members. Unknown node members MUST fail. | G/D | [content cases](../../conformance/next/surfaces.py) |
 
 ## IFCCAD-ID
 
@@ -734,3 +737,28 @@ Do not apply a second complement, normalize the points, or fetch a source to inv
 a replacement ring. Native bounds remain conservative, including unavailable
 external drawings. Drawing `instanceClipFrame` defaults to `displayOnly`.
 See [instance clip contract](../../docs/instance-clips.md) and the active supplements.
+
+## Meshes (IFCCAD-MESH-001)
+
+A mesh stores finite XYZ `vertices` in its owner's coordinates and `faces`. Each
+face lists at least three vertex indices around its boundary; every index MUST
+exist. Faces need not be flat, convex or connected, and vertices may be unused.
+`subdivisionLevel` is the number of Catmull-Clark steps a viewer applies. A crease
+names an edge by two different existing vertices. `sharpness` is the finite
+nonnegative number of steps for which the edge stays sharp; without it the edge
+always does. The bounds of the vertices enclose the mesh at every level.
+
+## Images (IFCCAD-IMAGE-001)
+
+An image refers to a drawing-local external source with format `image`. `origin`
+is the lower left corner in the owner's coordinates, `pixelX` the step to the next
+pixel in a row and `pixelY` the step to the row above. All are finite. `size` holds
+the finite nonnegative width and height in pixels. `brightness` (50), `contrast`
+(50) and `fade` (0) are percentages. `shown` (true) tells whether the picture is
+drawn, `shownUnaligned` (true) whether it is also drawn when it is not aligned with
+the view, and `transparent` (false) whether transparent pixels show what is behind.
+
+An optional `clip` has an outline in pixels measured from the upper left, where the
+first pixel spans -0.5 to 0.5. The outline follows IFCCAD-CLIP-001. `inverted`
+(false) hides the inside instead of the outside, `enabled` (true) applies the clip.
+A missing file never makes a drawing invalid.

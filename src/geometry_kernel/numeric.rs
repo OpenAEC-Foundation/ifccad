@@ -9,6 +9,24 @@ pub(crate) fn exact(value: f64) -> BigRational {
     BigRational::from_float(value).expect("finite numeric operand")
 }
 
+/// Whether the exact `a` · `b` is no further than `tolerance` from `target`.
+///
+/// Binary64 decides wherever its rounding error cannot change the answer.
+pub(super) fn dot_is_near(a: [f64; 3], b: [f64; 3], target: f64, tolerance: f64) -> bool {
+    let products = [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
+    let distance = (products[0] + products[1] + products[2] - target).abs();
+    let size = products[0].abs() + products[1].abs() + products[2].abs() + target.abs();
+    let error = 8.0 * f64::EPSILON * size + f64::MIN_POSITIVE;
+    if distance + error < tolerance {
+        return true;
+    }
+    if distance - error > tolerance {
+        return false;
+    }
+    let dot: BigRational = a.into_iter().zip(b).map(|(a, b)| exact(a) * exact(b)).sum();
+    (dot - exact(target)).abs() <= exact(tolerance)
+}
+
 /// Bracket a non-negative rational by adjacent finite floats.
 fn positive_bracket(value: &BigRational) -> Result<(f64, f64), NumericRangeError> {
     #[cfg(test)]

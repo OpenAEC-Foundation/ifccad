@@ -1,6 +1,6 @@
 //! Preserve only additional opinions from the editable file. No import is followed.
 mod history;
-use super::{frames::OP, json, order, Error, File, Map, Value, WeekSchema, ROOT};
+use super::{bridge::Links, frames::OP, json, order, Error, File, Map, Value, WeekSchema, ROOT};
 use crate::ifccad::{source, IfccadReadOptions, IfcxContent, IfcxNode};
 use history::History;
 use std::collections::{BTreeMap, HashMap};
@@ -335,6 +335,28 @@ fn validate_schema(content: &IfcxContent, schema: &WeekSchema) -> Result<(), Err
         return Err(invalid(OP, "cannot redeclare a CAD property"));
     }
     Ok(())
+}
+
+/// Content of an ordinary file names CAD objects by their native path. Written
+/// as it is, it would no longer belong to the objects it was added to.
+pub(super) fn require_uuid_paths(content: &IfcxContent, native: &Links) -> Result<(), Error> {
+    let mut found = None;
+    let mut check = |path: &str| {
+        if native.contains_key(path) {
+            found = Some(invalid(path, "additional content uses a native CAD path"));
+        }
+    };
+    for (path, node) in &content.nodes {
+        check(path);
+        let links = node.children.values().chain(node.inherits.values());
+        links.flatten().for_each(|target| check(target));
+        for (name, value) in &node.attributes {
+            if let Some(schema) = content.schemas.get(name) {
+                references(&schema["value"], value, &mut check);
+            }
+        }
+    }
+    found.map_or(Ok(()), Err)
 }
 
 fn join(node: &mut Value, path: &str, opinion: &IfcxNode) -> Result<(), Error> {

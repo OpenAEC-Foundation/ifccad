@@ -59,9 +59,10 @@ The [pin](../../schemas/drafts/ifccad-week.ifcx) is a generated subset of
 and data, all 110 names starting with `ifccad::` and `usd::xformop` when
 refreshing it. Copy the two corresponding examples unchanged. The shared
 repository owns those definitions. Checking a schema does not add new CAD
-types to the 0.15 editing model. In particular the mesh and raster entities
-from [PR 45](https://github.com/OpenAEC-Foundation/ifccad/pull/45) are
-outside this branch's editing coverage. Unsupported drawings fail on open.
+types to the editing model. The pinned subset already declares the mesh and
+image kinds of profile 0.16.0, so both are saved and opened like other
+entities. Content of other IFCX schemas in the same file is
+[additional content](#additional-content-in-one-json-file).
 
 ## Additional content in one JSON file
 
@@ -83,9 +84,11 @@ Keep the context returned by `load` or `load_with_schema` through editing,
 and records the selected import position and source fragment history. A
 fresh context cannot reconstruct these bindings for a reopened drawing.
 For undo involving changed identities, restore the matching context too.
-The native 0.15 reader keeps foreign data in its immutable source graph
-and initializes `drawing.ifcx` to an empty value. Native JSON, CBOR and Zstd
-writers reject nonempty `drawing.ifcx` before producing a file.
+The native 0.16 reader fills the same field, and the native JSON, CBOR and
+Zstd writers write it. There the content names CAD nodes by their native
+paths, such as `/cad/d1/e1`. Those paths do not exist in a UUID file, so the
+first save with UUIDs refuses content that still names them. In the other
+direction, the native writers refuse content of a drawing opened with UUIDs.
 
 The [JSON adapter](../../src/ifccad/experimental/content.rs) requires the
 checked import exactly once and restores its position among the other imports.

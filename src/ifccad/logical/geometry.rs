@@ -136,6 +136,8 @@ impl IfccadEntityKind {
                 closed: *closed,
             },
             Self::Xref(_)
+            | Self::Mesh(_)
+            | Self::Image(_)
             | Self::BlockInstance { .. }
             | Self::Viewport(_)
             | Self::Text(_)

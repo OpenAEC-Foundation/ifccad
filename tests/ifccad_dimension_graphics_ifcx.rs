@@ -95,7 +95,10 @@ fn graphics_nodes_require_exact_ownership() {
         let mut v = base.clone();
         match change {
             0 => group(&mut v)["children"]["0"] = json!("/cad/d1/e1/graphics/p0"),
-            1 => group(&mut v)["children"]["x"] = json!("/foreign"),
+            1 => {
+                let part = group(&mut v)["children"]["0"].clone();
+                group(&mut v)["children"]["x"] = part;
+            }
             2 => group(&mut v)["attributes"]["ifccad::geom::placement"] = json!({}),
             3 => node(&mut v, 0)["attributes"]["ifccad::entity"] = json!({}),
             4 => node(&mut v, 0)["attributes"]["ifccad::dimensionGraphicsPart"] = Value::Null,
@@ -133,7 +136,6 @@ fn graphics_source_keeps_full_width_references() {
     other.name = "High".into();
     d.layers.push(other);
     d.id_counters.next_layer_id = u64::MAX;
-    d.layers.sort_by_key(|l| l.id.to_string());
     let g = support::dimension(&mut d).graphics.as_mut().unwrap();
     g.parts[0].layer_id = Some(u64::MAX - 1);
     g.parts[1].layer_id = Some(0);

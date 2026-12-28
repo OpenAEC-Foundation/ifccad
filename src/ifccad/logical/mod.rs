@@ -8,8 +8,6 @@ pub use crate::geometry_kernel::{
     PolylineVertexWidthOverride as IfccadPolylineVertexWidthOverride,
 };
 mod allocation;
-mod ifcx_content;
-pub use ifcx_content::{IfcxContent, IfcxNode};
 mod annotation;
 mod annotation_policy;
 pub use annotation_policy::*;
@@ -75,7 +73,7 @@ mod viewports;
 pub use allocation::{
     IfccadIdAllocation, IfccadIdAllocationError, IfccadIdCounters, IfccadIdDomain,
 };
-pub use document_validation::validate_ifccad_document;
+pub use document_validation::{validate_ifccad_document, validate_ifccad_entity_kind};
 pub use model::*;
 pub use patterns::validate_ifccad_line_patterns;
 pub use viewports::*;
@@ -104,3 +102,10 @@ mod annotation_attributes;
 pub use annotation_attributes::*;
 mod attribute_fields;
 pub use attribute_fields::*;
+mod ifcx_content;
+mod image;
+pub use image::*;
+mod mesh;
+pub(crate) use ifcx_content::CAD_NAMESPACE;
+pub use ifcx_content::{IfcxContent, IfcxNode};
+pub use mesh::*;

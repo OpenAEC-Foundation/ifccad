@@ -1,6 +1,6 @@
 {
   "format": "IFCCAD-CBOR",
-  "mappingRevision": 15,
+  "mappingRevision": 16,
   "rootType": "IfccadDocument",
   "types": {
     "IfccadDocument": {
@@ -237,6 +237,14 @@
           "presence": "default",
           "default": [],
           "omit": "exact"
+        },
+        {
+          "code": 33,
+          "name": "ifcx",
+          "type": "IfcxContent",
+          "presence": "default",
+          "default": "{}",
+          "omit": "exact"
         }
       ],
       "dependencies": [
@@ -271,7 +279,8 @@
         "Vec<IfccadExternalSource>",
         "IfccadClipFrameMode",
         "IfccadIfcView",
-        "IfccadIfcXrefDefinition"
+        "IfccadIfcXrefDefinition",
+        "IfcxContent"
       ]
     },
     "IfccadHeader": {
@@ -3847,6 +3856,32 @@
               "presence": "required"
             }
           ]
+        },
+        {
+          "name": "Mesh",
+          "code": 23,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "Box<IfccadMesh>",
+              "presence": "required"
+            }
+          ]
+        },
+        {
+          "name": "Image",
+          "code": 24,
+          "shape": "(",
+          "fields": [
+            {
+              "code": 0,
+              "name": "value_0",
+              "type": "Box<IfccadImage>",
+              "presence": "required"
+            }
+          ]
         }
       ],
       "dependencies": [
@@ -3877,7 +3912,9 @@
         "Box<IfccadSpline>",
         "Box<IfccadTable>",
         "IfccadXref",
-        "IfccadInstanceClip"
+        "IfccadInstanceClip",
+        "Box<IfccadMesh>",
+        "Box<IfccadImage>"
       ]
     },
     "IfccadEntityAppearance": {
@@ -21166,6 +21203,12 @@
               "presence": "required"
             }
           ]
+        },
+        {
+          "name": "Image",
+          "code": 9,
+          "shape": "{",
+          "fields": []
         }
       ],
       "dependencies": [
@@ -21854,6 +21897,266 @@
         }
       ],
       "dependencies": []
+    },
+    "IfccadMesh": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "vertices",
+          "type": "Vec<[f64;3]>",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "faces",
+          "type": "Vec<Vec<u32>>",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "subdivision_level",
+          "type": "u32",
+          "presence": "default",
+          "default": 0,
+          "omit": "exact"
+        },
+        {
+          "code": 3,
+          "name": "creases",
+          "type": "Vec<IfccadMeshCrease>",
+          "presence": "default",
+          "default": [],
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "Vec<[f64;3]>",
+        "Vec<Vec<u32>>",
+        "u32",
+        "Vec<IfccadMeshCrease>"
+      ]
+    },
+    "IfccadMeshCrease": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "edge",
+          "type": "[u32;2]",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "sharpness",
+          "type": "Option<f64>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "[u32;2]",
+        "Option<f64>"
+      ]
+    },
+    "Vec<u32>": {
+      "kind": "list",
+      "items": [
+        "u32"
+      ],
+      "dependencies": [
+        "u32"
+      ]
+    },
+    "Vec<Vec<u32>>": {
+      "kind": "list",
+      "items": [
+        "Vec<u32>"
+      ],
+      "dependencies": [
+        "Vec<u32>"
+      ]
+    },
+    "Vec<IfccadMeshCrease>": {
+      "kind": "list",
+      "items": [
+        "IfccadMeshCrease"
+      ],
+      "dependencies": [
+        "IfccadMeshCrease"
+      ]
+    },
+    "[u32;2]": {
+      "kind": "tuple",
+      "itemType": "u32",
+      "length": 2,
+      "dependencies": [
+        "u32"
+      ]
+    },
+    "IfccadImage": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "source_id",
+          "type": "IfccadExternalSourceId",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "origin",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 2,
+          "name": "pixel_x",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 3,
+          "name": "pixel_y",
+          "type": "[f64;3]",
+          "presence": "required"
+        },
+        {
+          "code": 4,
+          "name": "size",
+          "type": "[f64;2]",
+          "presence": "required"
+        },
+        {
+          "code": 5,
+          "name": "clip",
+          "type": "Option<IfccadImageClip>",
+          "presence": "default",
+          "default": null,
+          "omit": "exact"
+        },
+        {
+          "code": 6,
+          "name": "brightness",
+          "type": "u8",
+          "presence": "default",
+          "default": 50,
+          "omit": "exact"
+        },
+        {
+          "code": 7,
+          "name": "contrast",
+          "type": "u8",
+          "presence": "default",
+          "default": 50,
+          "omit": "exact"
+        },
+        {
+          "code": 8,
+          "name": "fade",
+          "type": "u8",
+          "presence": "default",
+          "default": 0,
+          "omit": "exact"
+        },
+        {
+          "code": 9,
+          "name": "shown",
+          "type": "bool",
+          "presence": "default",
+          "default": true,
+          "omit": "exact"
+        },
+        {
+          "code": 10,
+          "name": "shown_unaligned",
+          "type": "bool",
+          "presence": "default",
+          "default": true,
+          "omit": "exact"
+        },
+        {
+          "code": 11,
+          "name": "transparent",
+          "type": "bool",
+          "presence": "default",
+          "default": false,
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "IfccadExternalSourceId",
+        "[f64;3]",
+        "[f64;2]",
+        "Option<IfccadImageClip>",
+        "u8",
+        "bool"
+      ]
+    },
+    "Option<IfccadImageClip>": {
+      "kind": "optional",
+      "items": [
+        "IfccadImageClip"
+      ],
+      "dependencies": [
+        "IfccadImageClip"
+      ]
+    },
+    "IfccadImageClip": {
+      "kind": "record",
+      "fields": [
+        {
+          "code": 0,
+          "name": "outline",
+          "type": "IfccadClipOutline",
+          "presence": "required"
+        },
+        {
+          "code": 1,
+          "name": "inverted",
+          "type": "bool",
+          "presence": "default",
+          "default": false,
+          "omit": "exact"
+        },
+        {
+          "code": 2,
+          "name": "enabled",
+          "type": "bool",
+          "presence": "default",
+          "default": true,
+          "omit": "exact"
+        }
+      ],
+      "dependencies": [
+        "IfccadClipOutline",
+        "bool"
+      ]
+    },
+    "IfcxContent": {
+      "kind": "scalar",
+      "dependencies": [],
+      "encoding": "textString",
+      "content": "JSON object with the optional members header, imports, schemas and nodes"
+    },
+    "Box<IfccadMesh>": {
+      "kind": "transparent",
+      "items": [
+        "IfccadMesh"
+      ],
+      "dependencies": [
+        "IfccadMesh"
+      ]
+    },
+    "Box<IfccadImage>": {
+      "kind": "transparent",
+      "items": [
+        "IfccadImage"
+      ],
+      "dependencies": [
+        "IfccadImage"
+      ]
     }
   }
 }

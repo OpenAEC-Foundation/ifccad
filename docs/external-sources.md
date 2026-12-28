@@ -56,7 +56,7 @@ does not replace the authored location implicitly.
 
 CBOR uses document key 29, allocation key 17 and entity-kind code
 22. The detailed record codes and omission rules are in the
-[machine-readable mapping](../schemas/ifccad/cbor-mapping-15.json).
+[machine-readable mapping](../schemas/ifccad/cbor-mapping-16.json).
 Native JSON and CBOR share the same intrinsic and ownership validation.
 
 The optional XREF `referenceType` is `attach` (omitted default) or `overlay`.
@@ -65,7 +65,7 @@ Source descriptors can be shared by relationships of either type. Core validatio
 does not traverse external files. OCS supplies finite host-owned loading and
 session-only cycle interruption; no cycle cut is stored in the drawing.
 
-## IFC sources and placed views in draft 0.15.0
+## IFC sources and placed views since 0.15.0
 
 An IFC source uses `format: "ifc"` and the nonempty `projectGlobalId` token.
 The source owns the shared location. An `ifccad::ifcView` drawing child refers
@@ -92,7 +92,7 @@ The handle is written in uppercase hexadecimal in IFCX.
 
 ## Shared file sources
 
-File content formats are `shx`, `font`, `ctb`, `stb` and `dataFile`. They have
+File content formats are `shx`, `font`, `ctb`, `stb`, `dataFile` and `image`. They have
 no drawing base point, insertion unit or fingerprint. CTB/STB may retain a
 supplied SHA-256; IO never generates one. Ordinary font family names remain
 selectors, separate from explicit file dependencies.

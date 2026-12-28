@@ -213,12 +213,17 @@ tested workflows.
   OCS editing, including source reload, native save and native/WASM checks.
   Native Bind, automatic CAD source conversion and complete
   reference archives remain later bounded workflows.
-- **IFC XREF compatibility.** The profile 0.15.0 / CBOR 15 development slice
-  preserves direct Model IFC references from the OCS DWG/DXF workflow,
+- **IFC XREF compatibility.** Profile 0.15.0 / CBOR 15, released in
+  2026.51.0, preserves direct Model IFC references from the OCS DWG/DXF workflow,
   including the view recipe, accepted comparison packet and supported line
   anchors. Its exit check covers strict native and CAD readback, OCS reload,
   and the Windows editing and undo workflow on the paired candidate.
   Editable generated IFC views require a separate native update contract.
+- **Other IFCX content.** The profile 0.16.0 / CBOR 16 development slice lets a
+  drawing carry the IFCX content outside the CAD profile, so that an application
+  can keep its own objects in the same file. It adds native meshes and raster
+  images. Its exit check covers strict JSON and CBOR readback, and a save and
+  reopen through Document and OCS with stable CAD handles and application data.
 - **Dynamic-block retention.** Define which dependent records must survive in a
   representative drawing and verify their retention through save and reopen
   and CAD exchange. This depends on the preservation design and codec support.

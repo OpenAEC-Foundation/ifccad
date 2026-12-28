@@ -18,9 +18,9 @@ The first native source alpha, 2026.44.0, publishes IFCCAD profile 0.1.0,
 CBOR mapping revision 1 and Zstd transport revision 1. Those tagged contracts
 are fixed. Subsequent normative changes advance the appropriate identifiers
 under the [release policy](docs/releases.md). Update the single active mapping
-and conformance/next together; historical mappings/readers are not mandatory.
-Earlier experimental files and future alpha releases have no general
-compatibility guarantee.
+and conformance/next together. Readers keep opening files from profile 0.15.0 /
+CBOR 15 onwards; see `docs/alpha-compatibility.md`. Earlier experimental files have
+no compatibility guarantee.
 
 ### Contract freeze through downstream publication
 
@@ -42,9 +42,8 @@ compatibility guarantee.
   If publication status is unresolved, keep that identifier's normative
   changes pending until the check is resolved.
 - Exact Git pins identify implementation inputs; they do not replace distinct
-  file-contract identifiers or establish cross-version compatibility. Contract
-  freeze does not require historical readers or migrations and does not change
-  the alpha compatibility policy. Keep `docs/releases.md` consistent.
+  file-contract identifiers or establish cross-version compatibility. Which
+  earlier files a reader opens is decided by the alpha compatibility policy. Keep `docs/releases.md` consistent.
 
 Start with:
 

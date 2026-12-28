@@ -264,7 +264,8 @@ impl UuidContext {
             return Err(Error::Graph("different drawing scope".into()));
         }
         super::validate_ifccad_document(document)?;
-        let mut file: File = serde_json::from_slice(&super::codec::json::encode_bytes(document)?)?;
+        let mut file: File =
+            serde_json::from_slice(&super::codec::json::encode_cad_bytes(document)?)?;
         let mut writer = issuer::Issuer::new(
             self.ids
                 .values()
@@ -300,6 +301,7 @@ impl UuidContext {
             numbers.ids.insert(id.to_string(), local);
             links.insert(node.path.clone(), id.to_string());
         }
+        content::require_uuid_paths(&document.ifcx, &links)?;
         let mut transfers = BTreeMap::new();
         let stem = bridge::stem(document.drawing_id, "entity");
         for change in replacements {

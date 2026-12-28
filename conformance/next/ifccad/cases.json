@@ -858,5 +858,42 @@
   {
     "file": "valid/xref-ifc-legacy.ifcx",
     "valid": true
+  },
+  {
+    "file": "valid/mesh.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/mesh-missing-vertex.ifcx",
+    "valid": false,
+    "reportContains": "IFCCAD-MESH-001"
+  },
+  {
+    "file": "invalid/mesh-short-face.ifcx",
+    "valid": false,
+    "reportContains": "IFCCAD-MESH-001"
+  },
+  {
+    "file": "invalid/mesh-negative-sharpness.ifcx",
+    "valid": false,
+    "reportContains": "IFCCAD-MESH-001"
+  },
+  {
+    "file": "valid/image.ifcx",
+    "valid": true
+  },
+  {
+    "file": "invalid/image-percentage.ifcx",
+    "valid": false,
+    "reportContains": "IFCCAD-IMAGE-001"
+  },
+  {
+    "file": "invalid/image-missing-source.ifcx",
+    "valid": false,
+    "reportContains": "IFCCAD-IMAGE-001"
+  },
+  {
+    "file": "valid/ifcx-content.ifcx",
+    "valid": true
   }
 ]

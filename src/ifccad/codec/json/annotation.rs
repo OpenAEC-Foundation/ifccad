@@ -86,7 +86,6 @@ pub(super) fn decode_scales(
             unit_scale: v.unit_scale,
         });
     }
-    document.annotation_scales.sort_by_key(|v| v.id);
     Ok(())
 }
 #[derive(Deserialize)]
@@ -126,7 +125,6 @@ pub(super) fn decode_views(raw: &Value, document: &mut IfccadDocument) -> Result
             view: v.view,
         });
     }
-    document.annotation_views.sort_by_key(|v| v.id);
     Ok(())
 }
 pub(super) fn view_value(v: &IfccadAnnotationStoredView, prefix: &str) -> Value {

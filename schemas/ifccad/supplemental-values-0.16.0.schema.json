@@ -13999,6 +13999,18 @@
                 "projectGlobalId"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "image"
+                }
+              },
+              "required": [
+                "format"
+              ],
+              "additionalProperties": false
             }
           ]
         },
@@ -14463,6 +14475,204 @@
           ]
         }
       }
+    },
+    "geometryMesh": {
+      "type": "object",
+      "properties": {
+        "vertices": {
+          "type": "array"
+        },
+        "faces": {
+          "type": "array"
+        },
+        "subdivisionLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": 0
+        },
+        "creases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "sharpness": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "edge"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "vertices",
+        "faces"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^/cad/d(?:0|[1-9][0-9]*)/externalSource/(?:0|[1-9][0-9]*)$"
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pixelX": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pixelY": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "clip": {
+          "type": "object",
+          "properties": {
+            "outline": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "const": "rectangle"
+                    },
+                    "corners": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "corners"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "const": "polygon"
+                    },
+                    "vertices": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 3
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "vertices"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "inverted": {
+              "type": "boolean",
+              "default": false
+            },
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "outline"
+          ],
+          "additionalProperties": false
+        },
+        "brightness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "contrast": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "fade": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "shown": {
+          "type": "boolean",
+          "default": true
+        },
+        "shownUnaligned": {
+          "type": "boolean",
+          "default": true
+        },
+        "transparent": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "source",
+        "origin",
+        "pixelX",
+        "pixelY",
+        "size"
+      ],
+      "additionalProperties": false
     }
   },
   "$comment": "Mandatory IFCCAD local supplements. Ordinary IFCX shapes, typed decoding and profile-rules graph/domain algorithms also apply. This is not a whole drawing schema or IFCX core syntax."

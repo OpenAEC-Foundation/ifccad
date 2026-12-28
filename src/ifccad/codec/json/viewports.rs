@@ -153,7 +153,7 @@ pub(super) fn decode_viewport(
             format!("invalid viewport payload: {e}"),
         )
     })?;
-    let mut layer_overrides = wire
+    let layer_overrides = wire
         .layer_overrides
         .iter()
         .map(|row| {
@@ -171,7 +171,6 @@ pub(super) fn decode_viewport(
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
-    layer_overrides.sort_by_key(|r| r.layer_id);
     let plot_shading_override = wire
         .plot_shading_override
         .as_deref()

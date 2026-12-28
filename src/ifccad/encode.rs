@@ -38,26 +38,32 @@ pub enum IfccadEncodeError {
 pub fn encode_ifccad_document(
     document: &IfccadDocument,
 ) -> Result<EncodedIfccad, IfccadEncodeError> {
-    require_cad_only(document)?;
+    require_native_content(document)?;
     validate_ifccad_document(document)?;
     let bytes = super::codec::json::encode_bytes(document)?;
     verify_readback(&bytes, document)?;
     Ok(EncodedIfccad::from_bytes(bytes))
 }
 
-fn require_cad_only(document: &IfccadDocument) -> Result<(), IfccadReport> {
-    if !document.ifcx.is_empty() {
+/// Content bound to UUIDs names CAD objects by paths this format does not have.
+fn require_native_content(document: &IfccadDocument) -> Result<(), IfccadReport> {
+    if document.id_counters.allocation == IfccadIdAllocation::DrawingWide
+        && !document.ifcx.is_empty()
+    {
         return Err(IfccadReport::one(
-            "additional IFCX content requires the IFCX JSON adapter and its UUID context",
+            "IFCX content bound to UUIDs requires the IFCX JSON adapter and its UUID context",
         ));
     }
     Ok(())
 }
 
 fn verify_readback(bytes: &[u8], document: &IfccadDocument) -> Result<(), IfccadEncodeError> {
-    verify_with_ifcx(bytes, document, IfcxContent::default())
+    let loaded = load_ifccad_bytes(bytes, IfccadReadOptions::default())
+        .map_err(IfccadEncodeError::Readback)?;
+    verify_same(loaded.document(), document)
 }
 
+/// Check a CAD projection whose other IFCX content was read separately.
 pub(super) fn verify_with_ifcx(
     bytes: &[u8],
     document: &IfccadDocument,
@@ -67,45 +73,18 @@ pub(super) fn verify_with_ifcx(
         .map_err(IfccadEncodeError::Readback)?
         .into_document();
     loaded.ifcx = ifcx;
+    verify_same(&loaded, document)
+}
+
+fn verify_same(
+    loaded: &IfccadDocument,
+    document: &IfccadDocument,
+) -> Result<(), IfccadEncodeError> {
     let mut expected = document.clone();
+    expected.sort_by_id();
     // Only the watermarks are encoded in the native 0.15 projection.
     expected.id_counters.allocation = Default::default();
-    expected.annotation_scales.sort_by_key(|scale| scale.id);
-    expected.annotation_views.sort_by_key(|view| view.id);
-    expected.text_styles.sort_by_key(|style| style.id);
-    expected.external_sources.sort_by_key(|source| source.id);
-    expected.ifc_views.sort_by_key(|view| view.id);
-    expected
-        .ifc_xref_definitions
-        .sort_by_key(|definition| definition.id);
-    for entity in expected
-        .model
-        .entities
-        .iter_mut()
-        .chain(
-            expected
-                .paper_layouts
-                .iter_mut()
-                .flat_map(|p| &mut p.entities),
-        )
-        .chain(expected.blocks.iter_mut().flat_map(|b| &mut b.entities))
-    {
-        if let Some(entity) = entity.as_native_mut() {
-            if let IfccadEntityKind::Viewport(v) = &mut entity.kind {
-                v.layer_overrides.sort_by_key(|row| row.layer_id);
-            }
-        }
-    }
-    if let Some(p) = &mut expected.preservation {
-        p.records.sort_by_key(|r| r.id.0);
-    }
-    expected.layers.sort_by_key(|layer| layer.id.to_string());
-    expected.blocks.sort_by_key(|block| block.id.to_string());
-    expected.line_patterns.sort_by_key(|p| p.id.0.to_string());
-    expected
-        .paper_layouts
-        .sort_by_key(|layout| layout.tab_index);
-    if loaded != expected {
+    if loaded != &expected {
         return Err(IfccadEncodeError::SemanticMismatch(
             crate::ifccad::diagnostics::failure(
                 "IFCCAD-WIRE-005",
